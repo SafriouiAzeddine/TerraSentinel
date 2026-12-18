@@ -1,0 +1,97 @@
+/**
+ * ClimaGuard USA service worker (served from /sw.js, root scope).
+ *
+ * Strategy, kept deliberately simple:
+ * - App shell (page, CSS, JS, icons, offline checklist): cached on install,
+ *   so the dashboard and My Storm Plan open with no internet. The last
+ *   generated plan itself lives in localStorage (see storm-plan.js).
+ * - Page navigations: network first, fall back to the cached shell, then
+ *   to the offline emergency checklist.
+ * - Same-origin static files: cache first, refresh in the background.
+ * - API calls: network only. Live alerts/forecasts must never be served
+ *   stale as if they were current; the UI falls back to the saved plan
+ *   and says so.
+ */
+const CACHE_NAME = 'climaguard-winter-v1';
+
+const APP_SHELL = [
+  '/',
+  '/offline/',
+  '/manifest.webmanifest',
+  '/static/css/climaguard.css',
+  '/static/icons/icon-192.png',
+  '/static/icons/icon-512.png',
+  '/static/js/config/category-colors.js',
+  '/static/js/filters/global-filters.js',
+  '/static/js/maps/base-map.js',
+  '/static/js/maps/state-boundaries.js',
+  '/static/js/maps/county-boundaries.js',
+  '/static/js/maps/city-boundaries.js',
+  '/static/js/maps/boundary-manager.js',
+  '/static/js/maps/map-filters.js',
+  '/static/js/charts/dashboard-charts.js',
+  '/static/js/predictions/seven-day.js',
+  '/static/js/dashboard/app.js',
+  '/static/js/alerts/winter-alerts.js',
+  '/static/js/storm-plan/storm-plan.js',
+  '/static/js/pwa/register.js',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      // Cache each file individually so one failure cannot block install.
+      Promise.all(APP_SHELL.map((url) => cache.add(url).catch(() => null)))
+    ).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+
+  // API: network only (see header comment).
+  if (url.pathname.startsWith('/api/')) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put('/', copy));
+          return response;
+        })
+        .catch(() => caches.match('/').then((cached) => cached || caches.match('/offline/')))
+    );
+    return;
+  }
+
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        const network = fetch(request)
+          .then((response) => {
+            if (response.ok) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          })
+          .catch(() => cached);
+        return cached || network;
+      })
+    );
+  }
+  // Cross-origin (Leaflet/Chart.js CDN, map tiles): straight to network.
+});

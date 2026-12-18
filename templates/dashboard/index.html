@@ -1,0 +1,1453 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <title>ClimaGuard USA — Winter Emergency Services</title>
+  <meta name="description" content="Winter Emergency Services: prepare, respond, check on your neighbors. Live NWS winter alerts, a personalized storm plan that works offline, and 7-day snowfall risk.">
+  <meta name="theme-color" content="#174D36">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="{% static 'icons/icon-192.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  >
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="{% static 'css/climaguard.css' %}">
+
+  <!-- Map Error Styles -->
+  <style>
+    .map-error-banner {
+      position: absolute;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+
+      width: min(90%, 500px);
+      padding: 12px 16px;
+
+      background: #fff8e6;
+      border: 1px solid #f0c36d;
+      border-radius: 10px;
+
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+    }
+
+    .map-error-content {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      font-size: 13px;
+      color: #795000;
+    }
+
+    .map-error-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .map-error-banner button {
+      flex-shrink: 0;
+    }
+
+    .map-error-banner[style*="display: flex"] {
+      display: flex;
+    }
+
+    /* Ensure the map container supports positioned elements */
+    #map-mount-point,
+    #map-view-mount {
+      position: relative;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="cg-sidebar-backdrop" id="sidebar-backdrop"></div>
+
+<div class="cg-shell">
+
+  <!-- ==========================================
+       SIDEBAR
+  =========================================== -->
+
+  <aside class="cg-sidebar" id="cg-sidebar" aria-label="Primary Sidebar Navigation">
+
+    <div>
+
+      <div class="cg-sidebar-brand">
+
+        <div class="cg-logo-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22"
+               fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round"
+               stroke-linejoin="round">
+
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+
+          </svg>
+        </div>
+
+        <div>
+          <div class="cg-brand-name">ClimaGuard USA</div>
+          <div class="cg-brand-tag">Winter Emergency Services</div>
+        </div>
+
+      </div>
+
+      <!-- Sidebar Navigation -->
+
+      <nav class="cg-nav-list" id="sidebar-nav">
+
+        <button type="button" class="cg-nav-item active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>Overview</span>
+        </button>
+
+        <button type="button" class="cg-nav-item" data-view="plan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-2 3M12 2l2 3M12 22l-2-3M12 22l2-3"/>
+          </svg>
+          <span>My Storm Plan</span>
+        </button>
+
+        <button type="button" class="cg-nav-item" data-view="map">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+            <line x1="8" y1="2" x2="8" y2="18"/>
+            <line x1="16" y1="6" x2="16" y2="22"/>
+          </svg>
+          <span>Intelligence Map</span>
+        </button>
+
+        <button type="button" class="cg-nav-item" data-view="categories">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+          <span>Environmental Categories</span>
+        </button>
+
+        <button type="button" class="cg-nav-item" data-view="historical">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          <span>Historical Analysis</span>
+        </button>
+
+        <button type="button" class="cg-nav-item" data-view="predictions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span>Predictions &amp; Forecasts</span>
+        </button>
+
+        <button type="button" class="cg-nav-item" data-view="risk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <span>Risk Assessment</span>
+        </button>
+
+        <button type="button" class="cg-nav-item" data-view="responder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M12 8v6M9 11h6"/>
+          </svg>
+          <span>Responder Briefing</span>
+        </button>
+
+        <button type="button" class="cg-nav-item" data-view="news">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
+            <path d="M18 14h-8"/>
+            <path d="M15 18h-5"/>
+            <path d="M10 6h8v4h-8V6Z"/>
+          </svg>
+          <span>Environmental News</span>
+        </button>
+
+        <button type="button" class="cg-nav-item" data-view="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          <span>Reports &amp; Analytics</span>
+        </button>
+
+        <button type="button" class="cg-nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-.33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Settings</span>
+        </button>
+
+      </nav>
+
+    </div>
+
+    <!-- Sidebar Footer -->
+
+    <div class="cg-sidebar-footer">
+
+      <svg class="cg-sidebar-illustration" viewBox="0 0 220 56" fill="none" aria-hidden="true">
+        <path d="M8 44 Q45 20 88 34 T164 26 T214 38" stroke="#70A75A" stroke-width="2" fill="none"/>
+        <path d="M12 50 Q65 32 118 42 T210 46" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" fill="none"/>
+        <circle cx="48" cy="27" r="3" fill="#F4C542"/>
+        <circle cx="118" cy="31" r="3.5" fill="#70A75A"/>
+        <circle cx="176" cy="26" r="3" fill="#EF8B28"/>
+      </svg>
+
+      <div class="cg-sidebar-motto">
+        Prepare. Respond.<br>
+        Check on your neighbors.
+      </div>
+
+    </div>
+
+  </aside>
+
+
+  <!-- ==========================================
+       MAIN WORKSPACE
+  =========================================== -->
+
+  <div class="cg-main">
+
+    <!-- TOPBAR -->
+
+    <header class="cg-topbar">
+
+      <div class="cg-topbar-left">
+
+        <button type="button" class="cg-menu-toggle" id="btn-sidebar-toggle" aria-label="Toggle navigation menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+
+        <span class="cg-topbar-title" id="topbar-section-label">
+          Winter Emergency Services
+        </span>
+        <span class="cg-offline-badge" id="offline-badge" style="display:none;">Offline — showing saved plan</span>
+
+      </div>
+
+
+      <div class="cg-topbar-controls">
+
+        <!-- Notifications -->
+
+        <div class="cg-dropdown-wrap">
+
+          <button type="button" class="cg-icon-btn" id="btn-notif-toggle" aria-label="Active environmental alerts">
+
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+
+            <span class="cg-notif-dot" id="notif-badge-count">0</span>
+
+          </button>
+
+          <div class="cg-dropdown-menu" id="notif-dropdown">
+
+            <div style="font-weight:700;font-size:0.82rem;color:var(--cg-forest);margin-bottom:0.5rem;">
+              Active NWS Alerts
+            </div>
+
+            <div id="notif-dropdown-list" style="font-size:0.78rem;color:var(--cg-text-muted);">
+              Checking active alerts...
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- User Profile -->
+
+        <div class="cg-dropdown-wrap">
+
+          <button type="button" class="cg-profile-pill" id="btn-profile-toggle" aria-label="User profile menu">
+
+            <span class="cg-avatar">EA</span>
+            <span>Analyst</span>
+
+          </button>
+
+          <div class="cg-dropdown-menu" id="profile-dropdown" style="width:210px;">
+
+            <div style="font-weight:700;font-size:0.82rem;color:var(--cg-forest);">
+              Environmental Analyst
+            </div>
+
+            <div style="font-size:0.74rem;color:var(--cg-text-muted);margin-bottom:0.6rem;">
+              ClimaGuard USA Operations
+            </div>
+
+            <button type="button" class="cg-btn" style="width:100%;height:32px;font-size:0.78rem;" data-jump-view="settings">
+              Platform Settings
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </header>
+
+
+    <!-- ==========================================
+         MAIN CONTENT
+    =========================================== -->
+
+    <main class="cg-content">
+
+      <!-- LIVE NWS WINTER ALERTS BANNER (filled by winter-alerts.js) -->
+      <div id="winter-alerts-banner" class="cg-winter-banner" role="alert" aria-live="polite" style="display:none;"></div>
+
+
+      <!-- GLOBAL FILTERS -->
+
+      <section class="cg-filter-bar" aria-label="Global Environmental Filters">
+
+        <div class="cg-field">
+          <label for="filter-category">Environmental Category</label>
+
+          <select id="filter-category" class="cg-select">
+            <optgroup label="Winter hazards">
+              {% for slug, cat in categories.items %}
+              {% if slug in winter_slugs %}
+              <option value="{{ slug }}">{{ cat.name }}</option>
+              {% endif %}
+              {% endfor %}
+            </optgroup>
+            <optgroup label="Other hazards">
+              {% for slug, cat in categories.items %}
+              {% if slug in other_slugs %}
+              <option value="{{ slug }}">{{ cat.name }}</option>
+              {% endif %}
+              {% endfor %}
+            </optgroup>
+          </select>
+        </div>
+
+
+        <div class="cg-field">
+          <label for="filter-year">Year (Dataset-Aware)</label>
+
+          <select id="filter-year" class="cg-select">
+            <option value="all">All Available Years</option>
+          </select>
+        </div>
+
+
+        <div class="cg-field">
+          <label for="filter-month">Month (Dataset-Aware)</label>
+
+          <select id="filter-month" class="cg-select">
+            <option value="all">All Available Months</option>
+          </select>
+        </div>
+
+
+        <div class="cg-field">
+          <label for="filter-state">State / Territory</label>
+
+          <select id="filter-state" class="cg-select">
+            <option value="all">All US States &amp; DC</option>
+
+            {% for st in states %}
+            <option value="{{ st.abbr }}">
+              {{ st.name }} ({{ st.abbr }})
+            </option>
+            {% endfor %}
+
+          </select>
+        </div>
+
+
+        <div class="cg-field">
+          <label for="toggle-other-hazards">Other hazards</label>
+          <button type="button" id="toggle-other-hazards" class="cg-btn" style="width:100%;"
+                  aria-expanded="false">Show other hazards</button>
+        </div>
+
+        <div class="cg-field">
+          <button type="button" id="btn-reset-filters" class="cg-btn" style="width:100%;">
+            Reset Filters
+          </button>
+        </div>
+
+      </section>
+
+
+      <div class="cg-dataset-meta">
+
+        <span id="dataset-coverage-text">
+          Loading dataset coverage...
+        </span>
+
+        <span id="active-filter-summary" class="tabular-nums"></span>
+
+      </div>
+
+
+      <div id="global-empty-banner" class="cg-notice" style="display:none;"></div>
+
+
+      <!-- ==========================================
+           VIEW 1: OVERVIEW
+      =========================================== -->
+
+      <div id="view-overview" class="cg-view-section active">
+
+        <div class="cg-page-header">
+
+          <div>
+
+            <h1 class="cg-page-title">
+              Winter Emergency Services
+            </h1>
+
+            <p class="cg-page-subtitle">
+              <strong>Winter Emergency Services: prepare, respond, check on your neighbors.</strong>
+              Live NWS winter alerts, a personalized storm plan that works
+              offline, and 7-day snowfall risk for every state.
+            </p>
+
+          </div>
+
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="cg-btn cg-btn-primary" data-jump-view="plan">
+              Build My Storm Plan
+            </button>
+            <button type="button" class="cg-btn" data-jump-view="predictions">
+              View 7-Day Risk Outlook
+            </button>
+          </div>
+
+        </div>
+
+
+        <!-- KPI CARDS -->
+
+        <section class="cg-kpi-grid" aria-label="Environmental KPIs">
+
+          <div class="cg-kpi-card">
+
+            <div>
+              <div class="cg-kpi-label">Total Environmental Events</div>
+              <div class="cg-kpi-value tabular-nums" id="kpi-total-records">—</div>
+              <div class="cg-kpi-sub" id="kpi-metric-summary">Filtered records</div>
+            </div>
+
+            <div class="cg-kpi-icon kpi-green" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+              </svg>
+            </div>
+
+          </div>
+
+
+          <div class="cg-kpi-card">
+
+            <div>
+              <div class="cg-kpi-label">High-Risk Areas</div>
+              <div class="cg-kpi-value tabular-nums" id="kpi-high-risk">—</div>
+              <div class="cg-kpi-sub" id="kpi-high-risk-pct">Share of filtered records</div>
+            </div>
+
+            <div class="cg-kpi-icon kpi-orange" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </div>
+
+          </div>
+
+
+          <div class="cg-kpi-card">
+
+            <div>
+              <div class="cg-kpi-label">States Monitored</div>
+              <div class="cg-kpi-value tabular-nums" id="kpi-states-covered">—</div>
+              <div class="cg-kpi-sub" id="kpi-avg-severity-sub">Avg severity: —</div>
+            </div>
+
+            <div class="cg-kpi-icon kpi-yellow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+            </div>
+
+          </div>
+
+
+          <div class="cg-kpi-card">
+
+            <div>
+              <div class="cg-kpi-label">Active Environmental Alerts</div>
+              <div class="cg-kpi-value tabular-nums" id="kpi-active-alerts">—</div>
+              <div class="cg-kpi-sub" id="kpi-alerts-sub">Live NWS &amp; agency feeds</div>
+            </div>
+
+            <div class="cg-kpi-icon kpi-red" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- MAP + AI INTELLIGENCE -->
+
+        <div class="cg-map-intel-grid" id="overview-map-slot">
+
+          <div id="map-mount-point">
+
+            {% include "maps/us_map_panel.html" %}
+
+            <!-- MAP TILE ERROR NOTIFICATION -->
+
+            <div
+              id="map-tile-error-banner"
+              class="map-error-banner"
+              role="alert"
+              aria-live="polite"
+              style="display:none;"
+            >
+
+              <div class="map-error-content">
+
+                <span class="map-error-icon" aria-hidden="true">
+                  ⚠
+                </span>
+
+                <span class="map-tile-error-message">
+                  Unable to load map tiles. Please check your internet connection.
+                </span>
+
+              </div>
+
+              <button
+                type="button"
+                id="btn-retry-map-tiles"
+                class="cg-btn cg-btn-primary"
+              >
+                Retry
+              </button>
+
+            </div>
+
+          </div>
+
+
+          <!-- AI INTELLIGENCE PANEL -->
+
+          <aside class="cg-card cg-ai-panel" id="ai-intelligence-panel">
+
+            <div class="cg-card-header">
+
+              <h2 class="cg-card-title">
+                AI Environmental Intelligence
+              </h2>
+
+              <span class="cg-ai-badge">
+                Verified + AI Synthesis
+              </span>
+
+            </div>
+
+            <div class="cg-card-body" id="ai-intelligence-body">
+              <div class="cg-empty-state">
+                Loading environmental intelligence...
+              </div>
+            </div>
+
+          </aside>
+
+        </div>
+
+
+        <!-- LOWER DASHBOARD -->
+
+        <section class="cg-four-col" aria-label="Environmental Trends, Events, Priority Areas, and Imagery">
+
+
+          <!-- ENVIRONMENTAL TRENDS -->
+
+          <div class="cg-card">
+
+            <div class="cg-card-header">
+
+              <h3 class="cg-card-title">
+                Environmental Trends
+              </h3>
+
+              <button type="button" class="cg-card-link" data-jump-view="historical">
+                View all
+              </button>
+
+            </div>
+
+            <div class="cg-card-body">
+
+              <div class="cg-chart-wrap">
+                <canvas id="chart-monthly-trend"></canvas>
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- RECENT EVENTS -->
+
+          <div class="cg-card">
+
+            <div class="cg-card-header">
+
+              <h3 class="cg-card-title">
+                Recent Environmental Events
+              </h3>
+
+              <button type="button" class="cg-card-link" data-jump-view="historical">
+                View all
+              </button>
+
+            </div>
+
+            <div class="cg-card-body cg-table-wrap" style="padding:0.75rem;">
+
+              <table class="cg-table">
+
+                <thead>
+                  <tr>
+                    <th>Location</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+
+                <tbody id="overview-events-body">
+                  <tr>
+                    <td colspan="5" class="cg-empty-state">Loading...</td>
+                  </tr>
+                </tbody>
+
+              </table>
+
+            </div>
+
+          </div>
+
+
+          <!-- PRIORITY RISK AREAS -->
+
+          <div class="cg-card">
+
+            <div class="cg-card-header">
+
+              <h3 class="cg-card-title">
+                Priority Risk Areas
+              </h3>
+
+              <button type="button" class="cg-card-link" data-jump-view="risk">
+                View all
+              </button>
+
+            </div>
+
+            <div class="cg-card-body" id="priority-risk-list">
+              <div class="cg-empty-state">
+                Loading risk areas...
+              </div>
+            </div>
+
+          </div>
+
+
+          <!-- SATELLITE IMAGERY -->
+
+          <div class="cg-card">
+
+            <div class="cg-card-header">
+              <h3 class="cg-card-title">
+                Environmental Data &amp; Satellite Imagery
+              </h3>
+            </div>
+
+            <div class="cg-card-body">
+
+              <div class="cg-sat-preview">
+
+                <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.05em;opacity:0.85;">
+                  NOAA / NASA Earth Observation
+                </div>
+
+                <div style="font-size:0.95rem;font-weight:700;margin:0.25rem 0;" id="sat-layer-title">
+                  NDVI, Snow Cover &amp; Precipitation Layers
+                </div>
+
+                <div style="font-size:0.77rem;opacity:0.9;" id="sat-layer-desc">
+                  Direct official satellite viewers for the active US environmental category.
+                </div>
+
+              </div>
+
+
+              <div class="cg-sat-links">
+
+                <a class="cg-sat-link"
+                   href="https://worldview.earthdata.nasa.gov/?v=-128,22,-64,52"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                  <span>NASA Worldview (MODIS / VIIRS US)</span>
+                  <span>&rarr;</span>
+
+                </a>
+
+
+                <a class="cg-sat-link"
+                   href="https://www.star.nesdis.noaa.gov/GOES/conus.php"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                  <span>NOAA GOES-East CONUS Imagery</span>
+                  <span>&rarr;</span>
+
+                </a>
+
+
+                <a class="cg-sat-link"
+                   href="https://droughtmonitor.unl.edu/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                  <span>US Drought Monitor Spatial Map</span>
+                  <span>&rarr;</span>
+
+                </a>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+      </div>
+
+
+      <!-- ==========================================
+           VIEW 2: INTELLIGENCE MAP
+      =========================================== -->
+
+      <div id="view-map" class="cg-view-section">
+
+        <div class="cg-page-header">
+
+          <div>
+
+            <h1 class="cg-page-title">
+              Intelligence Map Explorer
+            </h1>
+
+            <p class="cg-page-subtitle">
+              Zoom-adaptive US State, County, and Census TIGERweb Municipal boundaries with real-time environmental overlays.
+            </p>
+
+          </div>
+
+        </div>
+
+        <div id="map-view-mount">
+
+          <!-- Map will be moved here by the existing app.js -->
+
+        </div>
+
+      </div>
+
+
+      <!-- ==========================================
+           VIEW 3: ENVIRONMENTAL CATEGORIES
+      =========================================== -->
+
+      <div id="view-categories" class="cg-view-section">
+
+        <div class="cg-page-header">
+
+          <div>
+            <h1 class="cg-page-title">Environmental Categories</h1>
+
+            <p class="cg-page-subtitle">
+              Select any of the six monitored hazards to inspect tailored indicators, evidence, and trends.
+            </p>
+          </div>
+
+        </div>
+
+
+        <div class="cg-cat-pills" id="category-view-tabs" style="margin-bottom:1.25rem;">
+
+          {% for slug, cat in categories.items %}
+
+          <button
+            type="button"
+            class="cg-cat-pill {% if forloop.first %}active{% endif %}{% if slug in other_slugs %} other-hazard{% endif %}"
+            data-cat="{{ slug }}"
+            style="padding:0.45rem 0.95rem;font-size:0.84rem;"
+          >
+            {{ cat.name }}
+          </button>
+
+          {% endfor %}
+
+        </div>
+
+
+        <div id="category-detail-panel" class="cg-card" style="margin-bottom:1.25rem;">
+
+          <div class="cg-card-body" id="category-detail-body">
+            Loading category intelligence...
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ==========================================
+           VIEW 4: HISTORICAL ANALYSIS
+      =========================================== -->
+
+      <div id="view-historical" class="cg-view-section">
+
+        <div class="cg-page-header">
+
+          <div>
+            <h1 class="cg-page-title">
+              Historical Climate &amp; Event Analysis
+            </h1>
+
+            <p class="cg-page-subtitle">
+              Multi-year historical comparisons and full filtered environmental event logs.
+            </p>
+          </div>
+
+        </div>
+
+
+        <div class="cg-card" style="margin-bottom:1.35rem;">
+
+          <div class="cg-card-header">
+            <h2 class="cg-card-title">
+              Multi-Year Historical Comparison
+            </h2>
+          </div>
+
+          <div class="cg-card-body">
+
+            <div class="cg-chart-wrap-lg">
+              <canvas id="chart-yearly-trend"></canvas>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="cg-card">
+
+          <div class="cg-card-header">
+
+            <h2 class="cg-card-title">
+              Filtered Environmental Records (Top 30)
+            </h2>
+
+            <span class="cg-badge badge-neutral" id="events-table-badge">
+              Real dataset records
+            </span>
+
+          </div>
+
+
+          <div class="cg-card-body cg-table-wrap">
+
+            <table class="cg-table">
+
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>State</th>
+                  <th>Location / Zone</th>
+                  <th>Event / Category</th>
+                  <th>Risk Status</th>
+                  <th>Severity</th>
+                  <th>Primary Metric</th>
+                </tr>
+              </thead>
+
+              <tbody id="events-table-body">
+
+                <tr>
+                  <td colspan="7" class="cg-empty-state">
+                    Loading filtered records...
+                  </td>
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ==========================================
+           VIEW 5: PREDICTIONS
+      =========================================== -->
+
+      <div id="view-predictions" class="cg-view-section">
+
+        <div class="cg-page-header">
+
+          <div>
+
+            <h1 class="cg-page-title">
+              Predictions &amp; 7-Day Forecasts
+            </h1>
+
+            <p class="cg-page-subtitle">
+              Open-Meteo 7-day meteorological forecast inputs paired with ClimaGuard trained ML risk models.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div id="predictions-mount-point">
+
+          {% include "predictions/seven_day_panel.html" %}
+
+        </div>
+
+      </div>
+
+
+      <!-- ==========================================
+           VIEW 6: RISK ASSESSMENT
+      =========================================== -->
+
+      <div id="view-risk" class="cg-view-section">
+
+        <div class="cg-page-header">
+
+          <div>
+
+            <h1 class="cg-page-title">
+              National Risk Assessment
+            </h1>
+
+            <p class="cg-page-subtitle">
+              State-by-state environmental risk ranking, severity distribution, and high-risk concentration.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="cg-card">
+
+          <div class="cg-card-header">
+
+            <h2 class="cg-card-title">
+              State Risk Leaderboard (Filtered)
+            </h2>
+
+          </div>
+
+
+          <div class="cg-card-body cg-table-wrap">
+
+            <table class="cg-table">
+
+              <thead>
+                <tr>
+                  <th>State</th>
+                  <th>Total Records</th>
+                  <th>High-Risk Events</th>
+                  <th>High-Risk Rate</th>
+                  <th>Avg Severity</th>
+                  <th>Risk Tier</th>
+                </tr>
+              </thead>
+
+
+              <tbody id="risk-leaderboard-body">
+
+                <tr>
+                  <td colspan="6" class="cg-empty-state">
+                    Loading risk assessment...
+                  </td>
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ==========================================
+           VIEW 7: ENVIRONMENTAL NEWS
+      =========================================== -->
+
+      <div id="view-news" class="cg-view-section">
+
+        <div class="cg-page-header">
+
+          <div>
+
+            <h1 class="cg-page-title">
+              Environmental News &amp; Official Alerts
+            </h1>
+
+            <p class="cg-page-subtitle">
+              Live NOAA National Weather Service alerts, government agency updates, and category news.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div id="news-mount-point">
+
+          {% include "news/news_panel.html" %}
+
+        </div>
+
+      </div>
+
+
+      <!-- ==========================================
+           VIEW 8: REPORTS & ANALYTICS
+      =========================================== -->
+
+      <div id="view-reports" class="cg-view-section">
+
+        <div class="cg-page-header">
+
+          <div>
+
+            <h1 class="cg-page-title">
+              Reports &amp; Model Governance
+            </h1>
+
+            <p class="cg-page-subtitle">
+              Data quality verification (100k+ record minimum per category) and 3-algorithm ML evaluation registry.
+            </p>
+
+          </div>
+
+          <button type="button" id="btn-export-csv" class="cg-btn cg-btn-primary">
+            Export Filtered Events (CSV)
+          </button>
+
+        </div>
+
+
+        <div class="cg-two-col">
+
+
+          <!-- DATASET QUALITY -->
+
+          <div class="cg-card">
+
+            <div class="cg-card-header">
+
+              <h2 class="cg-card-title">
+                Dataset Quality &amp; 100k Verification
+              </h2>
+
+            </div>
+
+
+            <div class="cg-card-body cg-table-wrap">
+
+              <table class="cg-table">
+
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Cleaned Records</th>
+                    <th>Date Range</th>
+                    <th>100k Min</th>
+                  </tr>
+                </thead>
+
+
+                <tbody id="quality-reports-body">
+
+                  <tr>
+                    <td colspan="4" class="cg-empty-state">
+                      Loading data quality reports...
+                    </td>
+                  </tr>
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+          </div>
+
+
+          <!-- ML MODEL REGISTRY -->
+
+          <div class="cg-card">
+
+            <div class="cg-card-header">
+
+              <h2 class="cg-card-title">
+                ML Model Registry (3 Algorithms / Category)
+              </h2>
+
+            </div>
+
+
+            <div class="cg-card-body cg-table-wrap">
+
+              <table class="cg-table">
+
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Selected Model</th>
+                    <th>Metric</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+
+
+                <tbody id="ml-registry-body">
+
+                  <tr>
+                    <td colspan="4" class="cg-empty-state">
+                      Checking ML model registry...
+                    </td>
+                  </tr>
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ==========================================
+           VIEW: MY STORM PLAN
+      =========================================== -->
+
+      <div id="view-plan" class="cg-view-section">
+
+        <div class="cg-page-header">
+          <div>
+            <h1 class="cg-page-title">My Storm Plan</h1>
+            <p class="cg-page-subtitle">
+              A personalized, time-ordered winter action plan for your
+              household - driven by the live forecast, the snowfall model
+              and official NWS alerts. Saved on your device, printable,
+              and shareable by link.
+            </p>
+          </div>
+        </div>
+
+        {% include "dashboard/storm_plan_panel.html" %}
+
+      </div>
+
+
+      <!-- ==========================================
+           VIEW: RESPONDER BRIEFING
+      =========================================== -->
+
+      <div id="view-responder" class="cg-view-section">
+
+        <div class="cg-page-header">
+          <div>
+            <h1 class="cg-page-title">First-Responder Briefing</h1>
+            <p class="cg-page-subtitle">
+              Printable one-page summary of the top-risk states for the
+              next 7 days, for community teams and first responders.
+            </p>
+          </div>
+        </div>
+
+        {% include "dashboard/responder_panel.html" %}
+
+      </div>
+
+
+      <!-- ==========================================
+           VIEW 9: SETTINGS
+      =========================================== -->
+
+      <div id="view-settings" class="cg-view-section">
+
+        <div class="cg-page-header">
+
+          <div>
+
+            <h1 class="cg-page-title">
+              Platform Settings &amp; Preferences
+            </h1>
+
+            <p class="cg-page-subtitle">
+              Configure frontend display preferences and review geospatial zoom thresholds.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="cg-two-col">
+
+
+          <!-- DISPLAY PREFERENCES -->
+
+          <div class="cg-card">
+
+            <div class="cg-card-header">
+
+              <h2 class="cg-card-title">
+                Display Preferences
+              </h2>
+
+            </div>
+
+
+            <div class="cg-card-body">
+
+              <div class="cg-field" style="margin-bottom:1rem;">
+
+                <label for="setting-default-cat">
+                  Default Environmental Category
+                </label>
+
+                <select id="setting-default-cat" class="cg-select">
+
+                  {% for slug, cat in categories.items %}
+
+                  <option value="{{ slug }}">
+                    {{ cat.name }}
+                  </option>
+
+                  {% endfor %}
+
+                </select>
+
+              </div>
+
+
+              <button type="button" id="btn-save-settings" class="cg-btn cg-btn-primary">
+                Save Preferences
+              </button>
+
+
+              <span
+                id="settings-saved-msg"
+                style="margin-left:0.75rem;font-size:0.8rem;color:var(--cg-green);display:none;"
+              >
+                Saved!
+              </span>
+
+            </div>
+
+          </div>
+
+
+          <!-- MAP ZOOM THRESHOLDS -->
+
+          <div class="cg-card">
+
+            <div class="cg-card-header">
+
+              <h2 class="cg-card-title">
+                Map Zoom Thresholds (Configured)
+              </h2>
+
+            </div>
+
+
+            <div class="cg-card-body" style="font-size:0.84rem;">
+
+              <p style="margin-top:0;">
+                Hierarchical boundary layers switch automatically based on Leaflet zoom:
+              </p>
+
+              <ul>
+
+                <li>
+                  <strong>US States:</strong>
+                  Zoom 3 – {{ zoom_thresholds_json|default:"6" }}
+                </li>
+
+                <li>
+                  <strong>Counties:</strong>
+                  Zoom 7 – 9 (for selected state)
+                </li>
+
+                <li>
+                  <strong>Cities / Municipalities:</strong>
+                  Zoom 10+ (US Census TIGERweb)
+                </li>
+
+              </ul>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+</div>
+
+
+<!-- ==========================================
+     JAVASCRIPT CONFIGURATION
+=========================================== -->
+
+<script>
+
+  window.CLIMAGUARD_CONFIG = {
+    zoomThresholds: {{ zoom_thresholds_json|safe }}
+  };
+
+</script>
+
+
+<!-- LEAFLET -->
+
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  crossorigin=""
+></script>
+
+
+<!-- CHART.JS -->
+
+<script
+  src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"
+  crossorigin=""
+></script>
+
+
+<!-- ==========================================
+     CLIMAGUARD JAVASCRIPT MODULES
+=========================================== -->
+
+<script src="{% static 'js/config/category-colors.js' %}"></script>
+
+<script src="{% static 'js/filters/global-filters.js' %}"></script>
+
+<script src="{% static 'js/maps/base-map.js' %}"></script>
+
+<script src="{% static 'js/maps/state-boundaries.js' %}"></script>
+
+<script src="{% static 'js/maps/county-boundaries.js' %}"></script>
+
+<script src="{% static 'js/maps/city-boundaries.js' %}"></script>
+
+<script src="{% static 'js/maps/boundary-manager.js' %}"></script>
+
+<script src="{% static 'js/maps/map-filters.js' %}"></script>
+
+<script src="{% static 'js/charts/dashboard-charts.js' %}"></script>
+
+<script src="{% static 'js/predictions/seven-day.js' %}"></script>
+
+<script src="{% static 'js/dashboard/app.js' %}"></script>
+
+<script src="{% static 'js/alerts/winter-alerts.js' %}"></script>
+
+<script src="{% static 'js/storm-plan/storm-plan.js' %}"></script>
+
+<script src="{% static 'js/pwa/register.js' %}"></script>
+
+
+</body>
+</html>

@@ -1,0 +1,7717 @@
+{
+ "generated_at": "2026-12-18T22:50:57.705949+00:00",
+ "source": "Precomputed aggregates from data/processed/*.parquet (export_data_samples). Raw data is not deployed.",
+ "categories": {
+  "snowfall": {
+   "total_records": 576365,
+   "min_date": "1995-01-01",
+   "max_date": "2025-12-31",
+   "kpis": {
+    "total_records": 576365,
+    "high_risk_events": 8497,
+    "high_risk_pct": 1.47,
+    "avg_severity": 0.0077,
+    "avg_primary_metric": 0.23,
+    "primary_metric_label": "Daily Snowfall (cm)",
+    "states_covered": 51
+   },
+   "map_states": [
+    {
+     "state_abbr": "AK",
+     "state_name": "Alaska",
+     "state_fips": "02",
+     "total_records": 11323,
+     "high_risk_events": 298,
+     "high_risk_rate": 0.0263,
+     "avg_severity": 0.0178,
+     "avg_metric": 0.54
+    },
+    {
+     "state_abbr": "AL",
+     "state_name": "Alabama",
+     "state_fips": "01",
+     "total_records": 11323,
+     "high_risk_events": 1,
+     "high_risk_rate": 0.0001,
+     "avg_severity": 0.0002,
+     "avg_metric": 0.01
+    },
+    {
+     "state_abbr": "AR",
+     "state_name": "Arkansas",
+     "state_fips": "05",
+     "total_records": 11323,
+     "high_risk_events": 17,
+     "high_risk_rate": 0.0015,
+     "avg_severity": 0.0011,
+     "avg_metric": 0.03
+    },
+    {
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "state_fips": "04",
+     "total_records": 11323,
+     "high_risk_events": 0,
+     "high_risk_rate": 0.0,
+     "avg_severity": 0.0,
+     "avg_metric": 0.0
+    },
+    {
+     "state_abbr": "CA",
+     "state_name": "California",
+     "state_fips": "06",
+     "total_records": 11323,
+     "high_risk_events": 0,
+     "high_risk_rate": 0.0,
+     "avg_severity": 0.0,
+     "avg_metric": 0.0
+    },
+    {
+     "state_abbr": "CO",
+     "state_name": "Colorado",
+     "state_fips": "08",
+     "total_records": 11291,
+     "high_risk_events": 125,
+     "high_risk_rate": 0.0111,
+     "avg_severity": 0.0105,
+     "avg_metric": 0.32
+    },
+    {
+     "state_abbr": "CT",
+     "state_name": "Connecticut",
+     "state_fips": "09",
+     "total_records": 11323,
+     "high_risk_events": 183,
+     "high_risk_rate": 0.0162,
+     "avg_severity": 0.0091,
+     "avg_metric": 0.27
+    },
+    {
+     "state_abbr": "DC",
+     "state_name": "District of Columbia",
+     "state_fips": "11",
+     "total_records": 11323,
+     "high_risk_events": 46,
+     "high_risk_rate": 0.0041,
+     "avg_severity": 0.003,
+     "avg_metric": 0.09
+    },
+    {
+     "state_abbr": "DE",
+     "state_name": "Delaware",
+     "state_fips": "10",
+     "total_records": 11323,
+     "high_risk_events": 68,
+     "high_risk_rate": 0.006,
+     "avg_severity": 0.0042,
+     "avg_metric": 0.13
+    },
+    {
+     "state_abbr": "FL",
+     "state_name": "Florida",
+     "state_fips": "12",
+     "total_records": 11323,
+     "high_risk_events": 0,
+     "high_risk_rate": 0.0,
+     "avg_severity": 0.0,
+     "avg_metric": 0.0
+    },
+    {
+     "state_abbr": "GA",
+     "state_name": "Georgia",
+     "state_fips": "13",
+     "total_records": 11323,
+     "high_risk_events": 1,
+     "high_risk_rate": 0.0001,
+     "avg_severity": 0.0033,
+     "avg_metric": 0.1
+    },
+    {
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "state_fips": "15",
+     "total_records": 11321,
+     "high_risk_events": 0,
+     "high_risk_rate": 0.0,
+     "avg_severity": 0.0,
+     "avg_metric": 0.0
+    },
+    {
+     "state_abbr": "IA",
+     "state_name": "Iowa",
+     "state_fips": "19",
+     "total_records": 11323,
+     "high_risk_events": 126,
+     "high_risk_rate": 0.0111,
+     "avg_severity": 0.0086,
+     "avg_metric": 0.26
+    },
+    {
+     "state_abbr": "ID",
+     "state_name": "Idaho",
+     "state_fips": "16",
+     "total_records": 11323,
+     "high_risk_events": 29,
+     "high_risk_rate": 0.0026,
+     "avg_severity": 0.0043,
+     "avg_metric": 0.13
+    },
+    {
+     "state_abbr": "IL",
+     "state_name": "Illinois",
+     "state_fips": "17",
+     "total_records": 11323,
+     "high_risk_events": 104,
+     "high_risk_rate": 0.0092,
+     "avg_severity": 0.0087,
+     "avg_metric": 0.26
+    },
+    {
+     "state_abbr": "IN",
+     "state_name": "Indiana",
+     "state_fips": "18",
+     "total_records": 11323,
+     "high_risk_events": 69,
+     "high_risk_rate": 0.0061,
+     "avg_severity": 0.0057,
+     "avg_metric": 0.17
+    },
+    {
+     "state_abbr": "KS",
+     "state_name": "Kansas",
+     "state_fips": "20",
+     "total_records": 11323,
+     "high_risk_events": 41,
+     "high_risk_rate": 0.0036,
+     "avg_severity": 0.0031,
+     "avg_metric": 0.09
+    },
+    {
+     "state_abbr": "KY",
+     "state_name": "Kentucky",
+     "state_fips": "21",
+     "total_records": 11323,
+     "high_risk_events": 31,
+     "high_risk_rate": 0.0027,
+     "avg_severity": 0.0032,
+     "avg_metric": 0.1
+    },
+    {
+     "state_abbr": "LA",
+     "state_name": "Louisiana",
+     "state_fips": "22",
+     "total_records": 11323,
+     "high_risk_events": 4,
+     "high_risk_rate": 0.0004,
+     "avg_severity": 0.0001,
+     "avg_metric": 0.0
+    },
+    {
+     "state_abbr": "MA",
+     "state_name": "Massachusetts",
+     "state_fips": "25",
+     "total_records": 11323,
+     "high_risk_events": 189,
+     "high_risk_rate": 0.0167,
+     "avg_severity": 0.0095,
+     "avg_metric": 0.28
+    },
+    {
+     "state_abbr": "MD",
+     "state_name": "Maryland",
+     "state_fips": "24",
+     "total_records": 11323,
+     "high_risk_events": 66,
+     "high_risk_rate": 0.0058,
+     "avg_severity": 0.0039,
+     "avg_metric": 0.12
+    },
+    {
+     "state_abbr": "ME",
+     "state_name": "Maine",
+     "state_fips": "23",
+     "total_records": 11323,
+     "high_risk_events": 316,
+     "high_risk_rate": 0.0279,
+     "avg_severity": 0.0145,
+     "avg_metric": 0.44
+    },
+    {
+     "state_abbr": "MI",
+     "state_name": "Michigan",
+     "state_fips": "26",
+     "total_records": 11323,
+     "high_risk_events": 117,
+     "high_risk_rate": 0.0103,
+     "avg_severity": 0.0101,
+     "avg_metric": 0.3
+    },
+    {
+     "state_abbr": "MN",
+     "state_name": "Minnesota",
+     "state_fips": "27",
+     "total_records": 11323,
+     "high_risk_events": 153,
+     "high_risk_rate": 0.0135,
+     "avg_severity": 0.01,
+     "avg_metric": 0.3
+    },
+    {
+     "state_abbr": "MO",
+     "state_name": "Missouri",
+     "state_fips": "29",
+     "total_records": 11323,
+     "high_risk_events": 43,
+     "high_risk_rate": 0.0038,
+     "avg_severity": 0.0038,
+     "avg_metric": 0.11
+    },
+    {
+     "state_abbr": "MS",
+     "state_name": "Mississippi",
+     "state_fips": "28",
+     "total_records": 11323,
+     "high_risk_events": 3,
+     "high_risk_rate": 0.0003,
+     "avg_severity": 0.0002,
+     "avg_metric": 0.01
+    },
+    {
+     "state_abbr": "MT",
+     "state_name": "Montana",
+     "state_fips": "30",
+     "total_records": 11323,
+     "high_risk_events": 178,
+     "high_risk_rate": 0.0157,
+     "avg_severity": 0.0133,
+     "avg_metric": 0.4
+    },
+    {
+     "state_abbr": "NC",
+     "state_name": "North Carolina",
+     "state_fips": "37",
+     "total_records": 11323,
+     "high_risk_events": 12,
+     "high_risk_rate": 0.0011,
+     "avg_severity": 0.0008,
+     "avg_metric": 0.02
+    },
+    {
+     "state_abbr": "ND",
+     "state_name": "North Dakota",
+     "state_fips": "38",
+     "total_records": 11323,
+     "high_risk_events": 148,
+     "high_risk_rate": 0.0131,
+     "avg_severity": 0.0113,
+     "avg_metric": 0.34
+    },
+    {
+     "state_abbr": "NE",
+     "state_name": "Nebraska",
+     "state_fips": "31",
+     "total_records": 11323,
+     "high_risk_events": 125,
+     "high_risk_rate": 0.011,
+     "avg_severity": 0.0108,
+     "avg_metric": 0.32
+    },
+    {
+     "state_abbr": "NH",
+     "state_name": "New Hampshire",
+     "state_fips": "33",
+     "total_records": 10251,
+     "high_risk_events": 4395,
+     "high_risk_rate": 0.4287,
+     "avg_severity": 0.1233,
+     "avg_metric": 3.7
+    },
+    {
+     "state_abbr": "NJ",
+     "state_name": "New Jersey",
+     "state_fips": "34",
+     "total_records": 11323,
+     "high_risk_events": 129,
+     "high_risk_rate": 0.0114,
+     "avg_severity": 0.0064,
+     "avg_metric": 0.19
+    },
+    {
+     "state_abbr": "NM",
+     "state_name": "New Mexico",
+     "state_fips": "35",
+     "total_records": 11323,
+     "high_risk_events": 8,
+     "high_risk_rate": 0.0007,
+     "avg_severity": 0.0017,
+     "avg_metric": 0.05
+    },
+    {
+     "state_abbr": "NV",
+     "state_name": "Nevada",
+     "state_fips": "32",
+     "total_records": 11323,
+     "high_risk_events": 0,
+     "high_risk_rate": 0.0,
+     "avg_severity": 0.0001,
+     "avg_metric": 0.0
+    },
+    {
+     "state_abbr": "NY",
+     "state_name": "New York",
+     "state_fips": "36",
+     "total_records": 11323,
+     "high_risk_events": 124,
+     "high_risk_rate": 0.011,
+     "avg_severity": 0.006,
+     "avg_metric": 0.18
+    },
+    {
+     "state_abbr": "OH",
+     "state_name": "Ohio",
+     "state_fips": "39",
+     "total_records": 11323,
+     "high_risk_events": 45,
+     "high_risk_rate": 0.004,
+     "avg_severity": 0.0062,
+     "avg_metric": 0.19
+    },
+    {
+     "state_abbr": "OK",
+     "state_name": "Oklahoma",
+     "state_fips": "40",
+     "total_records": 11323,
+     "high_risk_events": 18,
+     "high_risk_rate": 0.0016,
+     "avg_severity": 0.0016,
+     "avg_metric": 0.05
+    },
+    {
+     "state_abbr": "OR",
+     "state_name": "Oregon",
+     "state_fips": "41",
+     "total_records": 11323,
+     "high_risk_events": 18,
+     "high_risk_rate": 0.0016,
+     "avg_severity": 0.001,
+     "avg_metric": 0.03
+    },
+    {
+     "state_abbr": "PA",
+     "state_name": "Pennsylvania",
+     "state_fips": "42",
+     "total_records": 11323,
+     "high_risk_events": 79,
+     "high_risk_rate": 0.007,
+     "avg_severity": 0.0046,
+     "avg_metric": 0.14
+    },
+    {
+     "state_abbr": "RI",
+     "state_name": "Rhode Island",
+     "state_fips": "44",
+     "total_records": 11323,
+     "high_risk_events": 133,
+     "high_risk_rate": 0.0117,
+     "avg_severity": 0.0079,
+     "avg_metric": 0.24
+    },
+    {
+     "state_abbr": "SC",
+     "state_name": "South Carolina",
+     "state_fips": "45",
+     "total_records": 11323,
+     "high_risk_events": 1,
+     "high_risk_rate": 0.0001,
+     "avg_severity": 0.0001,
+     "avg_metric": 0.0
+    },
+    {
+     "state_abbr": "SD",
+     "state_name": "South Dakota",
+     "state_fips": "46",
+     "total_records": 11323,
+     "high_risk_events": 134,
+     "high_risk_rate": 0.0118,
+     "avg_severity": 0.0099,
+     "avg_metric": 0.3
+    },
+    {
+     "state_abbr": "TN",
+     "state_name": "Tennessee",
+     "state_fips": "47",
+     "total_records": 11323,
+     "high_risk_events": 8,
+     "high_risk_rate": 0.0007,
+     "avg_severity": 0.0011,
+     "avg_metric": 0.03
+    },
+    {
+     "state_abbr": "TX",
+     "state_name": "Texas",
+     "state_fips": "48",
+     "total_records": 11323,
+     "high_risk_events": 0,
+     "high_risk_rate": 0.0,
+     "avg_severity": 0.0,
+     "avg_metric": 0.0
+    },
+    {
+     "state_abbr": "UT",
+     "state_name": "Utah",
+     "state_fips": "49",
+     "total_records": 11321,
+     "high_risk_events": 154,
+     "high_risk_rate": 0.0136,
+     "avg_severity": 0.0111,
+     "avg_metric": 0.33
+    },
+    {
+     "state_abbr": "VA",
+     "state_name": "Virginia",
+     "state_fips": "51",
+     "total_records": 11323,
+     "high_risk_events": 31,
+     "high_risk_rate": 0.0027,
+     "avg_severity": 0.002,
+     "avg_metric": 0.06
+    },
+    {
+     "state_abbr": "VT",
+     "state_name": "Vermont",
+     "state_fips": "50",
+     "total_records": 11323,
+     "high_risk_events": 307,
+     "high_risk_rate": 0.0271,
+     "avg_severity": 0.0186,
+     "avg_metric": 0.56
+    },
+    {
+     "state_abbr": "WA",
+     "state_name": "Washington",
+     "state_fips": "53",
+     "total_records": 11323,
+     "high_risk_events": 10,
+     "high_risk_rate": 0.0009,
+     "avg_severity": 0.001,
+     "avg_metric": 0.03
+    },
+    {
+     "state_abbr": "WI",
+     "state_name": "Wisconsin",
+     "state_fips": "55",
+     "total_records": 11323,
+     "high_risk_events": 161,
+     "high_risk_rate": 0.0142,
+     "avg_severity": 0.0108,
+     "avg_metric": 0.32
+    },
+    {
+     "state_abbr": "WV",
+     "state_name": "West Virginia",
+     "state_fips": "54",
+     "total_records": 11323,
+     "high_risk_events": 67,
+     "high_risk_rate": 0.0059,
+     "avg_severity": 0.0062,
+     "avg_metric": 0.19
+    },
+    {
+     "state_abbr": "WY",
+     "state_name": "Wyoming",
+     "state_fips": "56",
+     "total_records": 11323,
+     "high_risk_events": 182,
+     "high_risk_rate": 0.0161,
+     "avg_severity": 0.0141,
+     "avg_metric": 0.42
+    }
+   ],
+   "monthly_trend": [
+    {
+     "month": 1,
+     "total_records": 48917,
+     "high_risk_events": 1365,
+     "avg_severity": 0.0186,
+     "avg_metric": 0.56
+    },
+    {
+     "month": 2,
+     "total_records": 44590,
+     "high_risk_events": 1474,
+     "avg_severity": 0.02,
+     "avg_metric": 0.6
+    },
+    {
+     "month": 3,
+     "total_records": 48917,
+     "high_risk_events": 1042,
+     "avg_severity": 0.0119,
+     "avg_metric": 0.36
+    },
+    {
+     "month": 4,
+     "total_records": 47337,
+     "high_risk_events": 584,
+     "avg_severity": 0.0058,
+     "avg_metric": 0.17
+    },
+    {
+     "month": 5,
+     "total_records": 48887,
+     "high_risk_events": 393,
+     "avg_severity": 0.0027,
+     "avg_metric": 0.08
+    },
+    {
+     "month": 6,
+     "total_records": 47336,
+     "high_risk_events": 356,
+     "avg_severity": 0.0023,
+     "avg_metric": 0.07
+    },
+    {
+     "month": 7,
+     "total_records": 48918,
+     "high_risk_events": 367,
+     "avg_severity": 0.0022,
+     "avg_metric": 0.07
+    },
+    {
+     "month": 8,
+     "total_records": 48917,
+     "high_risk_events": 341,
+     "avg_severity": 0.0022,
+     "avg_metric": 0.07
+    },
+    {
+     "month": 9,
+     "total_records": 47340,
+     "high_risk_events": 337,
+     "avg_severity": 0.0022,
+     "avg_metric": 0.07
+    },
+    {
+     "month": 10,
+     "total_records": 48918,
+     "high_risk_events": 449,
+     "avg_severity": 0.0034,
+     "avg_metric": 0.1
+    },
+    {
+     "month": 11,
+     "total_records": 47339,
+     "high_risk_events": 586,
+     "avg_severity": 0.0067,
+     "avg_metric": 0.2
+    },
+    {
+     "month": 12,
+     "total_records": 48949,
+     "high_risk_events": 1203,
+     "avg_severity": 0.0154,
+     "avg_metric": 0.46
+    }
+   ],
+   "yearly_trend": [
+    {
+     "year": 1995,
+     "total_records": 18250,
+     "high_risk_events": 119,
+     "avg_severity": 0.0055
+    },
+    {
+     "year": 1996,
+     "total_records": 18300,
+     "high_risk_events": 276,
+     "avg_severity": 0.012
+    },
+    {
+     "year": 1997,
+     "total_records": 18281,
+     "high_risk_events": 132,
+     "avg_severity": 0.0061
+    },
+    {
+     "year": 1998,
+     "total_records": 18615,
+     "high_risk_events": 439,
+     "avg_severity": 0.0089
+    },
+    {
+     "year": 1999,
+     "total_records": 18614,
+     "high_risk_events": 478,
+     "avg_severity": 0.01
+    },
+    {
+     "year": 2000,
+     "total_records": 18662,
+     "high_risk_events": 507,
+     "avg_severity": 0.0109
+    },
+    {
+     "year": 2001,
+     "total_records": 18615,
+     "high_risk_events": 459,
+     "avg_severity": 0.0094
+    },
+    {
+     "year": 2002,
+     "total_records": 18615,
+     "high_risk_events": 475,
+     "avg_severity": 0.0096
+    },
+    {
+     "year": 2003,
+     "total_records": 18615,
+     "high_risk_events": 543,
+     "avg_severity": 0.0115
+    },
+    {
+     "year": 2004,
+     "total_records": 18666,
+     "high_risk_events": 459,
+     "avg_severity": 0.0093
+    },
+    {
+     "year": 2005,
+     "total_records": 18615,
+     "high_risk_events": 527,
+     "avg_severity": 0.0115
+    },
+    {
+     "year": 2006,
+     "total_records": 18615,
+     "high_risk_events": 462,
+     "avg_severity": 0.0086
+    },
+    {
+     "year": 2007,
+     "total_records": 18615,
+     "high_risk_events": 510,
+     "avg_severity": 0.0108
+    },
+    {
+     "year": 2008,
+     "total_records": 18666,
+     "high_risk_events": 513,
+     "avg_severity": 0.0113
+    },
+    {
+     "year": 2009,
+     "total_records": 18584,
+     "high_risk_events": 340,
+     "avg_severity": 0.0111
+    },
+    {
+     "year": 2010,
+     "total_records": 18615,
+     "high_risk_events": 201,
+     "avg_severity": 0.0076
+    },
+    {
+     "year": 2011,
+     "total_records": 18615,
+     "high_risk_events": 193,
+     "avg_severity": 0.0082
+    },
+    {
+     "year": 2012,
+     "total_records": 18665,
+     "high_risk_events": 99,
+     "avg_severity": 0.0051
+    },
+    {
+     "year": 2013,
+     "total_records": 18615,
+     "high_risk_events": 198,
+     "avg_severity": 0.0074
+    },
+    {
+     "year": 2014,
+     "total_records": 18615,
+     "high_risk_events": 199,
+     "avg_severity": 0.0077
+    },
+    {
+     "year": 2015,
+     "total_records": 18615,
+     "high_risk_events": 158,
+     "avg_severity": 0.0063
+    },
+    {
+     "year": 2016,
+     "total_records": 18666,
+     "high_risk_events": 114,
+     "avg_severity": 0.0049
+    },
+    {
+     "year": 2017,
+     "total_records": 18614,
+     "high_risk_events": 133,
+     "avg_severity": 0.0051
+    },
+    {
+     "year": 2018,
+     "total_records": 18615,
+     "high_risk_events": 174,
+     "avg_severity": 0.0063
+    },
+    {
+     "year": 2019,
+     "total_records": 18615,
+     "high_risk_events": 148,
+     "avg_severity": 0.0065
+    },
+    {
+     "year": 2020,
+     "total_records": 18666,
+     "high_risk_events": 93,
+     "avg_severity": 0.0044
+    },
+    {
+     "year": 2021,
+     "total_records": 18615,
+     "high_risk_events": 120,
+     "avg_severity": 0.0051
+    },
+    {
+     "year": 2022,
+     "total_records": 18615,
+     "high_risk_events": 125,
+     "avg_severity": 0.0054
+    },
+    {
+     "year": 2023,
+     "total_records": 18615,
+     "high_risk_events": 107,
+     "avg_severity": 0.0041
+    },
+    {
+     "year": 2024,
+     "total_records": 18666,
+     "high_risk_events": 91,
+     "avg_severity": 0.0038
+    },
+    {
+     "year": 2025,
+     "total_records": 18610,
+     "high_risk_events": 105,
+     "avg_severity": 0.0051
+    }
+   ],
+   "recent_events": [
+    {
+     "date": "2025-12-28",
+     "state_abbr": "MN",
+     "state_name": "Minnesota",
+     "city_name": "Minneapolis",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.49,
+     "primary_metric": 14.7,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-26",
+     "state_abbr": "CT",
+     "state_name": "Connecticut",
+     "city_name": "Hartford",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.363,
+     "primary_metric": 10.9,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-24",
+     "state_abbr": "ME",
+     "state_name": "Maine",
+     "city_name": "Portland",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.373,
+     "primary_metric": 11.2,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-14",
+     "state_abbr": "DE",
+     "state_name": "Delaware",
+     "city_name": "Wilmington",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.347,
+     "primary_metric": 10.4,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-14",
+     "state_abbr": "MT",
+     "state_name": "Montana",
+     "city_name": "Billings",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.0,
+     "primary_metric": 0.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-14",
+     "state_abbr": "NJ",
+     "state_name": "New Jersey",
+     "city_name": "Newark",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.34,
+     "primary_metric": 10.2,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-14",
+     "state_abbr": "PA",
+     "state_name": "Pennsylvania",
+     "city_name": "Philadelphia",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.357,
+     "primary_metric": 10.7,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-13",
+     "state_abbr": "IN",
+     "state_name": "Indiana",
+     "city_name": "Indianapolis",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.457,
+     "primary_metric": 13.7,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-13",
+     "state_abbr": "MT",
+     "state_name": "Montana",
+     "city_name": "Billings",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.0,
+     "primary_metric": 0.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-13",
+     "state_abbr": "OH",
+     "state_name": "Ohio",
+     "city_name": "Columbus",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.457,
+     "primary_metric": 13.7,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-12",
+     "state_abbr": "MT",
+     "state_name": "Montana",
+     "city_name": "Billings",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.747,
+     "primary_metric": 22.4,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-11",
+     "state_abbr": "MT",
+     "state_name": "Montana",
+     "city_name": "Billings",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.357,
+     "primary_metric": 10.7,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-08",
+     "state_abbr": "WV",
+     "state_name": "West Virginia",
+     "city_name": "Charleston",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.423,
+     "primary_metric": 12.7,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-08",
+     "state_abbr": "VA",
+     "state_name": "Virginia",
+     "city_name": "Richmond",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.34,
+     "primary_metric": 10.2,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-07",
+     "state_abbr": "IL",
+     "state_name": "Illinois",
+     "city_name": "Chicago",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.39,
+     "primary_metric": 11.7,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-06",
+     "state_abbr": "SD",
+     "state_name": "South Dakota",
+     "city_name": "Sioux Falls",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.413,
+     "primary_metric": 12.4,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-04",
+     "state_abbr": "NH",
+     "state_name": "New Hampshire",
+     "city_name": "Manchester",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.0,
+     "primary_metric": 0.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-03",
+     "state_abbr": "NH",
+     "state_name": "New Hampshire",
+     "city_name": "Manchester",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.033,
+     "primary_metric": 1.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-02",
+     "state_abbr": "ME",
+     "state_name": "Maine",
+     "city_name": "Portland",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.373,
+     "primary_metric": 11.2,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-02",
+     "state_abbr": "KY",
+     "state_name": "Kentucky",
+     "city_name": "Louisville",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.397,
+     "primary_metric": 11.9,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-02",
+     "state_abbr": "NH",
+     "state_name": "New Hampshire",
+     "city_name": "Manchester",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.677,
+     "primary_metric": 20.3,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-02",
+     "state_abbr": "OH",
+     "state_name": "Ohio",
+     "city_name": "Columbus",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.397,
+     "primary_metric": 11.9,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-01",
+     "state_abbr": "WI",
+     "state_name": "Wisconsin",
+     "city_name": "Milwaukee",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.05,
+     "primary_metric": 1.5,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-01",
+     "state_abbr": "IA",
+     "state_name": "Iowa",
+     "city_name": "Des Moines",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.027,
+     "primary_metric": 0.8,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-01",
+     "state_abbr": "IL",
+     "state_name": "Illinois",
+     "city_name": "Chicago",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.12,
+     "primary_metric": 3.6,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-01",
+     "state_abbr": "MO",
+     "state_name": "Missouri",
+     "city_name": "Kansas City",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.323,
+     "primary_metric": 9.7,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-30",
+     "state_abbr": "WI",
+     "state_name": "Wisconsin",
+     "city_name": "Milwaukee",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.187,
+     "primary_metric": 5.6,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-30",
+     "state_abbr": "IA",
+     "state_name": "Iowa",
+     "city_name": "Des Moines",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.0,
+     "primary_metric": 0.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-30",
+     "state_abbr": "IL",
+     "state_name": "Illinois",
+     "city_name": "Chicago",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.027,
+     "primary_metric": 0.8,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-29",
+     "state_abbr": "NE",
+     "state_name": "Nebraska",
+     "city_name": "Omaha",
+     "event_type": "Heavy Snowfall",
+     "risk_label": 1,
+     "severity_score": 0.363,
+     "primary_metric": 10.9,
+     "damage_usd": null
+    }
+   ],
+   "quality_report": {
+    "category": "snowfall",
+    "data_sources": [
+     "NOAA NCEI GHCN-Daily (51 US First-Order Weather Stations)",
+     "NOAA NCEI Storm Events Database (Heavy Snow, Blizzard, Lake-Effect Snow)"
+    ],
+    "original_record_count": 576365,
+    "cleaned_record_count": 576365,
+    "removed_duplicates": 0,
+    "invalid_records_removed": 0,
+    "missing_value_stats": {
+     "temperature_2m_max": {
+      "missing_count": 237,
+      "missing_pct": 0.041
+     },
+     "temperature_2m_min": {
+      "missing_count": 252,
+      "missing_pct": 0.044
+     },
+     "temperature_2m_mean": {
+      "missing_count": 253,
+      "missing_pct": 0.044
+     },
+     "apparent_temperature_max": {
+      "missing_count": 237,
+      "missing_pct": 0.041
+     },
+     "apparent_temperature_min": {
+      "missing_count": 252,
+      "missing_pct": 0.044
+     },
+     "precipitation_sum": {
+      "missing_count": 230,
+      "missing_pct": 0.04
+     },
+     "snowfall_sum": {
+      "missing_count": 63844,
+      "missing_pct": 11.077
+     },
+     "rain_sum": {
+      "missing_count": 97,
+      "missing_pct": 0.017
+     },
+     "shortwave_radiation_sum": {
+      "missing_count": 253,
+      "missing_pct": 0.044
+     },
+     "et0_fao_evapotranspiration": {
+      "missing_count": 253,
+      "missing_pct": 0.044
+     }
+    },
+    "date_range": {
+     "min_date": "1995-01-01",
+     "max_date": "2025-12-31"
+    },
+    "geographic_coverage": {
+     "state_count": 51,
+     "states": [
+      "AK",
+      "AL",
+      "AR",
+      "AZ",
+      "CA",
+      "CO",
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "GA",
+      "HI",
+      "IA",
+      "ID",
+      "IL",
+      "IN",
+      "KS",
+      "KY",
+      "LA",
+      "MA",
+      "MD",
+      "ME",
+      "MI",
+      "MN",
+      "MO",
+      "MS",
+      "MT",
+      "NC",
+      "ND",
+      "NE",
+      "NH",
+      "NJ",
+      "NM",
+      "NV",
+      "NY",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "UT",
+      "VA",
+      "VT",
+      "WA",
+      "WI",
+      "WV",
+      "WY"
+     ]
+    },
+    "final_feature_count": 36,
+    "final_columns": [
+     "date",
+     "state_fips",
+     "state_abbr",
+     "state_name",
+     "city_name",
+     "station_id",
+     "latitude",
+     "longitude",
+     "temperature_2m_max",
+     "temperature_2m_min",
+     "temperature_2m_mean",
+     "apparent_temperature_max",
+     "apparent_temperature_min",
+     "precipitation_sum",
+     "snowfall_sum",
+     "rain_sum",
+     "precipitation_hours",
+     "wind_speed_10m_max",
+     "wind_gusts_10m_max",
+     "shortwave_radiation_sum",
+     "et0_fao_evapotranspiration",
+     "year",
+     "month",
+     "day",
+     "day_of_year",
+     "season",
+     "month_sin",
+     "month_cos",
+     "doy_sin",
+     "doy_cos",
+     "state_fips_num",
+     "freezing_flag",
+     "snowfall_3d_sum",
+     "risk_label",
+     "severity_score",
+     "category"
+    ],
+    "meets_100k_minimum": true
+   }
+  },
+  "storms": {
+   "total_records": 1083661,
+   "min_date": "1996-01-01",
+   "max_date": "2025-12-31",
+   "kpis": {
+    "total_records": 1083661,
+    "high_risk_events": 563678,
+    "high_risk_pct": 52.02,
+    "avg_severity": 0.1417,
+    "avg_primary_metric": 26.69,
+    "primary_metric_label": "Wind Gust / Storm Magnitude",
+    "states_covered": 51
+   },
+   "map_states": [
+    {
+     "state_abbr": "AK",
+     "state_name": "Alaska",
+     "state_fips": "02",
+     "total_records": 4596,
+     "high_risk_events": 3186,
+     "high_risk_rate": 0.6932,
+     "avg_severity": 0.1143,
+     "avg_metric": 49.74
+    },
+    {
+     "state_abbr": "AL",
+     "state_name": "Alabama",
+     "state_fips": "01",
+     "total_records": 27402,
+     "high_risk_events": 16054,
+     "high_risk_rate": 0.5859,
+     "avg_severity": 0.2039,
+     "avg_metric": 31.07
+    },
+    {
+     "state_abbr": "AR",
+     "state_name": "Arkansas",
+     "state_fips": "05",
+     "total_records": 25491,
+     "high_risk_events": 13681,
+     "high_risk_rate": 0.5367,
+     "avg_severity": 0.1381,
+     "avg_metric": 25.37
+    },
+    {
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "state_fips": "04",
+     "total_records": 6388,
+     "high_risk_events": 4293,
+     "high_risk_rate": 0.672,
+     "avg_severity": 0.1969,
+     "avg_metric": 36.58
+    },
+    {
+     "state_abbr": "CA",
+     "state_name": "California",
+     "state_fips": "06",
+     "total_records": 14111,
+     "high_risk_events": 8445,
+     "high_risk_rate": 0.5985,
+     "avg_severity": 0.1497,
+     "avg_metric": 39.22
+    },
+    {
+     "state_abbr": "CO",
+     "state_name": "Colorado",
+     "state_fips": "08",
+     "total_records": 28081,
+     "high_risk_events": 8166,
+     "high_risk_rate": 0.2908,
+     "avg_severity": 0.0453,
+     "avg_metric": 16.79
+    },
+    {
+     "state_abbr": "CT",
+     "state_name": "Connecticut",
+     "state_fips": "09",
+     "total_records": 3867,
+     "high_risk_events": 2602,
+     "high_risk_rate": 0.6729,
+     "avg_severity": 0.2008,
+     "avg_metric": 33.86
+    },
+    {
+     "state_abbr": "DC",
+     "state_name": "District of Columbia",
+     "state_fips": "11",
+     "total_records": 410,
+     "high_risk_events": 313,
+     "high_risk_rate": 0.7634,
+     "avg_severity": 0.2397,
+     "avg_metric": 37.32
+    },
+    {
+     "state_abbr": "DE",
+     "state_name": "Delaware",
+     "state_fips": "10",
+     "total_records": 2035,
+     "high_risk_events": 1139,
+     "high_risk_rate": 0.5597,
+     "avg_severity": 0.166,
+     "avg_metric": 34.98
+    },
+    {
+     "state_abbr": "FL",
+     "state_name": "Florida",
+     "state_fips": "12",
+     "total_records": 23980,
+     "high_risk_events": 12951,
+     "high_risk_rate": 0.5401,
+     "avg_severity": 0.1545,
+     "avg_metric": 22.6
+    },
+    {
+     "state_abbr": "GA",
+     "state_name": "Georgia",
+     "state_fips": "13",
+     "total_records": 34413,
+     "high_risk_events": 18636,
+     "high_risk_rate": 0.5415,
+     "avg_severity": 0.1979,
+     "avg_metric": 26.81
+    },
+    {
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "state_fips": "15",
+     "total_records": 932,
+     "high_risk_events": 467,
+     "high_risk_rate": 0.5011,
+     "avg_severity": 0.1167,
+     "avg_metric": 34.8
+    },
+    {
+     "state_abbr": "IA",
+     "state_name": "Iowa",
+     "state_fips": "19",
+     "total_records": 36920,
+     "high_risk_events": 19923,
+     "high_risk_rate": 0.5396,
+     "avg_severity": 0.1826,
+     "avg_metric": 24.94
+    },
+    {
+     "state_abbr": "ID",
+     "state_name": "Idaho",
+     "state_fips": "16",
+     "total_records": 4829,
+     "high_risk_events": 2692,
+     "high_risk_rate": 0.5575,
+     "avg_severity": 0.1204,
+     "avg_metric": 30.87
+    },
+    {
+     "state_abbr": "IL",
+     "state_name": "Illinois",
+     "state_fips": "17",
+     "total_records": 36091,
+     "high_risk_events": 18864,
+     "high_risk_rate": 0.5227,
+     "avg_severity": 0.1248,
+     "avg_metric": 28.94
+    },
+    {
+     "state_abbr": "IN",
+     "state_name": "Indiana",
+     "state_fips": "18",
+     "total_records": 23927,
+     "high_risk_events": 13811,
+     "high_risk_rate": 0.5772,
+     "avg_severity": 0.1541,
+     "avg_metric": 30.02
+    },
+    {
+     "state_abbr": "KS",
+     "state_name": "Kansas",
+     "state_fips": "20",
+     "total_records": 62251,
+     "high_risk_events": 24868,
+     "high_risk_rate": 0.3995,
+     "avg_severity": 0.0719,
+     "avg_metric": 22.21
+    },
+    {
+     "state_abbr": "KY",
+     "state_name": "Kentucky",
+     "state_fips": "21",
+     "total_records": 28222,
+     "high_risk_events": 17539,
+     "high_risk_rate": 0.6215,
+     "avg_severity": 0.1749,
+     "avg_metric": 33.56
+    },
+    {
+     "state_abbr": "LA",
+     "state_name": "Louisiana",
+     "state_fips": "22",
+     "total_records": 16003,
+     "high_risk_events": 9655,
+     "high_risk_rate": 0.6033,
+     "avg_severity": 0.1879,
+     "avg_metric": 25.31
+    },
+    {
+     "state_abbr": "MA",
+     "state_name": "Massachusetts",
+     "state_fips": "25",
+     "total_records": 10306,
+     "high_risk_events": 5815,
+     "high_risk_rate": 0.5642,
+     "avg_severity": 0.2182,
+     "avg_metric": 31.84
+    },
+    {
+     "state_abbr": "MD",
+     "state_name": "Maryland",
+     "state_fips": "24",
+     "total_records": 11817,
+     "high_risk_events": 7839,
+     "high_risk_rate": 0.6634,
+     "avg_severity": 0.2049,
+     "avg_metric": 33.58
+    },
+    {
+     "state_abbr": "ME",
+     "state_name": "Maine",
+     "state_fips": "23",
+     "total_records": 7350,
+     "high_risk_events": 3690,
+     "high_risk_rate": 0.502,
+     "avg_severity": 0.0624,
+     "avg_metric": 26.3
+    },
+    {
+     "state_abbr": "MI",
+     "state_name": "Michigan",
+     "state_fips": "26",
+     "total_records": 20897,
+     "high_risk_events": 11926,
+     "high_risk_rate": 0.5707,
+     "avg_severity": 0.156,
+     "avg_metric": 27.95
+    },
+    {
+     "state_abbr": "MN",
+     "state_name": "Minnesota",
+     "state_fips": "27",
+     "total_records": 33091,
+     "high_risk_events": 12354,
+     "high_risk_rate": 0.3733,
+     "avg_severity": 0.0734,
+     "avg_metric": 19.94
+    },
+    {
+     "state_abbr": "MO",
+     "state_name": "Missouri",
+     "state_fips": "29",
+     "total_records": 38750,
+     "high_risk_events": 17049,
+     "high_risk_rate": 0.44,
+     "avg_severity": 0.1057,
+     "avg_metric": 23.15
+    },
+    {
+     "state_abbr": "MS",
+     "state_name": "Mississippi",
+     "state_fips": "28",
+     "total_records": 25096,
+     "high_risk_events": 15575,
+     "high_risk_rate": 0.6206,
+     "avg_severity": 0.2562,
+     "avg_metric": 26.5
+    },
+    {
+     "state_abbr": "MT",
+     "state_name": "Montana",
+     "state_fips": "30",
+     "total_records": 24367,
+     "high_risk_events": 12230,
+     "high_risk_rate": 0.5019,
+     "avg_severity": 0.0674,
+     "avg_metric": 29.72
+    },
+    {
+     "state_abbr": "NC",
+     "state_name": "North Carolina",
+     "state_fips": "37",
+     "total_records": 32651,
+     "high_risk_events": 20014,
+     "high_risk_rate": 0.613,
+     "avg_severity": 0.1474,
+     "avg_metric": 29.33
+    },
+    {
+     "state_abbr": "ND",
+     "state_name": "North Dakota",
+     "state_fips": "38",
+     "total_records": 19444,
+     "high_risk_events": 7401,
+     "high_risk_rate": 0.3806,
+     "avg_severity": 0.0812,
+     "avg_metric": 21.77
+    },
+    {
+     "state_abbr": "NE",
+     "state_name": "Nebraska",
+     "state_fips": "31",
+     "total_records": 40688,
+     "high_risk_events": 16208,
+     "high_risk_rate": 0.3983,
+     "avg_severity": 0.0967,
+     "avg_metric": 18.74
+    },
+    {
+     "state_abbr": "NH",
+     "state_name": "New Hampshire",
+     "state_fips": "33",
+     "total_records": 4319,
+     "high_risk_events": 2364,
+     "high_risk_rate": 0.5473,
+     "avg_severity": 0.0895,
+     "avg_metric": 26.85
+    },
+    {
+     "state_abbr": "NJ",
+     "state_name": "New Jersey",
+     "state_fips": "34",
+     "total_records": 11397,
+     "high_risk_events": 6331,
+     "high_risk_rate": 0.5555,
+     "avg_severity": 0.1549,
+     "avg_metric": 33.91
+    },
+    {
+     "state_abbr": "NM",
+     "state_name": "New Mexico",
+     "state_fips": "35",
+     "total_records": 11155,
+     "high_risk_events": 5333,
+     "high_risk_rate": 0.4781,
+     "avg_severity": 0.0894,
+     "avg_metric": 28.21
+    },
+    {
+     "state_abbr": "NV",
+     "state_name": "Nevada",
+     "state_fips": "32",
+     "total_records": 4424,
+     "high_risk_events": 3584,
+     "high_risk_rate": 0.8101,
+     "avg_severity": 0.1398,
+     "avg_metric": 48.72
+    },
+    {
+     "state_abbr": "NY",
+     "state_name": "New York",
+     "state_fips": "36",
+     "total_records": 29514,
+     "high_risk_events": 19916,
+     "high_risk_rate": 0.6748,
+     "avg_severity": 0.2169,
+     "avg_metric": 31.63
+    },
+    {
+     "state_abbr": "OH",
+     "state_name": "Ohio",
+     "state_fips": "39",
+     "total_records": 30543,
+     "high_risk_events": 19753,
+     "high_risk_rate": 0.6467,
+     "avg_severity": 0.233,
+     "avg_metric": 29.29
+    },
+    {
+     "state_abbr": "OK",
+     "state_name": "Oklahoma",
+     "state_fips": "40",
+     "total_records": 42470,
+     "high_risk_events": 17943,
+     "high_risk_rate": 0.4225,
+     "avg_severity": 0.0991,
+     "avg_metric": 21.6
+    },
+    {
+     "state_abbr": "OR",
+     "state_name": "Oregon",
+     "state_fips": "41",
+     "total_records": 5151,
+     "high_risk_events": 3157,
+     "high_risk_rate": 0.6129,
+     "avg_severity": 0.1093,
+     "avg_metric": 39.01
+    },
+    {
+     "state_abbr": "PA",
+     "state_name": "Pennsylvania",
+     "state_fips": "42",
+     "total_records": 30134,
+     "high_risk_events": 20185,
+     "high_risk_rate": 0.6698,
+     "avg_severity": 0.1991,
+     "avg_metric": 33.53
+    },
+    {
+     "state_abbr": "RI",
+     "state_name": "Rhode Island",
+     "state_fips": "44",
+     "total_records": 1381,
+     "high_risk_events": 651,
+     "high_risk_rate": 0.4714,
+     "avg_severity": 0.1837,
+     "avg_metric": 27.31
+    },
+    {
+     "state_abbr": "SC",
+     "state_name": "South Carolina",
+     "state_fips": "45",
+     "total_records": 22857,
+     "high_risk_events": 14699,
+     "high_risk_rate": 0.6431,
+     "avg_severity": 0.1422,
+     "avg_metric": 34.09
+    },
+    {
+     "state_abbr": "SD",
+     "state_name": "South Dakota",
+     "state_fips": "46",
+     "total_records": 34045,
+     "high_risk_events": 14949,
+     "high_risk_rate": 0.4391,
+     "avg_severity": 0.0688,
+     "avg_metric": 25.57
+    },
+    {
+     "state_abbr": "TN",
+     "state_name": "Tennessee",
+     "state_fips": "47",
+     "total_records": 28470,
+     "high_risk_events": 18100,
+     "high_risk_rate": 0.6358,
+     "avg_severity": 0.2078,
+     "avg_metric": 31.02
+    },
+    {
+     "state_abbr": "TX",
+     "state_name": "Texas",
+     "state_fips": "48",
+     "total_records": 80226,
+     "high_risk_events": 35084,
+     "high_risk_rate": 0.4373,
+     "avg_severity": 0.1219,
+     "avg_metric": 20.65
+    },
+    {
+     "state_abbr": "UT",
+     "state_name": "Utah",
+     "state_fips": "49",
+     "total_records": 5468,
+     "high_risk_events": 3315,
+     "high_risk_rate": 0.6063,
+     "avg_severity": 0.1053,
+     "avg_metric": 32.61
+    },
+    {
+     "state_abbr": "VA",
+     "state_name": "Virginia",
+     "state_fips": "51",
+     "total_records": 31186,
+     "high_risk_events": 19178,
+     "high_risk_rate": 0.615,
+     "avg_severity": 0.2104,
+     "avg_metric": 30.05
+    },
+    {
+     "state_abbr": "VT",
+     "state_name": "Vermont",
+     "state_fips": "50",
+     "total_records": 5793,
+     "high_risk_events": 3674,
+     "high_risk_rate": 0.6342,
+     "avg_severity": 0.2611,
+     "avg_metric": 21.66
+    },
+    {
+     "state_abbr": "WA",
+     "state_name": "Washington",
+     "state_fips": "53",
+     "total_records": 3555,
+     "high_risk_events": 2175,
+     "high_risk_rate": 0.6118,
+     "avg_severity": 0.1796,
+     "avg_metric": 37.15
+    },
+    {
+     "state_abbr": "WI",
+     "state_name": "Wisconsin",
+     "state_fips": "55",
+     "total_records": 24663,
+     "high_risk_events": 10885,
+     "high_risk_rate": 0.4413,
+     "avg_severity": 0.1378,
+     "avg_metric": 22.36
+    },
+    {
+     "state_abbr": "WV",
+     "state_name": "West Virginia",
+     "state_fips": "54",
+     "total_records": 13071,
+     "high_risk_events": 6968,
+     "high_risk_rate": 0.5331,
+     "avg_severity": 0.2049,
+     "avg_metric": 28.44
+    },
+    {
+     "state_abbr": "WY",
+     "state_name": "Wyoming",
+     "state_fips": "56",
+     "total_records": 19433,
+     "high_risk_events": 8048,
+     "high_risk_rate": 0.4141,
+     "avg_severity": 0.0646,
+     "avg_metric": 28.58
+    }
+   ],
+   "monthly_trend": [
+    {
+     "month": 1,
+     "total_records": 52372,
+     "high_risk_events": 20449,
+     "avg_severity": 0.1161,
+     "avg_metric": 21.3
+    },
+    {
+     "month": 2,
+     "total_records": 56004,
+     "high_risk_events": 22941,
+     "avg_severity": 0.1241,
+     "avg_metric": 22.46
+    },
+    {
+     "month": 3,
+     "total_records": 78386,
+     "high_risk_events": 33520,
+     "avg_severity": 0.1242,
+     "avg_metric": 22.24
+    },
+    {
+     "month": 4,
+     "total_records": 118583,
+     "high_risk_events": 52075,
+     "avg_severity": 0.1324,
+     "avg_metric": 22.19
+    },
+    {
+     "month": 5,
+     "total_records": 165866,
+     "high_risk_events": 73241,
+     "avg_severity": 0.122,
+     "avg_metric": 21.92
+    },
+    {
+     "month": 6,
+     "total_records": 193812,
+     "high_risk_events": 110157,
+     "avg_severity": 0.1464,
+     "avg_metric": 29.18
+    },
+    {
+     "month": 7,
+     "total_records": 156201,
+     "high_risk_events": 101923,
+     "avg_severity": 0.1629,
+     "avg_metric": 33.1
+    },
+    {
+     "month": 8,
+     "total_records": 104092,
+     "high_risk_events": 65073,
+     "avg_severity": 0.1617,
+     "avg_metric": 31.14
+    },
+    {
+     "month": 9,
+     "total_records": 46026,
+     "high_risk_events": 25506,
+     "avg_severity": 0.1611,
+     "avg_metric": 25.81
+    },
+    {
+     "month": 10,
+     "total_records": 33536,
+     "high_risk_events": 19677,
+     "avg_severity": 0.1675,
+     "avg_metric": 30.91
+    },
+    {
+     "month": 11,
+     "total_records": 32733,
+     "high_risk_events": 18296,
+     "avg_severity": 0.1613,
+     "avg_metric": 31.46
+    },
+    {
+     "month": 12,
+     "total_records": 46050,
+     "high_risk_events": 20820,
+     "avg_severity": 0.1285,
+     "avg_metric": 26.53
+    }
+   ],
+   "yearly_trend": [
+    {
+     "year": 1996,
+     "total_records": 30726,
+     "high_risk_events": 11580,
+     "avg_severity": 0.1168
+    },
+    {
+     "year": 1997,
+     "total_records": 27093,
+     "high_risk_events": 10340,
+     "avg_severity": 0.1274
+    },
+    {
+     "year": 1998,
+     "total_records": 34593,
+     "high_risk_events": 14053,
+     "avg_severity": 0.1378
+    },
+    {
+     "year": 1999,
+     "total_records": 30675,
+     "high_risk_events": 11846,
+     "avg_severity": 0.1261
+    },
+    {
+     "year": 2000,
+     "total_records": 34131,
+     "high_risk_events": 13496,
+     "avg_severity": 0.1231
+    },
+    {
+     "year": 2001,
+     "total_records": 32933,
+     "high_risk_events": 13412,
+     "avg_severity": 0.1193
+    },
+    {
+     "year": 2002,
+     "total_records": 34066,
+     "high_risk_events": 13678,
+     "avg_severity": 0.1195
+    },
+    {
+     "year": 2003,
+     "total_records": 35491,
+     "high_risk_events": 16418,
+     "avg_severity": 0.1316
+    },
+    {
+     "year": 2004,
+     "total_records": 35196,
+     "high_risk_events": 16411,
+     "avg_severity": 0.1321
+    },
+    {
+     "year": 2005,
+     "total_records": 35610,
+     "high_risk_events": 16760,
+     "avg_severity": 0.1276
+    },
+    {
+     "year": 2006,
+     "total_records": 39242,
+     "high_risk_events": 19103,
+     "avg_severity": 0.1379
+    },
+    {
+     "year": 2007,
+     "total_records": 34173,
+     "high_risk_events": 17106,
+     "avg_severity": 0.1389
+    },
+    {
+     "year": 2008,
+     "total_records": 47954,
+     "high_risk_events": 24071,
+     "avg_severity": 0.1538
+    },
+    {
+     "year": 2009,
+     "total_records": 36919,
+     "high_risk_events": 18377,
+     "avg_severity": 0.1502
+    },
+    {
+     "year": 2010,
+     "total_records": 37077,
+     "high_risk_events": 20354,
+     "avg_severity": 0.1596
+    },
+    {
+     "year": 2011,
+     "total_records": 49893,
+     "high_risk_events": 27089,
+     "avg_severity": 0.1608
+    },
+    {
+     "year": 2012,
+     "total_records": 38531,
+     "high_risk_events": 21283,
+     "avg_severity": 0.1592
+    },
+    {
+     "year": 2013,
+     "total_records": 32397,
+     "high_risk_events": 17787,
+     "avg_severity": 0.1533
+    },
+    {
+     "year": 2014,
+     "total_records": 33731,
+     "high_risk_events": 17904,
+     "avg_severity": 0.1435
+    },
+    {
+     "year": 2015,
+     "total_records": 32405,
+     "high_risk_events": 17392,
+     "avg_severity": 0.1393
+    },
+    {
+     "year": 2016,
+     "total_records": 33574,
+     "high_risk_events": 19151,
+     "avg_severity": 0.1423
+    },
+    {
+     "year": 2017,
+     "total_records": 36422,
+     "high_risk_events": 20847,
+     "avg_severity": 0.1484
+    },
+    {
+     "year": 2018,
+     "total_records": 32362,
+     "high_risk_events": 18141,
+     "avg_severity": 0.1395
+    },
+    {
+     "year": 2019,
+     "total_records": 38932,
+     "high_risk_events": 23309,
+     "avg_severity": 0.1443
+    },
+    {
+     "year": 2020,
+     "total_records": 36511,
+     "high_risk_events": 23715,
+     "avg_severity": 0.1527
+    },
+    {
+     "year": 2021,
+     "total_records": 32489,
+     "high_risk_events": 20747,
+     "avg_severity": 0.1497
+    },
+    {
+     "year": 2022,
+     "total_records": 36754,
+     "high_risk_events": 22948,
+     "avg_severity": 0.1416
+    },
+    {
+     "year": 2023,
+     "total_records": 42145,
+     "high_risk_events": 25110,
+     "avg_severity": 0.1442
+    },
+    {
+     "year": 2024,
+     "total_records": 39465,
+     "high_risk_events": 24814,
+     "avg_severity": 0.1542
+    },
+    {
+     "year": 2025,
+     "total_records": 42171,
+     "high_risk_events": 26436,
+     "avg_severity": 0.148
+    }
+   ],
+   "recent_events": [
+    {
+     "date": "2025-12-30",
+     "state_abbr": "CT",
+     "state_name": "Connecticut",
+     "city_name": "Southern Fairfield",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.099,
+     "primary_metric": 53.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-30",
+     "state_abbr": "NY",
+     "state_name": "New York",
+     "city_name": "Southeast Suffolk",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.094,
+     "primary_metric": 50.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-30",
+     "state_abbr": "VA",
+     "state_name": "Virginia",
+     "city_name": "Bath",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.361,
+     "primary_metric": 50.0,
+     "damage_usd": 3000.0
+    },
+    {
+     "date": "2025-12-30",
+     "state_abbr": "CT",
+     "state_name": "Connecticut",
+     "city_name": "Southern Fairfield",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.094,
+     "primary_metric": 50.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-30",
+     "state_abbr": "NY",
+     "state_name": "New York",
+     "city_name": "Northern Nassau",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.098,
+     "primary_metric": 52.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-30",
+     "state_abbr": "WY",
+     "state_name": "Wyoming",
+     "city_name": "North Snowy Range Foothills",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.107,
+     "primary_metric": 57.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-30",
+     "state_abbr": "VA",
+     "state_name": "Virginia",
+     "city_name": "Giles",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.105,
+     "primary_metric": 56.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-30",
+     "state_abbr": "WV",
+     "state_name": "West Virginia",
+     "city_name": "Eastern Greenbrier",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.105,
+     "primary_metric": 56.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-30",
+     "state_abbr": "CT",
+     "state_name": "Connecticut",
+     "city_name": "Southern Fairfield",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.094,
+     "primary_metric": 50.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-30",
+     "state_abbr": "WY",
+     "state_name": "Wyoming",
+     "city_name": "South Laramie Range",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.094,
+     "primary_metric": 50.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-30",
+     "state_abbr": "NY",
+     "state_name": "New York",
+     "city_name": "Northeast Suffolk",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.105,
+     "primary_metric": 56.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "NY",
+     "state_name": "New York",
+     "city_name": "Northwest Suffolk",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.113,
+     "primary_metric": 60.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "NJ",
+     "state_name": "New Jersey",
+     "city_name": "Western Monmouth",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.098,
+     "primary_metric": 52.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "VA",
+     "state_name": "Virginia",
+     "city_name": "Floyd",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.103,
+     "primary_metric": 55.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "NY",
+     "state_name": "New York",
+     "city_name": "Southwest Suffolk",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.094,
+     "primary_metric": 50.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "NJ",
+     "state_name": "New Jersey",
+     "city_name": "Eastern Cape May",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.096,
+     "primary_metric": 51.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "PA",
+     "state_name": "Pennsylvania",
+     "city_name": "Delaware",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.098,
+     "primary_metric": 52.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "NJ",
+     "state_name": "New Jersey",
+     "city_name": "Western Union",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.094,
+     "primary_metric": 50.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "NJ",
+     "state_name": "New Jersey",
+     "city_name": "Eastern Cape May",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.098,
+     "primary_metric": 52.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "NJ",
+     "state_name": "New Jersey",
+     "city_name": "Hudson",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.098,
+     "primary_metric": 52.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "PA",
+     "state_name": "Pennsylvania",
+     "city_name": "York",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.094,
+     "primary_metric": 50.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "PA",
+     "state_name": "Pennsylvania",
+     "city_name": "Lancaster",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.094,
+     "primary_metric": 50.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "PA",
+     "state_name": "Pennsylvania",
+     "city_name": "Mifflin",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.099,
+     "primary_metric": 53.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "PA",
+     "state_name": "Pennsylvania",
+     "city_name": "Monroe",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.099,
+     "primary_metric": 53.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "VA",
+     "state_name": "Virginia",
+     "city_name": "Craig",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.324,
+     "primary_metric": 50.0,
+     "damage_usd": 1000.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "VA",
+     "state_name": "Virginia",
+     "city_name": "Roanoke",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.103,
+     "primary_metric": 55.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "VT",
+     "state_name": "Vermont",
+     "city_name": "Bennington",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.098,
+     "primary_metric": 52.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "NC",
+     "state_name": "North Carolina",
+     "city_name": "Ashe",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.105,
+     "primary_metric": 56.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "VA",
+     "state_name": "Virginia",
+     "city_name": "Grayson",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.105,
+     "primary_metric": 56.0,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-29",
+     "state_abbr": "WV",
+     "state_name": "West Virginia",
+     "city_name": "Eastern Tucker",
+     "event_type": "High Wind",
+     "risk_label": 1,
+     "severity_score": 0.107,
+     "primary_metric": 57.0,
+     "damage_usd": 0.0
+    }
+   ],
+   "quality_report": {
+    "category": "storms",
+    "data_sources": [
+     "NOAA NCEI Storm Events Database (Thunderstorm Wind, Tornado, Hail, High Wind, Hurricane)"
+    ],
+    "original_record_count": 1133973,
+    "cleaned_record_count": 1083661,
+    "removed_duplicates": 0,
+    "invalid_records_removed": 50312,
+    "missing_value_stats": {
+     "EPISODE_ID": {
+      "missing_count": 3,
+      "missing_pct": 0.0
+     },
+     "STATE": {
+      "missing_count": 1,
+      "missing_pct": 0.0
+     },
+     "STATE_FIPS": {
+      "missing_count": 1,
+      "missing_pct": 0.0
+     },
+     "DAMAGE_PROPERTY": {
+      "missing_count": 401220,
+      "missing_pct": 35.382
+     },
+     "DAMAGE_CROPS": {
+      "missing_count": 488982,
+      "missing_pct": 43.121
+     },
+     "SOURCE": {
+      "missing_count": 73411,
+      "missing_pct": 6.474
+     },
+     "MAGNITUDE": {
+      "missing_count": 217602,
+      "missing_pct": 19.189
+     },
+     "MAGNITUDE_TYPE": {
+      "missing_count": 589760,
+      "missing_pct": 52.008
+     },
+     "FLOOD_CAUSE": {
+      "missing_count": 1133973,
+      "missing_pct": 100.0
+     },
+     "TOR_F_SCALE": {
+      "missing_count": 1091119,
+      "missing_pct": 96.221
+     },
+     "BEGIN_LAT": {
+      "missing_count": 245461,
+      "missing_pct": 21.646
+     },
+     "BEGIN_LON": {
+      "missing_count": 245468,
+      "missing_pct": 21.647
+     },
+     "END_LAT": {
+      "missing_count": 245461,
+      "missing_pct": 21.646
+     },
+     "END_LON": {
+      "missing_count": 245468,
+      "missing_pct": 21.647
+     }
+    },
+    "date_range": {
+     "min_date": "1996-01-01",
+     "max_date": "2025-12-31"
+    },
+    "geographic_coverage": {
+     "state_count": 51,
+     "states": [
+      "AK",
+      "AL",
+      "AR",
+      "AZ",
+      "CA",
+      "CO",
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "GA",
+      "HI",
+      "IA",
+      "ID",
+      "IL",
+      "IN",
+      "KS",
+      "KY",
+      "LA",
+      "MA",
+      "MD",
+      "ME",
+      "MI",
+      "MN",
+      "MO",
+      "MS",
+      "MT",
+      "NC",
+      "ND",
+      "NE",
+      "NH",
+      "NJ",
+      "NM",
+      "NV",
+      "NY",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "UT",
+      "VA",
+      "VT",
+      "WA",
+      "WI",
+      "WV",
+      "WY"
+     ]
+    },
+    "final_feature_count": 31,
+    "final_columns": [
+     "EVENT_ID",
+     "category",
+     "event_type",
+     "event_type_code",
+     "date",
+     "year",
+     "month",
+     "day",
+     "day_of_year",
+     "season",
+     "month_sin",
+     "month_cos",
+     "doy_sin",
+     "doy_cos",
+     "state_fips",
+     "state_fips_num",
+     "state_abbr",
+     "state_name",
+     "city_name",
+     "latitude",
+     "longitude",
+     "magnitude",
+     "duration_hours",
+     "INJURIES_DIRECT",
+     "DEATHS_DIRECT",
+     "total_casualties",
+     "damage_property_usd",
+     "damage_crops_usd",
+     "total_damage_usd",
+     "severity_score",
+     "risk_label"
+    ],
+    "meets_100k_minimum": true
+   }
+  },
+  "drought": {
+   "total_records": 576365,
+   "min_date": "1995-01-01",
+   "max_date": "2025-12-31",
+   "kpis": {
+    "total_records": 576365,
+    "high_risk_events": 62621,
+    "high_risk_pct": 10.86,
+    "avg_severity": 0.2437,
+    "avg_primary_metric": 13.58,
+    "primary_metric_label": "Water Balance Deficit (mm)",
+    "states_covered": 51
+   },
+   "map_states": [
+    {
+     "state_abbr": "AK",
+     "state_name": "Alaska",
+     "state_fips": "02",
+     "total_records": 11323,
+     "high_risk_events": 900,
+     "high_risk_rate": 0.0795,
+     "avg_severity": 0.1388,
+     "avg_metric": 4.6
+    },
+    {
+     "state_abbr": "AL",
+     "state_name": "Alabama",
+     "state_fips": "01",
+     "total_records": 11323,
+     "high_risk_events": 507,
+     "high_risk_rate": 0.0448,
+     "avg_severity": 0.1897,
+     "avg_metric": -10.7
+    },
+    {
+     "state_abbr": "AR",
+     "state_name": "Arkansas",
+     "state_fips": "05",
+     "total_records": 11323,
+     "high_risk_events": 593,
+     "high_risk_rate": 0.0524,
+     "avg_severity": 0.2346,
+     "avg_metric": 0.65
+    },
+    {
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "state_fips": "04",
+     "total_records": 11323,
+     "high_risk_events": 6862,
+     "high_risk_rate": 0.606,
+     "avg_severity": 0.7118,
+     "avg_metric": 122.59
+    },
+    {
+     "state_abbr": "CA",
+     "state_name": "California",
+     "state_fips": "06",
+     "total_records": 11323,
+     "high_risk_events": 5690,
+     "high_risk_rate": 0.5025,
+     "avg_severity": 0.4323,
+     "avg_metric": 55.43
+    },
+    {
+     "state_abbr": "CO",
+     "state_name": "Colorado",
+     "state_fips": "08",
+     "total_records": 11291,
+     "high_risk_events": 2071,
+     "high_risk_rate": 0.1834,
+     "avg_severity": 0.4416,
+     "avg_metric": 67.36
+    },
+    {
+     "state_abbr": "CT",
+     "state_name": "Connecticut",
+     "state_fips": "09",
+     "total_records": 11323,
+     "high_risk_events": 171,
+     "high_risk_rate": 0.0151,
+     "avg_severity": 0.1526,
+     "avg_metric": -16.08
+    },
+    {
+     "state_abbr": "DC",
+     "state_name": "District of Columbia",
+     "state_fips": "11",
+     "total_records": 11323,
+     "high_risk_events": 382,
+     "high_risk_rate": 0.0337,
+     "avg_severity": 0.177,
+     "avg_metric": 0.06
+    },
+    {
+     "state_abbr": "DE",
+     "state_name": "Delaware",
+     "state_fips": "10",
+     "total_records": 11323,
+     "high_risk_events": 288,
+     "high_risk_rate": 0.0254,
+     "avg_severity": 0.1553,
+     "avg_metric": -8.19
+    },
+    {
+     "state_abbr": "FL",
+     "state_name": "Florida",
+     "state_fips": "12",
+     "total_records": 11323,
+     "high_risk_events": 553,
+     "high_risk_rate": 0.0488,
+     "avg_severity": 0.156,
+     "avg_metric": -29.53
+    },
+    {
+     "state_abbr": "GA",
+     "state_name": "Georgia",
+     "state_fips": "13",
+     "total_records": 11323,
+     "high_risk_events": 397,
+     "high_risk_rate": 0.0351,
+     "avg_severity": 0.2076,
+     "avg_metric": -1.6
+    },
+    {
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "state_fips": "15",
+     "total_records": 11321,
+     "high_risk_events": 6549,
+     "high_risk_rate": 0.5785,
+     "avg_severity": 0.5541,
+     "avg_metric": 76.82
+    },
+    {
+     "state_abbr": "IA",
+     "state_name": "Iowa",
+     "state_fips": "19",
+     "total_records": 11323,
+     "high_risk_events": 225,
+     "high_risk_rate": 0.0199,
+     "avg_severity": 0.1651,
+     "avg_metric": 8.54
+    },
+    {
+     "state_abbr": "ID",
+     "state_name": "Idaho",
+     "state_fips": "16",
+     "total_records": 11323,
+     "high_risk_events": 3956,
+     "high_risk_rate": 0.3494,
+     "avg_severity": 0.444,
+     "avg_metric": 68.5
+    },
+    {
+     "state_abbr": "IL",
+     "state_name": "Illinois",
+     "state_fips": "17",
+     "total_records": 11323,
+     "high_risk_events": 223,
+     "high_risk_rate": 0.0197,
+     "avg_severity": 0.1485,
+     "avg_metric": 0.63
+    },
+    {
+     "state_abbr": "IN",
+     "state_name": "Indiana",
+     "state_fips": "18",
+     "total_records": 11323,
+     "high_risk_events": 405,
+     "high_risk_rate": 0.0358,
+     "avg_severity": 0.1555,
+     "avg_metric": -5.24
+    },
+    {
+     "state_abbr": "KS",
+     "state_name": "Kansas",
+     "state_fips": "20",
+     "total_records": 11323,
+     "high_risk_events": 716,
+     "high_risk_rate": 0.0632,
+     "avg_severity": 0.2711,
+     "avg_metric": 29.61
+    },
+    {
+     "state_abbr": "KY",
+     "state_name": "Kentucky",
+     "state_fips": "21",
+     "total_records": 11323,
+     "high_risk_events": 392,
+     "high_risk_rate": 0.0346,
+     "avg_severity": 0.1641,
+     "avg_metric": -9.92
+    },
+    {
+     "state_abbr": "LA",
+     "state_name": "Louisiana",
+     "state_fips": "22",
+     "total_records": 11323,
+     "high_risk_events": 544,
+     "high_risk_rate": 0.048,
+     "avg_severity": 0.1612,
+     "avg_metric": -19.73
+    },
+    {
+     "state_abbr": "MA",
+     "state_name": "Massachusetts",
+     "state_fips": "25",
+     "total_records": 11323,
+     "high_risk_events": 253,
+     "high_risk_rate": 0.0223,
+     "avg_severity": 0.1279,
+     "avg_metric": -19.05
+    },
+    {
+     "state_abbr": "MD",
+     "state_name": "Maryland",
+     "state_fips": "24",
+     "total_records": 11323,
+     "high_risk_events": 308,
+     "high_risk_rate": 0.0272,
+     "avg_severity": 0.1813,
+     "avg_metric": -2.83
+    },
+    {
+     "state_abbr": "ME",
+     "state_name": "Maine",
+     "state_fips": "23",
+     "total_records": 11323,
+     "high_risk_events": 258,
+     "high_risk_rate": 0.0228,
+     "avg_severity": 0.1226,
+     "avg_metric": -29.1
+    },
+    {
+     "state_abbr": "MI",
+     "state_name": "Michigan",
+     "state_fips": "26",
+     "total_records": 11323,
+     "high_risk_events": 207,
+     "high_risk_rate": 0.0183,
+     "avg_severity": 0.1649,
+     "avg_metric": 6.22
+    },
+    {
+     "state_abbr": "MN",
+     "state_name": "Minnesota",
+     "state_fips": "27",
+     "total_records": 11323,
+     "high_risk_events": 255,
+     "high_risk_rate": 0.0225,
+     "avg_severity": 0.1432,
+     "avg_metric": 7.19
+    },
+    {
+     "state_abbr": "MO",
+     "state_name": "Missouri",
+     "state_fips": "29",
+     "total_records": 11323,
+     "high_risk_events": 300,
+     "high_risk_rate": 0.0265,
+     "avg_severity": 0.179,
+     "avg_metric": 3.38
+    },
+    {
+     "state_abbr": "MS",
+     "state_name": "Mississippi",
+     "state_fips": "28",
+     "total_records": 11323,
+     "high_risk_events": 620,
+     "high_risk_rate": 0.0548,
+     "avg_severity": 0.2216,
+     "avg_metric": -4.64
+    },
+    {
+     "state_abbr": "MT",
+     "state_name": "Montana",
+     "state_fips": "30",
+     "total_records": 11323,
+     "high_risk_events": 1918,
+     "high_risk_rate": 0.1694,
+     "avg_severity": 0.3527,
+     "avg_metric": 52.8
+    },
+    {
+     "state_abbr": "NC",
+     "state_name": "North Carolina",
+     "state_fips": "37",
+     "total_records": 11323,
+     "high_risk_events": 375,
+     "high_risk_rate": 0.0331,
+     "avg_severity": 0.2296,
+     "avg_metric": 13.1
+    },
+    {
+     "state_abbr": "ND",
+     "state_name": "North Dakota",
+     "state_fips": "38",
+     "total_records": 11323,
+     "high_risk_events": 531,
+     "high_risk_rate": 0.0469,
+     "avg_severity": 0.2105,
+     "avg_metric": 22.47
+    },
+    {
+     "state_abbr": "NE",
+     "state_name": "Nebraska",
+     "state_fips": "31",
+     "total_records": 11323,
+     "high_risk_events": 399,
+     "high_risk_rate": 0.0352,
+     "avg_severity": 0.2274,
+     "avg_metric": 24.01
+    },
+    {
+     "state_abbr": "NH",
+     "state_name": "New Hampshire",
+     "state_fips": "33",
+     "total_records": 10251,
+     "high_risk_events": 262,
+     "high_risk_rate": 0.0256,
+     "avg_severity": 0.1649,
+     "avg_metric": -7.5
+    },
+    {
+     "state_abbr": "NJ",
+     "state_name": "New Jersey",
+     "state_fips": "34",
+     "total_records": 11323,
+     "high_risk_events": 255,
+     "high_risk_rate": 0.0225,
+     "avg_severity": 0.1408,
+     "avg_metric": -14.89
+    },
+    {
+     "state_abbr": "NM",
+     "state_name": "New Mexico",
+     "state_fips": "35",
+     "total_records": 11323,
+     "high_risk_events": 4649,
+     "high_risk_rate": 0.4106,
+     "avg_severity": 0.5854,
+     "avg_metric": 92.55
+    },
+    {
+     "state_abbr": "NV",
+     "state_name": "Nevada",
+     "state_fips": "32",
+     "total_records": 11323,
+     "high_risk_events": 6808,
+     "high_risk_rate": 0.6013,
+     "avg_severity": 0.6641,
+     "avg_metric": 112.94
+    },
+    {
+     "state_abbr": "NY",
+     "state_name": "New York",
+     "state_fips": "36",
+     "total_records": 11323,
+     "high_risk_events": 166,
+     "high_risk_rate": 0.0147,
+     "avg_severity": 0.1058,
+     "avg_metric": -28.21
+    },
+    {
+     "state_abbr": "OH",
+     "state_name": "Ohio",
+     "state_fips": "39",
+     "total_records": 11323,
+     "high_risk_events": 209,
+     "high_risk_rate": 0.0185,
+     "avg_severity": 0.1495,
+     "avg_metric": -2.53
+    },
+    {
+     "state_abbr": "OK",
+     "state_name": "Oklahoma",
+     "state_fips": "40",
+     "total_records": 11323,
+     "high_risk_events": 912,
+     "high_risk_rate": 0.0805,
+     "avg_severity": 0.2931,
+     "avg_metric": 32.58
+    },
+    {
+     "state_abbr": "OR",
+     "state_name": "Oregon",
+     "state_fips": "41",
+     "total_records": 11323,
+     "high_risk_events": 2390,
+     "high_risk_rate": 0.2111,
+     "avg_severity": 0.2887,
+     "avg_metric": -0.35
+    },
+    {
+     "state_abbr": "PA",
+     "state_name": "Pennsylvania",
+     "state_fips": "42",
+     "total_records": 11323,
+     "high_risk_events": 263,
+     "high_risk_rate": 0.0232,
+     "avg_severity": 0.1592,
+     "avg_metric": -6.96
+    },
+    {
+     "state_abbr": "RI",
+     "state_name": "Rhode Island",
+     "state_fips": "44",
+     "total_records": 11323,
+     "high_risk_events": 248,
+     "high_risk_rate": 0.0219,
+     "avg_severity": 0.1403,
+     "avg_metric": -23.54
+    },
+    {
+     "state_abbr": "SC",
+     "state_name": "South Carolina",
+     "state_fips": "45",
+     "total_records": 11323,
+     "high_risk_events": 438,
+     "high_risk_rate": 0.0387,
+     "avg_severity": 0.1906,
+     "avg_metric": 2.35
+    },
+    {
+     "state_abbr": "SD",
+     "state_name": "South Dakota",
+     "state_fips": "46",
+     "total_records": 11323,
+     "high_risk_events": 400,
+     "high_risk_rate": 0.0353,
+     "avg_severity": 0.218,
+     "avg_metric": 23.04
+    },
+    {
+     "state_abbr": "TN",
+     "state_name": "Tennessee",
+     "state_fips": "47",
+     "total_records": 11323,
+     "high_risk_events": 223,
+     "high_risk_rate": 0.0197,
+     "avg_severity": 0.1867,
+     "avg_metric": -4.74
+    },
+    {
+     "state_abbr": "TX",
+     "state_name": "Texas",
+     "state_fips": "48",
+     "total_records": 11323,
+     "high_risk_events": 939,
+     "high_risk_rate": 0.0829,
+     "avg_severity": 0.2814,
+     "avg_metric": 15.53
+    },
+    {
+     "state_abbr": "UT",
+     "state_name": "Utah",
+     "state_fips": "49",
+     "total_records": 11321,
+     "high_risk_events": 3115,
+     "high_risk_rate": 0.2752,
+     "avg_severity": 0.417,
+     "avg_metric": 62.74
+    },
+    {
+     "state_abbr": "VA",
+     "state_name": "Virginia",
+     "state_fips": "51",
+     "total_records": 11323,
+     "high_risk_events": 283,
+     "high_risk_rate": 0.025,
+     "avg_severity": 0.1886,
+     "avg_metric": 1.9
+    },
+    {
+     "state_abbr": "VT",
+     "state_name": "Vermont",
+     "state_fips": "50",
+     "total_records": 11323,
+     "high_risk_events": 129,
+     "high_risk_rate": 0.0114,
+     "avg_severity": 0.1303,
+     "avg_metric": -7.18
+    },
+    {
+     "state_abbr": "WA",
+     "state_name": "Washington",
+     "state_fips": "53",
+     "total_records": 11323,
+     "high_risk_events": 2097,
+     "high_risk_rate": 0.1852,
+     "avg_severity": 0.245,
+     "avg_metric": -14.82
+    },
+    {
+     "state_abbr": "WI",
+     "state_name": "Wisconsin",
+     "state_fips": "55",
+     "total_records": 11323,
+     "high_risk_events": 212,
+     "high_risk_rate": 0.0187,
+     "avg_severity": 0.124,
+     "avg_metric": -1.7
+    },
+    {
+     "state_abbr": "WV",
+     "state_name": "West Virginia",
+     "state_fips": "54",
+     "total_records": 11323,
+     "high_risk_events": 127,
+     "high_risk_rate": 0.0112,
+     "avg_severity": 0.157,
+     "avg_metric": -2.98
+    },
+    {
+     "state_abbr": "WY",
+     "state_name": "Wyoming",
+     "state_fips": "56",
+     "total_records": 11323,
+     "high_risk_events": 1648,
+     "high_risk_rate": 0.1455,
+     "avg_severity": 0.3691,
+     "avg_metric": 54.89
+    }
+   ],
+   "monthly_trend": [
+    {
+     "month": 1,
+     "total_records": 48917,
+     "high_risk_events": 164,
+     "avg_severity": 0.0363,
+     "avg_metric": -41.34
+    },
+    {
+     "month": 2,
+     "total_records": 44590,
+     "high_risk_events": 358,
+     "avg_severity": 0.0517,
+     "avg_metric": -28.85
+    },
+    {
+     "month": 3,
+     "total_records": 48917,
+     "high_risk_events": 2024,
+     "avg_severity": 0.0961,
+     "avg_metric": -14.49
+    },
+    {
+     "month": 4,
+     "total_records": 47337,
+     "high_risk_events": 4759,
+     "avg_severity": 0.1875,
+     "avg_metric": 8.82
+    },
+    {
+     "month": 5,
+     "total_records": 48887,
+     "high_risk_events": 6891,
+     "avg_severity": 0.3038,
+     "avg_metric": 33.02
+    },
+    {
+     "month": 6,
+     "total_records": 47336,
+     "high_risk_events": 7599,
+     "avg_severity": 0.4248,
+     "avg_metric": 54.14
+    },
+    {
+     "month": 7,
+     "total_records": 48918,
+     "high_risk_events": 9848,
+     "avg_severity": 0.5139,
+     "avg_metric": 72.85
+    },
+    {
+     "month": 8,
+     "total_records": 48917,
+     "high_risk_events": 10319,
+     "avg_severity": 0.4982,
+     "avg_metric": 68.72
+    },
+    {
+     "month": 9,
+     "total_records": 47340,
+     "high_risk_events": 10983,
+     "avg_severity": 0.4067,
+     "avg_metric": 46.55
+    },
+    {
+     "month": 10,
+     "total_records": 48918,
+     "high_risk_events": 7376,
+     "avg_severity": 0.2318,
+     "avg_metric": 12.19
+    },
+    {
+     "month": 11,
+     "total_records": 47339,
+     "high_risk_events": 2073,
+     "avg_severity": 0.113,
+     "avg_metric": -14.95
+    },
+    {
+     "month": 12,
+     "total_records": 48949,
+     "high_risk_events": 227,
+     "avg_severity": 0.0488,
+     "avg_metric": -36.19
+    }
+   ],
+   "yearly_trend": [
+    {
+     "year": 1995,
+     "total_records": 18250,
+     "high_risk_events": 2087,
+     "avg_severity": 0.2642
+    },
+    {
+     "year": 1996,
+     "total_records": 18300,
+     "high_risk_events": 1729,
+     "avg_severity": 0.2273
+    },
+    {
+     "year": 1997,
+     "total_records": 18281,
+     "high_risk_events": 1640,
+     "avg_severity": 0.2377
+    },
+    {
+     "year": 1998,
+     "total_records": 18615,
+     "high_risk_events": 1667,
+     "avg_severity": 0.2375
+    },
+    {
+     "year": 1999,
+     "total_records": 18614,
+     "high_risk_events": 2213,
+     "avg_severity": 0.2845
+    },
+    {
+     "year": 2000,
+     "total_records": 18662,
+     "high_risk_events": 2075,
+     "avg_severity": 0.2443
+    },
+    {
+     "year": 2001,
+     "total_records": 18615,
+     "high_risk_events": 2174,
+     "avg_severity": 0.2665
+    },
+    {
+     "year": 2002,
+     "total_records": 18615,
+     "high_risk_events": 2132,
+     "avg_severity": 0.2579
+    },
+    {
+     "year": 2003,
+     "total_records": 18615,
+     "high_risk_events": 2107,
+     "avg_severity": 0.2196
+    },
+    {
+     "year": 2004,
+     "total_records": 18666,
+     "high_risk_events": 1775,
+     "avg_severity": 0.2045
+    },
+    {
+     "year": 2005,
+     "total_records": 18615,
+     "high_risk_events": 1995,
+     "avg_severity": 0.2569
+    },
+    {
+     "year": 2006,
+     "total_records": 18615,
+     "high_risk_events": 1854,
+     "avg_severity": 0.2423
+    },
+    {
+     "year": 2007,
+     "total_records": 18615,
+     "high_risk_events": 2242,
+     "avg_severity": 0.2757
+    },
+    {
+     "year": 2008,
+     "total_records": 18666,
+     "high_risk_events": 1950,
+     "avg_severity": 0.2276
+    },
+    {
+     "year": 2009,
+     "total_records": 18584,
+     "high_risk_events": 1838,
+     "avg_severity": 0.2136
+    },
+    {
+     "year": 2010,
+     "total_records": 18615,
+     "high_risk_events": 2069,
+     "avg_severity": 0.2524
+    },
+    {
+     "year": 2011,
+     "total_records": 18615,
+     "high_risk_events": 2130,
+     "avg_severity": 0.2383
+    },
+    {
+     "year": 2012,
+     "total_records": 18665,
+     "high_risk_events": 2423,
+     "avg_severity": 0.2912
+    },
+    {
+     "year": 2013,
+     "total_records": 18615,
+     "high_risk_events": 1814,
+     "avg_severity": 0.2147
+    },
+    {
+     "year": 2014,
+     "total_records": 18615,
+     "high_risk_events": 1588,
+     "avg_severity": 0.2225
+    },
+    {
+     "year": 2015,
+     "total_records": 18615,
+     "high_risk_events": 1973,
+     "avg_severity": 0.2382
+    },
+    {
+     "year": 2016,
+     "total_records": 18666,
+     "high_risk_events": 2201,
+     "avg_severity": 0.2665
+    },
+    {
+     "year": 2017,
+     "total_records": 18614,
+     "high_risk_events": 1959,
+     "avg_severity": 0.2301
+    },
+    {
+     "year": 2018,
+     "total_records": 18615,
+     "high_risk_events": 1702,
+     "avg_severity": 0.2103
+    },
+    {
+     "year": 2019,
+     "total_records": 18615,
+     "high_risk_events": 1950,
+     "avg_severity": 0.2196
+    },
+    {
+     "year": 2020,
+     "total_records": 18666,
+     "high_risk_events": 2167,
+     "avg_severity": 0.2395
+    },
+    {
+     "year": 2021,
+     "total_records": 18615,
+     "high_risk_events": 2081,
+     "avg_severity": 0.234
+    },
+    {
+     "year": 2022,
+     "total_records": 18615,
+     "high_risk_events": 2331,
+     "avg_severity": 0.2687
+    },
+    {
+     "year": 2023,
+     "total_records": 18615,
+     "high_risk_events": 2140,
+     "avg_severity": 0.2525
+    },
+    {
+     "year": 2024,
+     "total_records": 18666,
+     "high_risk_events": 2497,
+     "avg_severity": 0.2685
+    },
+    {
+     "year": 2025,
+     "total_records": 18610,
+     "high_risk_events": 2118,
+     "avg_severity": 0.2472
+    }
+   ],
+   "recent_events": [
+    {
+     "date": "2025-12-13",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.535,
+     "primary_metric": 80.31,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-12",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.554,
+     "primary_metric": 83.14,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-11",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.549,
+     "primary_metric": 82.33,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-10",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.564,
+     "primary_metric": 84.53,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-09",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.563,
+     "primary_metric": 84.48,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-08",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.564,
+     "primary_metric": 84.64,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-07",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.544,
+     "primary_metric": 81.64,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-06",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.546,
+     "primary_metric": 81.89,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-05",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.55,
+     "primary_metric": 82.44,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-04",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.551,
+     "primary_metric": 82.58,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-03",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.55,
+     "primary_metric": 82.53,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-02",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.554,
+     "primary_metric": 83.03,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-01",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.517,
+     "primary_metric": 77.5,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-30",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.518,
+     "primary_metric": 77.66,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-29",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.519,
+     "primary_metric": 77.9,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-28",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.515,
+     "primary_metric": 77.29,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-27",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.519,
+     "primary_metric": 77.86,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-26",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.521,
+     "primary_metric": 78.17,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-26",
+     "state_abbr": "FL",
+     "state_name": "Florida",
+     "city_name": "Miami",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.535,
+     "primary_metric": 80.23,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-25",
+     "state_abbr": "FL",
+     "state_name": "Florida",
+     "city_name": "Miami",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.532,
+     "primary_metric": 79.73,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-25",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.523,
+     "primary_metric": 78.38,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-24",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.521,
+     "primary_metric": 78.17,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-23",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.52,
+     "primary_metric": 78.03,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-22",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.524,
+     "primary_metric": 78.55,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-21",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.528,
+     "primary_metric": 79.15,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-21",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.533,
+     "primary_metric": 79.9,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-20",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.545,
+     "primary_metric": 81.76,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-20",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.531,
+     "primary_metric": 79.72,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-19",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.573,
+     "primary_metric": 85.89,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-11-19",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Drought",
+     "risk_label": 1,
+     "severity_score": 0.537,
+     "primary_metric": 80.48,
+     "damage_usd": null
+    }
+   ],
+   "quality_report": {
+    "category": "drought",
+    "data_sources": [
+     "NOAA NCEI GHCN-Daily (51 US First-Order Weather Stations)",
+     "NOAA NCEI Storm Events Database (Drought & Wildfire Events)"
+    ],
+    "original_record_count": 576365,
+    "cleaned_record_count": 576365,
+    "removed_duplicates": 0,
+    "invalid_records_removed": 0,
+    "missing_value_stats": {
+     "temperature_2m_max": {
+      "missing_count": 237,
+      "missing_pct": 0.041
+     },
+     "temperature_2m_min": {
+      "missing_count": 252,
+      "missing_pct": 0.044
+     },
+     "temperature_2m_mean": {
+      "missing_count": 253,
+      "missing_pct": 0.044
+     },
+     "apparent_temperature_max": {
+      "missing_count": 237,
+      "missing_pct": 0.041
+     },
+     "apparent_temperature_min": {
+      "missing_count": 252,
+      "missing_pct": 0.044
+     },
+     "precipitation_sum": {
+      "missing_count": 230,
+      "missing_pct": 0.04
+     },
+     "snowfall_sum": {
+      "missing_count": 63844,
+      "missing_pct": 11.077
+     },
+     "rain_sum": {
+      "missing_count": 97,
+      "missing_pct": 0.017
+     },
+     "shortwave_radiation_sum": {
+      "missing_count": 253,
+      "missing_pct": 0.044
+     },
+     "et0_fao_evapotranspiration": {
+      "missing_count": 253,
+      "missing_pct": 0.044
+     }
+    },
+    "date_range": {
+     "min_date": "1995-01-01",
+     "max_date": "2025-12-31"
+    },
+    "geographic_coverage": {
+     "state_count": 51,
+     "states": [
+      "AK",
+      "AL",
+      "AR",
+      "AZ",
+      "CA",
+      "CO",
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "GA",
+      "HI",
+      "IA",
+      "ID",
+      "IL",
+      "IN",
+      "KS",
+      "KY",
+      "LA",
+      "MA",
+      "MD",
+      "ME",
+      "MI",
+      "MN",
+      "MO",
+      "MS",
+      "MT",
+      "NC",
+      "ND",
+      "NE",
+      "NH",
+      "NJ",
+      "NM",
+      "NV",
+      "NY",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "UT",
+      "VA",
+      "VT",
+      "WA",
+      "WI",
+      "WV",
+      "WY"
+     ]
+    },
+    "final_feature_count": 39,
+    "final_columns": [
+     "date",
+     "state_fips",
+     "state_abbr",
+     "state_name",
+     "city_name",
+     "station_id",
+     "latitude",
+     "longitude",
+     "temperature_2m_max",
+     "temperature_2m_min",
+     "temperature_2m_mean",
+     "apparent_temperature_max",
+     "apparent_temperature_min",
+     "precipitation_sum",
+     "snowfall_sum",
+     "rain_sum",
+     "precipitation_hours",
+     "wind_speed_10m_max",
+     "wind_gusts_10m_max",
+     "shortwave_radiation_sum",
+     "et0_fao_evapotranspiration",
+     "year",
+     "month",
+     "day",
+     "day_of_year",
+     "season",
+     "month_sin",
+     "month_cos",
+     "doy_sin",
+     "doy_cos",
+     "state_fips_num",
+     "water_balance_mm",
+     "temp_range_c",
+     "precip_30d_sum",
+     "et0_30d_sum",
+     "water_deficit_30d",
+     "risk_label",
+     "severity_score",
+     "category"
+    ],
+    "meets_100k_minimum": true
+   }
+  },
+  "floods": {
+   "total_records": 183577,
+   "min_date": "1996-01-01",
+   "max_date": "2025-12-29",
+   "kpis": {
+    "total_records": 183577,
+    "high_risk_events": 42382,
+    "high_risk_pct": 23.09,
+    "avg_severity": 0.1133,
+    "avg_primary_metric": 0.11,
+    "primary_metric_label": "Flood Severity Score",
+    "states_covered": 51
+   },
+   "map_states": [
+    {
+     "state_abbr": "AK",
+     "state_name": "Alaska",
+     "state_fips": "02",
+     "total_records": 653,
+     "high_risk_events": 197,
+     "high_risk_rate": 0.3017,
+     "avg_severity": 0.1455,
+     "avg_metric": 0.15
+    },
+    {
+     "state_abbr": "AL",
+     "state_name": "Alabama",
+     "state_fips": "01",
+     "total_records": 3346,
+     "high_risk_events": 627,
+     "high_risk_rate": 0.1874,
+     "avg_severity": 0.0897,
+     "avg_metric": 0.09
+    },
+    {
+     "state_abbr": "AR",
+     "state_name": "Arkansas",
+     "state_fips": "05",
+     "total_records": 5620,
+     "high_risk_events": 1332,
+     "high_risk_rate": 0.237,
+     "avg_severity": 0.1078,
+     "avg_metric": 0.11
+    },
+    {
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "state_fips": "04",
+     "total_records": 3917,
+     "high_risk_events": 765,
+     "high_risk_rate": 0.1953,
+     "avg_severity": 0.1221,
+     "avg_metric": 0.12
+    },
+    {
+     "state_abbr": "CA",
+     "state_name": "California",
+     "state_fips": "06",
+     "total_records": 7803,
+     "high_risk_events": 1275,
+     "high_risk_rate": 0.1634,
+     "avg_severity": 0.0891,
+     "avg_metric": 0.09
+    },
+    {
+     "state_abbr": "CO",
+     "state_name": "Colorado",
+     "state_fips": "08",
+     "total_records": 2258,
+     "high_risk_events": 524,
+     "high_risk_rate": 0.2321,
+     "avg_severity": 0.1132,
+     "avg_metric": 0.11
+    },
+    {
+     "state_abbr": "CT",
+     "state_name": "Connecticut",
+     "state_fips": "09",
+     "total_records": 1033,
+     "high_risk_events": 143,
+     "high_risk_rate": 0.1384,
+     "avg_severity": 0.0613,
+     "avg_metric": 0.06
+    },
+    {
+     "state_abbr": "DC",
+     "state_name": "District of Columbia",
+     "state_fips": "11",
+     "total_records": 267,
+     "high_risk_events": 10,
+     "high_risk_rate": 0.0375,
+     "avg_severity": 0.016,
+     "avg_metric": 0.02
+    },
+    {
+     "state_abbr": "DE",
+     "state_name": "Delaware",
+     "state_fips": "10",
+     "total_records": 612,
+     "high_risk_events": 40,
+     "high_risk_rate": 0.0654,
+     "avg_severity": 0.0273,
+     "avg_metric": 0.03
+    },
+    {
+     "state_abbr": "FL",
+     "state_name": "Florida",
+     "state_fips": "12",
+     "total_records": 3361,
+     "high_risk_events": 831,
+     "high_risk_rate": 0.2472,
+     "avg_severity": 0.1109,
+     "avg_metric": 0.11
+    },
+    {
+     "state_abbr": "GA",
+     "state_name": "Georgia",
+     "state_fips": "13",
+     "total_records": 3226,
+     "high_risk_events": 873,
+     "high_risk_rate": 0.2706,
+     "avg_severity": 0.1426,
+     "avg_metric": 0.14
+    },
+    {
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "state_fips": "15",
+     "total_records": 860,
+     "high_risk_events": 52,
+     "high_risk_rate": 0.0605,
+     "avg_severity": 0.0211,
+     "avg_metric": 0.02
+    },
+    {
+     "state_abbr": "IA",
+     "state_name": "Iowa",
+     "state_fips": "19",
+     "total_records": 7362,
+     "high_risk_events": 3806,
+     "high_risk_rate": 0.517,
+     "avg_severity": 0.2134,
+     "avg_metric": 0.21
+    },
+    {
+     "state_abbr": "ID",
+     "state_name": "Idaho",
+     "state_fips": "16",
+     "total_records": 862,
+     "high_risk_events": 264,
+     "high_risk_rate": 0.3063,
+     "avg_severity": 0.1551,
+     "avg_metric": 0.16
+    },
+    {
+     "state_abbr": "IL",
+     "state_name": "Illinois",
+     "state_fips": "17",
+     "total_records": 6429,
+     "high_risk_events": 938,
+     "high_risk_rate": 0.1459,
+     "avg_severity": 0.0657,
+     "avg_metric": 0.07
+    },
+    {
+     "state_abbr": "IN",
+     "state_name": "Indiana",
+     "state_fips": "18",
+     "total_records": 6001,
+     "high_risk_events": 1344,
+     "high_risk_rate": 0.224,
+     "avg_severity": 0.12,
+     "avg_metric": 0.12
+    },
+    {
+     "state_abbr": "KS",
+     "state_name": "Kansas",
+     "state_fips": "20",
+     "total_records": 4517,
+     "high_risk_events": 682,
+     "high_risk_rate": 0.151,
+     "avg_severity": 0.0778,
+     "avg_metric": 0.08
+    },
+    {
+     "state_abbr": "KY",
+     "state_name": "Kentucky",
+     "state_fips": "21",
+     "total_records": 8583,
+     "high_risk_events": 1649,
+     "high_risk_rate": 0.1921,
+     "avg_severity": 0.1049,
+     "avg_metric": 0.1
+    },
+    {
+     "state_abbr": "LA",
+     "state_name": "Louisiana",
+     "state_fips": "22",
+     "total_records": 3187,
+     "high_risk_events": 900,
+     "high_risk_rate": 0.2824,
+     "avg_severity": 0.1282,
+     "avg_metric": 0.13
+    },
+    {
+     "state_abbr": "MA",
+     "state_name": "Massachusetts",
+     "state_fips": "25",
+     "total_records": 1889,
+     "high_risk_events": 426,
+     "high_risk_rate": 0.2255,
+     "avg_severity": 0.1203,
+     "avg_metric": 0.12
+    },
+    {
+     "state_abbr": "MD",
+     "state_name": "Maryland",
+     "state_fips": "24",
+     "total_records": 3543,
+     "high_risk_events": 286,
+     "high_risk_rate": 0.0807,
+     "avg_severity": 0.0358,
+     "avg_metric": 0.04
+    },
+    {
+     "state_abbr": "ME",
+     "state_name": "Maine",
+     "state_fips": "23",
+     "total_records": 1608,
+     "high_risk_events": 573,
+     "high_risk_rate": 0.3563,
+     "avg_severity": 0.1523,
+     "avg_metric": 0.15
+    },
+    {
+     "state_abbr": "MI",
+     "state_name": "Michigan",
+     "state_fips": "26",
+     "total_records": 1289,
+     "high_risk_events": 571,
+     "high_risk_rate": 0.443,
+     "avg_severity": 0.1939,
+     "avg_metric": 0.19
+    },
+    {
+     "state_abbr": "MN",
+     "state_name": "Minnesota",
+     "state_fips": "27",
+     "total_records": 2679,
+     "high_risk_events": 637,
+     "high_risk_rate": 0.2378,
+     "avg_severity": 0.11,
+     "avg_metric": 0.11
+    },
+    {
+     "state_abbr": "MO",
+     "state_name": "Missouri",
+     "state_fips": "29",
+     "total_records": 10632,
+     "high_risk_events": 1047,
+     "high_risk_rate": 0.0985,
+     "avg_severity": 0.0421,
+     "avg_metric": 0.04
+    },
+    {
+     "state_abbr": "MS",
+     "state_name": "Mississippi",
+     "state_fips": "28",
+     "total_records": 3702,
+     "high_risk_events": 1576,
+     "high_risk_rate": 0.4257,
+     "avg_severity": 0.2446,
+     "avg_metric": 0.24
+    },
+    {
+     "state_abbr": "MT",
+     "state_name": "Montana",
+     "state_fips": "30",
+     "total_records": 1183,
+     "high_risk_events": 136,
+     "high_risk_rate": 0.115,
+     "avg_severity": 0.0491,
+     "avg_metric": 0.05
+    },
+    {
+     "state_abbr": "NC",
+     "state_name": "North Carolina",
+     "state_fips": "37",
+     "total_records": 5429,
+     "high_risk_events": 1112,
+     "high_risk_rate": 0.2048,
+     "avg_severity": 0.1057,
+     "avg_metric": 0.11
+    },
+    {
+     "state_abbr": "ND",
+     "state_name": "North Dakota",
+     "state_fips": "38",
+     "total_records": 1221,
+     "high_risk_events": 518,
+     "high_risk_rate": 0.4242,
+     "avg_severity": 0.1894,
+     "avg_metric": 0.19
+    },
+    {
+     "state_abbr": "NE",
+     "state_name": "Nebraska",
+     "state_fips": "31",
+     "total_records": 2344,
+     "high_risk_events": 851,
+     "high_risk_rate": 0.3631,
+     "avg_severity": 0.1624,
+     "avg_metric": 0.16
+    },
+    {
+     "state_abbr": "NH",
+     "state_name": "New Hampshire",
+     "state_fips": "33",
+     "total_records": 1033,
+     "high_risk_events": 404,
+     "high_risk_rate": 0.3911,
+     "avg_severity": 0.163,
+     "avg_metric": 0.16
+    },
+    {
+     "state_abbr": "NJ",
+     "state_name": "New Jersey",
+     "state_fips": "34",
+     "total_records": 3774,
+     "high_risk_events": 298,
+     "high_risk_rate": 0.079,
+     "avg_severity": 0.0355,
+     "avg_metric": 0.04
+    },
+    {
+     "state_abbr": "NM",
+     "state_name": "New Mexico",
+     "state_fips": "35",
+     "total_records": 1888,
+     "high_risk_events": 624,
+     "high_risk_rate": 0.3305,
+     "avg_severity": 0.1521,
+     "avg_metric": 0.15
+    },
+    {
+     "state_abbr": "NV",
+     "state_name": "Nevada",
+     "state_fips": "32",
+     "total_records": 958,
+     "high_risk_events": 258,
+     "high_risk_rate": 0.2693,
+     "avg_severity": 0.1994,
+     "avg_metric": 0.2
+    },
+    {
+     "state_abbr": "NY",
+     "state_name": "New York",
+     "state_fips": "36",
+     "total_records": 6814,
+     "high_risk_events": 2407,
+     "high_risk_rate": 0.3532,
+     "avg_severity": 0.1613,
+     "avg_metric": 0.16
+    },
+    {
+     "state_abbr": "OH",
+     "state_name": "Ohio",
+     "state_fips": "39",
+     "total_records": 6635,
+     "high_risk_events": 1937,
+     "high_risk_rate": 0.2919,
+     "avg_severity": 0.1608,
+     "avg_metric": 0.16
+    },
+    {
+     "state_abbr": "OK",
+     "state_name": "Oklahoma",
+     "state_fips": "40",
+     "total_records": 4293,
+     "high_risk_events": 637,
+     "high_risk_rate": 0.1484,
+     "avg_severity": 0.0577,
+     "avg_metric": 0.06
+    },
+    {
+     "state_abbr": "OR",
+     "state_name": "Oregon",
+     "state_fips": "41",
+     "total_records": 923,
+     "high_risk_events": 136,
+     "high_risk_rate": 0.1473,
+     "avg_severity": 0.0676,
+     "avg_metric": 0.07
+    },
+    {
+     "state_abbr": "PA",
+     "state_name": "Pennsylvania",
+     "state_fips": "42",
+     "total_records": 7035,
+     "high_risk_events": 1620,
+     "high_risk_rate": 0.2303,
+     "avg_severity": 0.1178,
+     "avg_metric": 0.12
+    },
+    {
+     "state_abbr": "RI",
+     "state_name": "Rhode Island",
+     "state_fips": "44",
+     "total_records": 337,
+     "high_risk_events": 83,
+     "high_risk_rate": 0.2463,
+     "avg_severity": 0.1292,
+     "avg_metric": 0.13
+    },
+    {
+     "state_abbr": "SC",
+     "state_name": "South Carolina",
+     "state_fips": "45",
+     "total_records": 2546,
+     "high_risk_events": 577,
+     "high_risk_rate": 0.2266,
+     "avg_severity": 0.1329,
+     "avg_metric": 0.13
+    },
+    {
+     "state_abbr": "SD",
+     "state_name": "South Dakota",
+     "state_fips": "46",
+     "total_records": 3378,
+     "high_risk_events": 559,
+     "high_risk_rate": 0.1655,
+     "avg_severity": 0.0729,
+     "avg_metric": 0.07
+    },
+    {
+     "state_abbr": "TN",
+     "state_name": "Tennessee",
+     "state_fips": "47",
+     "total_records": 4342,
+     "high_risk_events": 838,
+     "high_risk_rate": 0.193,
+     "avg_severity": 0.1104,
+     "avg_metric": 0.11
+    },
+    {
+     "state_abbr": "TX",
+     "state_name": "Texas",
+     "state_fips": "48",
+     "total_records": 15466,
+     "high_risk_events": 3249,
+     "high_risk_rate": 0.2101,
+     "avg_severity": 0.1006,
+     "avg_metric": 0.1
+    },
+    {
+     "state_abbr": "UT",
+     "state_name": "Utah",
+     "state_fips": "49",
+     "total_records": 1485,
+     "high_risk_events": 408,
+     "high_risk_rate": 0.2747,
+     "avg_severity": 0.1251,
+     "avg_metric": 0.13
+    },
+    {
+     "state_abbr": "VA",
+     "state_name": "Virginia",
+     "state_fips": "51",
+     "total_records": 8151,
+     "high_risk_events": 961,
+     "high_risk_rate": 0.1179,
+     "avg_severity": 0.0556,
+     "avg_metric": 0.06
+    },
+    {
+     "state_abbr": "VT",
+     "state_name": "Vermont",
+     "state_fips": "50",
+     "total_records": 909,
+     "high_risk_events": 586,
+     "high_risk_rate": 0.6447,
+     "avg_severity": 0.297,
+     "avg_metric": 0.3
+    },
+    {
+     "state_abbr": "WA",
+     "state_name": "Washington",
+     "state_fips": "53",
+     "total_records": 1012,
+     "high_risk_events": 325,
+     "high_risk_rate": 0.3211,
+     "avg_severity": 0.172,
+     "avg_metric": 0.17
+    },
+    {
+     "state_abbr": "WI",
+     "state_name": "Wisconsin",
+     "state_fips": "55",
+     "total_records": 2528,
+     "high_risk_events": 993,
+     "high_risk_rate": 0.3928,
+     "avg_severity": 0.1994,
+     "avg_metric": 0.2
+    },
+    {
+     "state_abbr": "WV",
+     "state_name": "West Virginia",
+     "state_fips": "54",
+     "total_records": 4081,
+     "high_risk_events": 1355,
+     "high_risk_rate": 0.332,
+     "avg_severity": 0.1936,
+     "avg_metric": 0.19
+    },
+    {
+     "state_abbr": "WY",
+     "state_name": "Wyoming",
+     "state_fips": "56",
+     "total_records": 573,
+     "high_risk_events": 142,
+     "high_risk_rate": 0.2478,
+     "avg_severity": 0.1063,
+     "avg_metric": 0.11
+    }
+   ],
+   "monthly_trend": [
+    {
+     "month": 1,
+     "total_records": 9906,
+     "high_risk_events": 2302,
+     "avg_severity": 0.112,
+     "avg_metric": 0.11
+    },
+    {
+     "month": 2,
+     "total_records": 10140,
+     "high_risk_events": 1832,
+     "avg_severity": 0.0912,
+     "avg_metric": 0.09
+    },
+    {
+     "month": 3,
+     "total_records": 13329,
+     "high_risk_events": 2937,
+     "avg_severity": 0.1061,
+     "avg_metric": 0.11
+    },
+    {
+     "month": 4,
+     "total_records": 15718,
+     "high_risk_events": 3435,
+     "avg_severity": 0.1101,
+     "avg_metric": 0.11
+    },
+    {
+     "month": 5,
+     "total_records": 23081,
+     "high_risk_events": 5445,
+     "avg_severity": 0.1116,
+     "avg_metric": 0.11
+    },
+    {
+     "month": 6,
+     "total_records": 26599,
+     "high_risk_events": 6843,
+     "avg_severity": 0.1225,
+     "avg_metric": 0.12
+    },
+    {
+     "month": 7,
+     "total_records": 25563,
+     "high_risk_events": 6030,
+     "avg_severity": 0.1161,
+     "avg_metric": 0.12
+    },
+    {
+     "month": 8,
+     "total_records": 21098,
+     "high_risk_events": 4752,
+     "avg_severity": 0.1157,
+     "avg_metric": 0.12
+    },
+    {
+     "month": 9,
+     "total_records": 16553,
+     "high_risk_events": 4148,
+     "avg_severity": 0.1223,
+     "avg_metric": 0.12
+    },
+    {
+     "month": 10,
+     "total_records": 9089,
+     "high_risk_events": 2258,
+     "avg_severity": 0.1243,
+     "avg_metric": 0.12
+    },
+    {
+     "month": 11,
+     "total_records": 5184,
+     "high_risk_events": 1041,
+     "avg_severity": 0.0979,
+     "avg_metric": 0.1
+    },
+    {
+     "month": 12,
+     "total_records": 7317,
+     "high_risk_events": 1359,
+     "avg_severity": 0.0982,
+     "avg_metric": 0.1
+    }
+   ],
+   "yearly_trend": [
+    {
+     "year": 1996,
+     "total_records": 5744,
+     "high_risk_events": 1543,
+     "avg_severity": 0.1224
+    },
+    {
+     "year": 1997,
+     "total_records": 5007,
+     "high_risk_events": 1181,
+     "avg_severity": 0.1103
+    },
+    {
+     "year": 1998,
+     "total_records": 5920,
+     "high_risk_events": 1993,
+     "avg_severity": 0.1513
+    },
+    {
+     "year": 1999,
+     "total_records": 4015,
+     "high_risk_events": 1104,
+     "avg_severity": 0.1219
+    },
+    {
+     "year": 2000,
+     "total_records": 3825,
+     "high_risk_events": 1119,
+     "avg_severity": 0.1274
+    },
+    {
+     "year": 2001,
+     "total_records": 4701,
+     "high_risk_events": 1157,
+     "avg_severity": 0.1154
+    },
+    {
+     "year": 2002,
+     "total_records": 4963,
+     "high_risk_events": 960,
+     "avg_severity": 0.0887
+    },
+    {
+     "year": 2003,
+     "total_records": 6084,
+     "high_risk_events": 1481,
+     "avg_severity": 0.1132
+    },
+    {
+     "year": 2004,
+     "total_records": 6885,
+     "high_risk_events": 1556,
+     "avg_severity": 0.105
+    },
+    {
+     "year": 2005,
+     "total_records": 5288,
+     "high_risk_events": 1554,
+     "avg_severity": 0.1291
+    },
+    {
+     "year": 2006,
+     "total_records": 4053,
+     "high_risk_events": 1026,
+     "avg_severity": 0.1195
+    },
+    {
+     "year": 2007,
+     "total_records": 5685,
+     "high_risk_events": 1662,
+     "avg_severity": 0.1311
+    },
+    {
+     "year": 2008,
+     "total_records": 6332,
+     "high_risk_events": 2380,
+     "avg_severity": 0.1695
+    },
+    {
+     "year": 2009,
+     "total_records": 6201,
+     "high_risk_events": 1814,
+     "avg_severity": 0.1474
+    },
+    {
+     "year": 2010,
+     "total_records": 6655,
+     "high_risk_events": 2236,
+     "avg_severity": 0.1544
+    },
+    {
+     "year": 2011,
+     "total_records": 7254,
+     "high_risk_events": 2117,
+     "avg_severity": 0.1368
+    },
+    {
+     "year": 2012,
+     "total_records": 3535,
+     "high_risk_events": 887,
+     "avg_severity": 0.131
+    },
+    {
+     "year": 2013,
+     "total_records": 6651,
+     "high_risk_events": 1822,
+     "avg_severity": 0.1389
+    },
+    {
+     "year": 2014,
+     "total_records": 5218,
+     "high_risk_events": 1295,
+     "avg_severity": 0.1334
+    },
+    {
+     "year": 2015,
+     "total_records": 7911,
+     "high_risk_events": 1876,
+     "avg_severity": 0.1224
+    },
+    {
+     "year": 2016,
+     "total_records": 5429,
+     "high_risk_events": 1252,
+     "avg_severity": 0.1191
+    },
+    {
+     "year": 2017,
+     "total_records": 6336,
+     "high_risk_events": 1187,
+     "avg_severity": 0.1021
+    },
+    {
+     "year": 2018,
+     "total_records": 9586,
+     "high_risk_events": 1363,
+     "avg_severity": 0.083
+    },
+    {
+     "year": 2019,
+     "total_records": 9432,
+     "high_risk_events": 1766,
+     "avg_severity": 0.0974
+    },
+    {
+     "year": 2020,
+     "total_records": 6550,
+     "high_risk_events": 932,
+     "avg_severity": 0.0775
+    },
+    {
+     "year": 2021,
+     "total_records": 7124,
+     "high_risk_events": 1252,
+     "avg_severity": 0.0888
+    },
+    {
+     "year": 2022,
+     "total_records": 5159,
+     "high_risk_events": 716,
+     "avg_severity": 0.0899
+    },
+    {
+     "year": 2023,
+     "total_records": 6629,
+     "high_risk_events": 959,
+     "avg_severity": 0.0759
+    },
+    {
+     "year": 2024,
+     "total_records": 7176,
+     "high_risk_events": 1016,
+     "avg_severity": 0.0789
+    },
+    {
+     "year": 2025,
+     "total_records": 8229,
+     "high_risk_events": 1176,
+     "avg_severity": 0.0759
+    }
+   ],
+   "recent_events": [
+    {
+     "date": "2025-12-26",
+     "state_abbr": "CA",
+     "state_name": "California",
+     "city_name": "Colusa",
+     "event_type": "Flood",
+     "risk_label": 1,
+     "severity_score": 0.2,
+     "primary_metric": 0.2,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-24",
+     "state_abbr": "CA",
+     "state_name": "California",
+     "city_name": "San Bernardino",
+     "event_type": "Flood",
+     "risk_label": 1,
+     "severity_score": 0.474,
+     "primary_metric": 0.47,
+     "damage_usd": 1500000.0
+    },
+    {
+     "date": "2025-12-24",
+     "state_abbr": "UT",
+     "state_name": "Utah",
+     "city_name": "Washington",
+     "event_type": "Flood",
+     "risk_label": 1,
+     "severity_score": 0.344,
+     "primary_metric": 0.34,
+     "damage_usd": 30000.0
+    },
+    {
+     "date": "2025-12-24",
+     "state_abbr": "CA",
+     "state_name": "California",
+     "city_name": "San Bernardino",
+     "event_type": "Flood",
+     "risk_label": 1,
+     "severity_score": 0.497,
+     "primary_metric": 0.5,
+     "damage_usd": 3000000.0
+    },
+    {
+     "date": "2025-12-24",
+     "state_abbr": "CA",
+     "state_name": "California",
+     "city_name": "Sacramento",
+     "event_type": "Flood",
+     "risk_label": 1,
+     "severity_score": 0.05,
+     "primary_metric": 0.05,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-12-21",
+     "state_abbr": "CA",
+     "state_name": "California",
+     "city_name": "Shasta",
+     "event_type": "Flash Flood",
+     "risk_label": 1,
+     "severity_score": 0.575,
+     "primary_metric": 0.58,
+     "damage_usd": 7000000.0
+    },
+    {
+     "date": "2025-12-21",
+     "state_abbr": "CA",
+     "state_name": "California",
+     "city_name": "Humboldt",
+     "event_type": "Flood",
+     "risk_label": 1,
+     "severity_score": 0.344,
+     "primary_metric": 0.34,
+     "damage_usd": 30000.0
+    },
+    {
+     "date": "2025-12-11",
+     "state_abbr": "MT",
+     "state_name": "Montana",
+     "city_name": "Lincoln",
+     "event_type": "Flood",
+     "risk_label": 1,
+     "severity_score": 0.575,
+     "primary_metric": 0.57,
+     "damage_usd": 31000000.0
+    },
+    {
+     "date": "2025-12-11",
+     "state_abbr": "MT",
+     "state_name": "Montana",
+     "city_name": "Mineral",
+     "event_type": "Flood",
+     "risk_label": 1,
+     "severity_score": 0.507,
+     "primary_metric": 0.51,
+     "damage_usd": 4000000.0
+    },
+    {
+     "date": "2025-12-11",
+     "state_abbr": "MT",
+     "state_name": "Montana",
+     "city_name": "Sanders",
+     "event_type": "Flood",
+     "risk_label": 1,
+     "severity_score": 0.384,
+     "primary_metric": 0.38,
+     "damage_usd": 100000.0
+    },
+    {
+     "date": "2025-12-10",
+     "state_abbr": "WA",
+     "state_name": "Washington",
+     "city_name": "Chelan",
+     "event_type": "Flood",
+     "risk_label": 1,
+     "severity_score": 0.407,
+     "primary_metric": 0.41,
+     "damage_usd": 200000.0
+    },
+    {
+     "date": "2025-12-10",
+     "state_abbr": "ID",
+     "state_name": "Idaho",
+     "city_name": "Shoshone",
+     "event_type": "Flood",
+     "risk_label": 1,
+     "severity_score": 0.33,
+     "primary_metric": 0.33,
+     "damage_usd": 20000.0
+    },
+    {
+     "date": "2025-12-10",
+     "state_abbr": "WA",
+     "state_name": "Washington",
+     "city_name": "Chelan",
+     "event_type": "Flood",
+     "risk_label": 1,
+     "severity_score": 0.407,
+     "primary_metric": 0.41,
+     "damage_usd": 200000.0
+    },
+    {
+     "date": "2025-12-10",
+     "state_abbr": "ID",
+     "state_name": "Idaho",
+     "city_name": "Bonner",
+     "event_type": "Flood",
+     "risk_label": 1,
+     "severity_score": 0.33,
+     "primary_metric": 0.33,
+     "damage_usd": 20000.0
+    },
+    {
+     "date": "2025-12-08",
+     "state_abbr": "WA",
+     "state_name": "Washington",
+     "city_name": "Chelan",
+     "event_type": "Flood",
+     "risk_label": 1,
+     "severity_score": 0.384,
+     "primary_metric": 0.38,
+     "damage_usd": 100000.0
+    },
+    {
+     "date": "2025-11-19",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Maricopa",
+     "event_type": "Flash Flood",
+     "risk_label": 1,
+     "severity_score": 0.344,
+     "primary_metric": 0.34,
+     "damage_usd": 30000.0
+    },
+    {
+     "date": "2025-11-19",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Maricopa",
+     "event_type": "Flash Flood",
+     "risk_label": 1,
+     "severity_score": 0.33,
+     "primary_metric": 0.33,
+     "damage_usd": 20000.0
+    },
+    {
+     "date": "2025-11-18",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Maricopa",
+     "event_type": "Flash Flood",
+     "risk_label": 1,
+     "severity_score": 0.33,
+     "primary_metric": 0.33,
+     "damage_usd": 20000.0
+    },
+    {
+     "date": "2025-11-18",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Yavapai",
+     "event_type": "Flash Flood",
+     "risk_label": 1,
+     "severity_score": 0.05,
+     "primary_metric": 0.05,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-11-18",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Maricopa",
+     "event_type": "Flash Flood",
+     "risk_label": 1,
+     "severity_score": 0.33,
+     "primary_metric": 0.33,
+     "damage_usd": 20000.0
+    },
+    {
+     "date": "2025-11-18",
+     "state_abbr": "CA",
+     "state_name": "California",
+     "city_name": "San Bernardino",
+     "event_type": "Flash Flood",
+     "risk_label": 1,
+     "severity_score": 0.33,
+     "primary_metric": 0.33,
+     "damage_usd": 20000.0
+    },
+    {
+     "date": "2025-11-18",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Maricopa",
+     "event_type": "Flash Flood",
+     "risk_label": 1,
+     "severity_score": 0.33,
+     "primary_metric": 0.33,
+     "damage_usd": 20000.0
+    },
+    {
+     "date": "2025-11-18",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Maricopa",
+     "event_type": "Flash Flood",
+     "risk_label": 1,
+     "severity_score": 0.344,
+     "primary_metric": 0.34,
+     "damage_usd": 30000.0
+    },
+    {
+     "date": "2025-11-15",
+     "state_abbr": "CA",
+     "state_name": "California",
+     "city_name": "Inyo",
+     "event_type": "Flash Flood",
+     "risk_label": 1,
+     "severity_score": 0.384,
+     "primary_metric": 0.38,
+     "damage_usd": 100000.0
+    },
+    {
+     "date": "2025-11-15",
+     "state_abbr": "CA",
+     "state_name": "California",
+     "city_name": "San Bernardino",
+     "event_type": "Flash Flood",
+     "risk_label": 1,
+     "severity_score": 0.307,
+     "primary_metric": 0.31,
+     "damage_usd": 10000.0
+    },
+    {
+     "date": "2025-11-15",
+     "state_abbr": "CA",
+     "state_name": "California",
+     "city_name": "San Bernardino",
+     "event_type": "Flash Flood",
+     "risk_label": 1,
+     "severity_score": 0.321,
+     "primary_metric": 0.32,
+     "damage_usd": 15000.0
+    },
+    {
+     "date": "2025-11-14",
+     "state_abbr": "CA",
+     "state_name": "California",
+     "city_name": "Sutter",
+     "event_type": "Flood",
+     "risk_label": 1,
+     "severity_score": 0.05,
+     "primary_metric": 0.05,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-11-06",
+     "state_abbr": "WA",
+     "state_name": "Washington",
+     "city_name": "South Washington Coast",
+     "event_type": "Coastal Flood",
+     "risk_label": 1,
+     "severity_score": 0.307,
+     "primary_metric": 0.31,
+     "damage_usd": 10000.0
+    },
+    {
+     "date": "2025-10-30",
+     "state_abbr": "NY",
+     "state_name": "New York",
+     "city_name": "Kings",
+     "event_type": "Flash Flood",
+     "risk_label": 1,
+     "severity_score": 0.05,
+     "primary_metric": 0.05,
+     "damage_usd": 0.0
+    },
+    {
+     "date": "2025-10-26",
+     "state_abbr": "FL",
+     "state_name": "Florida",
+     "city_name": "Palm Beach",
+     "event_type": "Flash Flood",
+     "risk_label": 1,
+     "severity_score": 0.349,
+     "primary_metric": 0.35,
+     "damage_usd": 35000.0
+    }
+   ],
+   "quality_report": {
+    "category": "floods",
+    "data_sources": [
+     "NOAA NCEI Storm Events Database (Flash Flood, Flood, Coastal Flood, Lakeshore Flood)",
+     "Open-Meteo Historical Weather API (Hydro-meteorological context)"
+    ],
+    "original_record_count": 188308,
+    "cleaned_record_count": 183577,
+    "removed_duplicates": 0,
+    "invalid_records_removed": 4731,
+    "missing_value_stats": {
+     "DAMAGE_PROPERTY": {
+      "missing_count": 37349,
+      "missing_pct": 19.834
+     },
+     "DAMAGE_CROPS": {
+      "missing_count": 51677,
+      "missing_pct": 27.443
+     },
+     "SOURCE": {
+      "missing_count": 13829,
+      "missing_pct": 7.344
+     },
+     "MAGNITUDE": {
+      "missing_count": 188210,
+      "missing_pct": 99.948
+     },
+     "MAGNITUDE_TYPE": {
+      "missing_count": 188307,
+      "missing_pct": 99.999
+     },
+     "FLOOD_CAUSE": {
+      "missing_count": 61794,
+      "missing_pct": 32.815
+     },
+     "TOR_F_SCALE": {
+      "missing_count": 188308,
+      "missing_pct": 100.0
+     },
+     "BEGIN_LAT": {
+      "missing_count": 56177,
+      "missing_pct": 29.833
+     },
+     "BEGIN_LON": {
+      "missing_count": 56177,
+      "missing_pct": 29.833
+     },
+     "END_LAT": {
+      "missing_count": 56177,
+      "missing_pct": 29.833
+     },
+     "END_LON": {
+      "missing_count": 56177,
+      "missing_pct": 29.833
+     }
+    },
+    "date_range": {
+     "min_date": "1996-01-01",
+     "max_date": "2025-12-29"
+    },
+    "geographic_coverage": {
+     "state_count": 51,
+     "states": [
+      "AK",
+      "AL",
+      "AR",
+      "AZ",
+      "CA",
+      "CO",
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "GA",
+      "HI",
+      "IA",
+      "ID",
+      "IL",
+      "IN",
+      "KS",
+      "KY",
+      "LA",
+      "MA",
+      "MD",
+      "ME",
+      "MI",
+      "MN",
+      "MO",
+      "MS",
+      "MT",
+      "NC",
+      "ND",
+      "NE",
+      "NH",
+      "NJ",
+      "NM",
+      "NV",
+      "NY",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "UT",
+      "VA",
+      "VT",
+      "WA",
+      "WI",
+      "WV",
+      "WY"
+     ]
+    },
+    "final_feature_count": 31,
+    "final_columns": [
+     "EVENT_ID",
+     "category",
+     "event_type",
+     "event_type_code",
+     "date",
+     "year",
+     "month",
+     "day",
+     "day_of_year",
+     "season",
+     "month_sin",
+     "month_cos",
+     "doy_sin",
+     "doy_cos",
+     "state_fips",
+     "state_fips_num",
+     "state_abbr",
+     "state_name",
+     "city_name",
+     "latitude",
+     "longitude",
+     "magnitude",
+     "duration_hours",
+     "INJURIES_DIRECT",
+     "DEATHS_DIRECT",
+     "total_casualties",
+     "damage_property_usd",
+     "damage_crops_usd",
+     "total_damage_usd",
+     "severity_score",
+     "risk_label"
+    ],
+    "meets_100k_minimum": true
+   }
+  },
+  "heatwaves": {
+   "total_records": 576365,
+   "min_date": "1995-01-01",
+   "max_date": "2025-12-31",
+   "kpis": {
+    "total_records": 576365,
+    "high_risk_events": 25353,
+    "high_risk_pct": 4.4,
+    "avg_severity": 0.1017,
+    "avg_primary_metric": 19.25,
+    "primary_metric_label": "Daily Max Temperature (\u00b0C)",
+    "states_covered": 51
+   },
+   "map_states": [
+    {
+     "state_abbr": "AK",
+     "state_name": "Alaska",
+     "state_fips": "02",
+     "total_records": 11323,
+     "high_risk_events": 0,
+     "high_risk_rate": 0.0,
+     "avg_severity": 0.0004,
+     "avg_metric": 6.91
+    },
+    {
+     "state_abbr": "AL",
+     "state_name": "Alabama",
+     "state_fips": "01",
+     "total_records": 11323,
+     "high_risk_events": 588,
+     "high_risk_rate": 0.0519,
+     "avg_severity": 0.1421,
+     "avg_metric": 23.69
+    },
+    {
+     "state_abbr": "AR",
+     "state_name": "Arkansas",
+     "state_fips": "05",
+     "total_records": 11323,
+     "high_risk_events": 1016,
+     "high_risk_rate": 0.0897,
+     "avg_severity": 0.1543,
+     "avg_metric": 23.2
+    },
+    {
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "state_fips": "04",
+     "total_records": 11323,
+     "high_risk_events": 4536,
+     "high_risk_rate": 0.4006,
+     "avg_severity": 0.3719,
+     "avg_metric": 30.89
+    },
+    {
+     "state_abbr": "CA",
+     "state_name": "California",
+     "state_fips": "06",
+     "total_records": 11323,
+     "high_risk_events": 43,
+     "high_risk_rate": 0.0038,
+     "avg_severity": 0.0227,
+     "avg_metric": 21.35
+    },
+    {
+     "state_abbr": "CO",
+     "state_name": "Colorado",
+     "state_fips": "08",
+     "total_records": 11291,
+     "high_risk_events": 519,
+     "high_risk_rate": 0.046,
+     "avg_severity": 0.0939,
+     "avg_metric": 18.53
+    },
+    {
+     "state_abbr": "CT",
+     "state_name": "Connecticut",
+     "state_fips": "09",
+     "total_records": 11323,
+     "high_risk_events": 138,
+     "high_risk_rate": 0.0122,
+     "avg_severity": 0.0627,
+     "avg_metric": 16.5
+    },
+    {
+     "state_abbr": "DC",
+     "state_name": "District of Columbia",
+     "state_fips": "11",
+     "total_records": 11323,
+     "high_risk_events": 353,
+     "high_risk_rate": 0.0312,
+     "avg_severity": 0.0969,
+     "avg_metric": 19.87
+    },
+    {
+     "state_abbr": "DE",
+     "state_name": "Delaware",
+     "state_fips": "10",
+     "total_records": 11323,
+     "high_risk_events": 144,
+     "high_risk_rate": 0.0127,
+     "avg_severity": 0.0728,
+     "avg_metric": 18.31
+    },
+    {
+     "state_abbr": "FL",
+     "state_name": "Florida",
+     "state_fips": "12",
+     "total_records": 11323,
+     "high_risk_events": 149,
+     "high_risk_rate": 0.0132,
+     "avg_severity": 0.2274,
+     "avg_metric": 29.23
+    },
+    {
+     "state_abbr": "GA",
+     "state_name": "Georgia",
+     "state_fips": "13",
+     "total_records": 11323,
+     "high_risk_events": 331,
+     "high_risk_rate": 0.0292,
+     "avg_severity": 0.1191,
+     "avg_metric": 22.86
+    },
+    {
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "state_fips": "15",
+     "total_records": 11321,
+     "high_risk_events": 1,
+     "high_risk_rate": 0.0001,
+     "avg_severity": 0.2127,
+     "avg_metric": 29.24
+    },
+    {
+     "state_abbr": "IA",
+     "state_name": "Iowa",
+     "state_fips": "19",
+     "total_records": 11323,
+     "high_risk_events": 186,
+     "high_risk_rate": 0.0164,
+     "avg_severity": 0.073,
+     "avg_metric": 16.27
+    },
+    {
+     "state_abbr": "ID",
+     "state_name": "Idaho",
+     "state_fips": "16",
+     "total_records": 11323,
+     "high_risk_events": 1013,
+     "high_risk_rate": 0.0895,
+     "avg_severity": 0.1107,
+     "avg_metric": 18.21
+    },
+    {
+     "state_abbr": "IL",
+     "state_name": "Illinois",
+     "state_fips": "17",
+     "total_records": 11323,
+     "high_risk_events": 91,
+     "high_risk_rate": 0.008,
+     "avg_severity": 0.0593,
+     "avg_metric": 15.44
+    },
+    {
+     "state_abbr": "IN",
+     "state_name": "Indiana",
+     "state_fips": "18",
+     "total_records": 11323,
+     "high_risk_events": 78,
+     "high_risk_rate": 0.0069,
+     "avg_severity": 0.0708,
+     "avg_metric": 17.43
+    },
+    {
+     "state_abbr": "KS",
+     "state_name": "Kansas",
+     "state_fips": "20",
+     "total_records": 11323,
+     "high_risk_events": 1031,
+     "high_risk_rate": 0.0911,
+     "avg_severity": 0.1345,
+     "avg_metric": 20.75
+    },
+    {
+     "state_abbr": "KY",
+     "state_name": "Kentucky",
+     "state_fips": "21",
+     "total_records": 11323,
+     "high_risk_events": 293,
+     "high_risk_rate": 0.0259,
+     "avg_severity": 0.1057,
+     "avg_metric": 20.14
+    },
+    {
+     "state_abbr": "LA",
+     "state_name": "Louisiana",
+     "state_fips": "22",
+     "total_records": 11323,
+     "high_risk_events": 621,
+     "high_risk_rate": 0.0548,
+     "avg_severity": 0.1766,
+     "avg_metric": 26.19
+    },
+    {
+     "state_abbr": "MA",
+     "state_name": "Massachusetts",
+     "state_fips": "25",
+     "total_records": 11323,
+     "high_risk_events": 102,
+     "high_risk_rate": 0.009,
+     "avg_severity": 0.0438,
+     "avg_metric": 15.5
+    },
+    {
+     "state_abbr": "MD",
+     "state_name": "Maryland",
+     "state_fips": "24",
+     "total_records": 11323,
+     "high_risk_events": 328,
+     "high_risk_rate": 0.029,
+     "avg_severity": 0.0893,
+     "avg_metric": 19.2
+    },
+    {
+     "state_abbr": "ME",
+     "state_name": "Maine",
+     "state_fips": "23",
+     "total_records": 11323,
+     "high_risk_events": 19,
+     "high_risk_rate": 0.0017,
+     "avg_severity": 0.0255,
+     "avg_metric": 13.59
+    },
+    {
+     "state_abbr": "MI",
+     "state_name": "Michigan",
+     "state_fips": "26",
+     "total_records": 11323,
+     "high_risk_events": 60,
+     "high_risk_rate": 0.0053,
+     "avg_severity": 0.0525,
+     "avg_metric": 15.43
+    },
+    {
+     "state_abbr": "MN",
+     "state_name": "Minnesota",
+     "state_fips": "27",
+     "total_records": 11323,
+     "high_risk_events": 99,
+     "high_risk_rate": 0.0087,
+     "avg_severity": 0.0515,
+     "avg_metric": 13.35
+    },
+    {
+     "state_abbr": "MO",
+     "state_name": "Missouri",
+     "state_fips": "29",
+     "total_records": 11323,
+     "high_risk_events": 528,
+     "high_risk_rate": 0.0466,
+     "avg_severity": 0.1103,
+     "avg_metric": 19.62
+    },
+    {
+     "state_abbr": "MS",
+     "state_name": "Mississippi",
+     "state_fips": "28",
+     "total_records": 11323,
+     "high_risk_events": 922,
+     "high_risk_rate": 0.0814,
+     "avg_severity": 0.1713,
+     "avg_metric": 25.0
+    },
+    {
+     "state_abbr": "MT",
+     "state_name": "Montana",
+     "state_fips": "30",
+     "total_records": 11323,
+     "high_risk_events": 434,
+     "high_risk_rate": 0.0383,
+     "avg_severity": 0.0728,
+     "avg_metric": 15.4
+    },
+    {
+     "state_abbr": "NC",
+     "state_name": "North Carolina",
+     "state_fips": "37",
+     "total_records": 11323,
+     "high_risk_events": 394,
+     "high_risk_rate": 0.0348,
+     "avg_severity": 0.1182,
+     "avg_metric": 22.43
+    },
+    {
+     "state_abbr": "ND",
+     "state_name": "North Dakota",
+     "state_fips": "38",
+     "total_records": 11323,
+     "high_risk_events": 80,
+     "high_risk_rate": 0.0071,
+     "avg_severity": 0.0474,
+     "avg_metric": 11.74
+    },
+    {
+     "state_abbr": "NE",
+     "state_name": "Nebraska",
+     "state_fips": "31",
+     "total_records": 11323,
+     "high_risk_events": 364,
+     "high_risk_rate": 0.0321,
+     "avg_severity": 0.0891,
+     "avg_metric": 17.25
+    },
+    {
+     "state_abbr": "NH",
+     "state_name": "New Hampshire",
+     "state_fips": "33",
+     "total_records": 10251,
+     "high_risk_events": 102,
+     "high_risk_rate": 0.01,
+     "avg_severity": 0.0545,
+     "avg_metric": 15.57
+    },
+    {
+     "state_abbr": "NJ",
+     "state_name": "New Jersey",
+     "state_fips": "34",
+     "total_records": 11323,
+     "high_risk_events": 283,
+     "high_risk_rate": 0.025,
+     "avg_severity": 0.0766,
+     "avg_metric": 18.04
+    },
+    {
+     "state_abbr": "NM",
+     "state_name": "New Mexico",
+     "state_fips": "35",
+     "total_records": 11323,
+     "high_risk_events": 743,
+     "high_risk_rate": 0.0656,
+     "avg_severity": 0.1289,
+     "avg_metric": 21.64
+    },
+    {
+     "state_abbr": "NV",
+     "state_name": "Nevada",
+     "state_fips": "32",
+     "total_records": 11323,
+     "high_risk_events": 3441,
+     "high_risk_rate": 0.3039,
+     "avg_severity": 0.2804,
+     "avg_metric": 27.22
+    },
+    {
+     "state_abbr": "NY",
+     "state_name": "New York",
+     "state_fips": "36",
+     "total_records": 11323,
+     "high_risk_events": 102,
+     "high_risk_rate": 0.009,
+     "avg_severity": 0.0578,
+     "avg_metric": 17.25
+    },
+    {
+     "state_abbr": "OH",
+     "state_name": "Ohio",
+     "state_fips": "39",
+     "total_records": 11323,
+     "high_risk_events": 77,
+     "high_risk_rate": 0.0068,
+     "avg_severity": 0.0706,
+     "avg_metric": 17.44
+    },
+    {
+     "state_abbr": "OK",
+     "state_name": "Oklahoma",
+     "state_fips": "40",
+     "total_records": 11323,
+     "high_risk_events": 1122,
+     "high_risk_rate": 0.0991,
+     "avg_severity": 0.1503,
+     "avg_metric": 22.54
+    },
+    {
+     "state_abbr": "OR",
+     "state_name": "Oregon",
+     "state_fips": "41",
+     "total_records": 11323,
+     "high_risk_events": 191,
+     "high_risk_rate": 0.0169,
+     "avg_severity": 0.0483,
+     "avg_metric": 17.59
+    },
+    {
+     "state_abbr": "PA",
+     "state_name": "Pennsylvania",
+     "state_fips": "42",
+     "total_records": 11323,
+     "high_risk_events": 219,
+     "high_risk_rate": 0.0193,
+     "avg_severity": 0.0816,
+     "avg_metric": 18.59
+    },
+    {
+     "state_abbr": "RI",
+     "state_name": "Rhode Island",
+     "state_fips": "44",
+     "total_records": 11323,
+     "high_risk_events": 84,
+     "high_risk_rate": 0.0074,
+     "avg_severity": 0.0465,
+     "avg_metric": 16.28
+    },
+    {
+     "state_abbr": "SC",
+     "state_name": "South Carolina",
+     "state_fips": "45",
+     "total_records": 11323,
+     "high_risk_events": 436,
+     "high_risk_rate": 0.0385,
+     "avg_severity": 0.1486,
+     "avg_metric": 25.0
+    },
+    {
+     "state_abbr": "SD",
+     "state_name": "South Dakota",
+     "state_fips": "46",
+     "total_records": 11323,
+     "high_risk_events": 138,
+     "high_risk_rate": 0.0122,
+     "avg_severity": 0.0599,
+     "avg_metric": 14.34
+    },
+    {
+     "state_abbr": "TN",
+     "state_name": "Tennessee",
+     "state_fips": "47",
+     "total_records": 11323,
+     "high_risk_events": 479,
+     "high_risk_rate": 0.0423,
+     "avg_severity": 0.1253,
+     "avg_metric": 21.8
+    },
+    {
+     "state_abbr": "TX",
+     "state_name": "Texas",
+     "state_fips": "48",
+     "total_records": 11323,
+     "high_risk_events": 1676,
+     "high_risk_rate": 0.148,
+     "avg_severity": 0.2131,
+     "avg_metric": 27.04
+    },
+    {
+     "state_abbr": "UT",
+     "state_name": "Utah",
+     "state_fips": "49",
+     "total_records": 11321,
+     "high_risk_events": 1073,
+     "high_risk_rate": 0.0948,
+     "avg_severity": 0.1201,
+     "avg_metric": 18.46
+    },
+    {
+     "state_abbr": "VA",
+     "state_name": "Virginia",
+     "state_fips": "51",
+     "total_records": 11323,
+     "high_risk_events": 420,
+     "high_risk_rate": 0.0371,
+     "avg_severity": 0.1088,
+     "avg_metric": 21.11
+    },
+    {
+     "state_abbr": "VT",
+     "state_name": "Vermont",
+     "state_fips": "50",
+     "total_records": 11323,
+     "high_risk_events": 49,
+     "high_risk_rate": 0.0043,
+     "avg_severity": 0.0401,
+     "avg_metric": 13.68
+    },
+    {
+     "state_abbr": "WA",
+     "state_name": "Washington",
+     "state_fips": "53",
+     "total_records": 11323,
+     "high_risk_events": 32,
+     "high_risk_rate": 0.0028,
+     "avg_severity": 0.0204,
+     "avg_metric": 15.82
+    },
+    {
+     "state_abbr": "WI",
+     "state_name": "Wisconsin",
+     "state_fips": "55",
+     "total_records": 11323,
+     "high_risk_events": 52,
+     "high_risk_rate": 0.0046,
+     "avg_severity": 0.0382,
+     "avg_metric": 13.84
+    },
+    {
+     "state_abbr": "WV",
+     "state_name": "West Virginia",
+     "state_fips": "54",
+     "total_records": 11323,
+     "high_risk_events": 101,
+     "high_risk_rate": 0.0089,
+     "avg_severity": 0.0815,
+     "avg_metric": 19.37
+    },
+    {
+     "state_abbr": "WY",
+     "state_name": "Wyoming",
+     "state_fips": "56",
+     "total_records": 11323,
+     "high_risk_events": 72,
+     "high_risk_rate": 0.0064,
+     "avg_severity": 0.0531,
+     "avg_metric": 15.38
+    }
+   ],
+   "monthly_trend": [
+    {
+     "month": 1,
+     "total_records": 48917,
+     "high_risk_events": 0,
+     "avg_severity": 0.0038,
+     "avg_metric": 6.8
+    },
+    {
+     "month": 2,
+     "total_records": 44590,
+     "high_risk_events": 0,
+     "avg_severity": 0.0061,
+     "avg_metric": 8.79
+    },
+    {
+     "month": 3,
+     "total_records": 48917,
+     "high_risk_events": 19,
+     "avg_severity": 0.0144,
+     "avg_metric": 13.63
+    },
+    {
+     "month": 4,
+     "total_records": 47337,
+     "high_risk_events": 187,
+     "avg_severity": 0.0394,
+     "avg_metric": 18.83
+    },
+    {
+     "month": 5,
+     "total_records": 48887,
+     "high_risk_events": 1105,
+     "avg_severity": 0.1035,
+     "avg_metric": 23.77
+    },
+    {
+     "month": 6,
+     "total_records": 47336,
+     "high_risk_events": 4552,
+     "avg_severity": 0.2233,
+     "avg_metric": 28.43
+    },
+    {
+     "month": 7,
+     "total_records": 48918,
+     "high_risk_events": 9001,
+     "avg_severity": 0.3113,
+     "avg_metric": 30.89
+    },
+    {
+     "month": 8,
+     "total_records": 48917,
+     "high_risk_events": 7371,
+     "avg_severity": 0.2776,
+     "avg_metric": 30.14
+    },
+    {
+     "month": 9,
+     "total_records": 47340,
+     "high_risk_events": 2705,
+     "avg_severity": 0.1629,
+     "avg_metric": 26.64
+    },
+    {
+     "month": 10,
+     "total_records": 48918,
+     "high_risk_events": 404,
+     "avg_severity": 0.0531,
+     "avg_metric": 20.3
+    },
+    {
+     "month": 11,
+     "total_records": 47339,
+     "high_risk_events": 9,
+     "avg_severity": 0.0128,
+     "avg_metric": 13.75
+    },
+    {
+     "month": 12,
+     "total_records": 48949,
+     "high_risk_events": 0,
+     "avg_severity": 0.0052,
+     "avg_metric": 8.48
+    }
+   ],
+   "yearly_trend": [
+    {
+     "year": 1995,
+     "total_records": 18250,
+     "high_risk_events": 901,
+     "avg_severity": 0.1021
+    },
+    {
+     "year": 1996,
+     "total_records": 18300,
+     "high_risk_events": 556,
+     "avg_severity": 0.0875
+    },
+    {
+     "year": 1997,
+     "total_records": 18281,
+     "high_risk_events": 565,
+     "avg_severity": 0.0852
+    },
+    {
+     "year": 1998,
+     "total_records": 18615,
+     "high_risk_events": 804,
+     "avg_severity": 0.0993
+    },
+    {
+     "year": 1999,
+     "total_records": 18614,
+     "high_risk_events": 827,
+     "avg_severity": 0.0937
+    },
+    {
+     "year": 2000,
+     "total_records": 18662,
+     "high_risk_events": 825,
+     "avg_severity": 0.0909
+    },
+    {
+     "year": 2001,
+     "total_records": 18615,
+     "high_risk_events": 663,
+     "avg_severity": 0.094
+    },
+    {
+     "year": 2002,
+     "total_records": 18615,
+     "high_risk_events": 827,
+     "avg_severity": 0.104
+    },
+    {
+     "year": 2003,
+     "total_records": 18615,
+     "high_risk_events": 642,
+     "avg_severity": 0.089
+    },
+    {
+     "year": 2004,
+     "total_records": 18666,
+     "high_risk_events": 413,
+     "avg_severity": 0.0816
+    },
+    {
+     "year": 2005,
+     "total_records": 18615,
+     "high_risk_events": 762,
+     "avg_severity": 0.102
+    },
+    {
+     "year": 2006,
+     "total_records": 18615,
+     "high_risk_events": 861,
+     "avg_severity": 0.0992
+    },
+    {
+     "year": 2007,
+     "total_records": 18615,
+     "high_risk_events": 882,
+     "avg_severity": 0.1101
+    },
+    {
+     "year": 2008,
+     "total_records": 18666,
+     "high_risk_events": 648,
+     "avg_severity": 0.0927
+    },
+    {
+     "year": 2009,
+     "total_records": 18584,
+     "high_risk_events": 593,
+     "avg_severity": 0.0842
+    },
+    {
+     "year": 2010,
+     "total_records": 18615,
+     "high_risk_events": 1038,
+     "avg_severity": 0.1129
+    },
+    {
+     "year": 2011,
+     "total_records": 18615,
+     "high_risk_events": 1248,
+     "avg_severity": 0.1114
+    },
+    {
+     "year": 2012,
+     "total_records": 18665,
+     "high_risk_events": 1226,
+     "avg_severity": 0.1162
+    },
+    {
+     "year": 2013,
+     "total_records": 18615,
+     "high_risk_events": 719,
+     "avg_severity": 0.0955
+    },
+    {
+     "year": 2014,
+     "total_records": 18615,
+     "high_risk_events": 559,
+     "avg_severity": 0.0928
+    },
+    {
+     "year": 2015,
+     "total_records": 18615,
+     "high_risk_events": 759,
+     "avg_severity": 0.105
+    },
+    {
+     "year": 2016,
+     "total_records": 18666,
+     "high_risk_events": 986,
+     "avg_severity": 0.1138
+    },
+    {
+     "year": 2017,
+     "total_records": 18614,
+     "high_risk_events": 658,
+     "avg_severity": 0.1037
+    },
+    {
+     "year": 2018,
+     "total_records": 18615,
+     "high_risk_events": 819,
+     "avg_severity": 0.1127
+    },
+    {
+     "year": 2019,
+     "total_records": 18615,
+     "high_risk_events": 908,
+     "avg_severity": 0.1083
+    },
+    {
+     "year": 2020,
+     "total_records": 18666,
+     "high_risk_events": 834,
+     "avg_severity": 0.1083
+    },
+    {
+     "year": 2021,
+     "total_records": 18615,
+     "high_risk_events": 833,
+     "avg_severity": 0.1079
+    },
+    {
+     "year": 2022,
+     "total_records": 18615,
+     "high_risk_events": 1081,
+     "avg_severity": 0.1146
+    },
+    {
+     "year": 2023,
+     "total_records": 18615,
+     "high_risk_events": 980,
+     "avg_severity": 0.1101
+    },
+    {
+     "year": 2024,
+     "total_records": 18666,
+     "high_risk_events": 1103,
+     "avg_severity": 0.1163
+    },
+    {
+     "year": 2025,
+     "total_records": 18610,
+     "high_risk_events": 833,
+     "avg_severity": 0.108
+    }
+   ],
+   "recent_events": [
+    {
+     "date": "2025-10-08",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.695,
+     "primary_metric": 38.9,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-10-07",
+     "state_abbr": "TX",
+     "state_name": "Texas",
+     "city_name": "Houston",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.5,
+     "primary_metric": 35.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-10-07",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.61,
+     "primary_metric": 37.2,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-10-03",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.695,
+     "primary_metric": 38.9,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-10-02",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.695,
+     "primary_metric": 38.9,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-10-01",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.555,
+     "primary_metric": 36.1,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-10-01",
+     "state_abbr": "TX",
+     "state_name": "Texas",
+     "city_name": "Houston",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.5,
+     "primary_metric": 35.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-30",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.555,
+     "primary_metric": 36.1,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-25",
+     "state_abbr": "NV",
+     "state_name": "Nevada",
+     "city_name": "Las Vegas",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.585,
+     "primary_metric": 36.7,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-25",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.835,
+     "primary_metric": 41.7,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-24",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.835,
+     "primary_metric": 41.7,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-24",
+     "state_abbr": "TX",
+     "state_name": "Texas",
+     "city_name": "Houston",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.5,
+     "primary_metric": 35.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-23",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.665,
+     "primary_metric": 38.3,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-23",
+     "state_abbr": "MS",
+     "state_name": "Mississippi",
+     "city_name": "Jackson",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.53,
+     "primary_metric": 35.6,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-23",
+     "state_abbr": "AL",
+     "state_name": "Alabama",
+     "city_name": "Birmingham",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.5,
+     "primary_metric": 35.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-22",
+     "state_abbr": "MS",
+     "state_name": "Mississippi",
+     "city_name": "Jackson",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.5,
+     "primary_metric": 35.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-21",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.61,
+     "primary_metric": 37.2,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-21",
+     "state_abbr": "MS",
+     "state_name": "Mississippi",
+     "city_name": "Jackson",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.5,
+     "primary_metric": 35.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-20",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.695,
+     "primary_metric": 38.9,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-20",
+     "state_abbr": "AL",
+     "state_name": "Alabama",
+     "city_name": "Birmingham",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.555,
+     "primary_metric": 36.1,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-20",
+     "state_abbr": "MS",
+     "state_name": "Mississippi",
+     "city_name": "Jackson",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.5,
+     "primary_metric": 35.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-19",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.585,
+     "primary_metric": 36.7,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-19",
+     "state_abbr": "MS",
+     "state_name": "Mississippi",
+     "city_name": "Jackson",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.53,
+     "primary_metric": 35.6,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-19",
+     "state_abbr": "AL",
+     "state_name": "Alabama",
+     "city_name": "Birmingham",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.555,
+     "primary_metric": 36.1,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-18",
+     "state_abbr": "MS",
+     "state_name": "Mississippi",
+     "city_name": "Jackson",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.555,
+     "primary_metric": 36.1,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-18",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.665,
+     "primary_metric": 38.3,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-18",
+     "state_abbr": "AL",
+     "state_name": "Alabama",
+     "city_name": "Birmingham",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.555,
+     "primary_metric": 36.1,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-17",
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "city_name": "Phoenix",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.665,
+     "primary_metric": 38.3,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-17",
+     "state_abbr": "TX",
+     "state_name": "Texas",
+     "city_name": "Houston",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.5,
+     "primary_metric": 35.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-09-17",
+     "state_abbr": "MS",
+     "state_name": "Mississippi",
+     "city_name": "Jackson",
+     "event_type": "Heatwaves",
+     "risk_label": 1,
+     "severity_score": 0.5,
+     "primary_metric": 35.0,
+     "damage_usd": null
+    }
+   ],
+   "quality_report": {
+    "category": "heatwaves",
+    "data_sources": [
+     "NOAA NCEI GHCN-Daily (51 US First-Order Weather Stations)",
+     "NOAA NCEI Storm Events Database (Excessive Heat & Heat Events)"
+    ],
+    "original_record_count": 576365,
+    "cleaned_record_count": 576365,
+    "removed_duplicates": 0,
+    "invalid_records_removed": 0,
+    "missing_value_stats": {
+     "temperature_2m_max": {
+      "missing_count": 237,
+      "missing_pct": 0.041
+     },
+     "temperature_2m_min": {
+      "missing_count": 252,
+      "missing_pct": 0.044
+     },
+     "temperature_2m_mean": {
+      "missing_count": 253,
+      "missing_pct": 0.044
+     },
+     "apparent_temperature_max": {
+      "missing_count": 237,
+      "missing_pct": 0.041
+     },
+     "apparent_temperature_min": {
+      "missing_count": 252,
+      "missing_pct": 0.044
+     },
+     "precipitation_sum": {
+      "missing_count": 230,
+      "missing_pct": 0.04
+     },
+     "snowfall_sum": {
+      "missing_count": 63844,
+      "missing_pct": 11.077
+     },
+     "rain_sum": {
+      "missing_count": 97,
+      "missing_pct": 0.017
+     },
+     "shortwave_radiation_sum": {
+      "missing_count": 253,
+      "missing_pct": 0.044
+     },
+     "et0_fao_evapotranspiration": {
+      "missing_count": 253,
+      "missing_pct": 0.044
+     }
+    },
+    "date_range": {
+     "min_date": "1995-01-01",
+     "max_date": "2025-12-31"
+    },
+    "geographic_coverage": {
+     "state_count": 51,
+     "states": [
+      "AK",
+      "AL",
+      "AR",
+      "AZ",
+      "CA",
+      "CO",
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "GA",
+      "HI",
+      "IA",
+      "ID",
+      "IL",
+      "IN",
+      "KS",
+      "KY",
+      "LA",
+      "MA",
+      "MD",
+      "ME",
+      "MI",
+      "MN",
+      "MO",
+      "MS",
+      "MT",
+      "NC",
+      "ND",
+      "NE",
+      "NH",
+      "NJ",
+      "NM",
+      "NV",
+      "NY",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "UT",
+      "VA",
+      "VT",
+      "WA",
+      "WI",
+      "WV",
+      "WY"
+     ]
+    },
+    "final_feature_count": 37,
+    "final_columns": [
+     "date",
+     "state_fips",
+     "state_abbr",
+     "state_name",
+     "city_name",
+     "station_id",
+     "latitude",
+     "longitude",
+     "temperature_2m_max",
+     "temperature_2m_min",
+     "temperature_2m_mean",
+     "apparent_temperature_max",
+     "apparent_temperature_min",
+     "precipitation_sum",
+     "snowfall_sum",
+     "rain_sum",
+     "precipitation_hours",
+     "wind_speed_10m_max",
+     "wind_gusts_10m_max",
+     "shortwave_radiation_sum",
+     "et0_fao_evapotranspiration",
+     "year",
+     "month",
+     "day",
+     "day_of_year",
+     "season",
+     "month_sin",
+     "month_cos",
+     "doy_sin",
+     "doy_cos",
+     "state_fips_num",
+     "temp_range_c",
+     "heat_index_delta",
+     "tmax_3d_mean",
+     "risk_label",
+     "severity_score",
+     "category"
+    ],
+    "meets_100k_minimum": true
+   }
+  },
+  "precipitation": {
+   "total_records": 576365,
+   "min_date": "1995-01-01",
+   "max_date": "2025-12-31",
+   "kpis": {
+    "total_records": 576365,
+    "high_risk_events": 18110,
+    "high_risk_pct": 3.14,
+    "avg_severity": 0.0338,
+    "avg_primary_metric": 2.56,
+    "primary_metric_label": "Daily Precipitation (mm)",
+    "states_covered": 51
+   },
+   "map_states": [
+    {
+     "state_abbr": "AK",
+     "state_name": "Alaska",
+     "state_fips": "02",
+     "total_records": 11323,
+     "high_risk_events": 15,
+     "high_risk_rate": 0.0013,
+     "avg_severity": 0.0161,
+     "avg_metric": 1.2
+    },
+    {
+     "state_abbr": "AL",
+     "state_name": "Alabama",
+     "state_fips": "01",
+     "total_records": 11323,
+     "high_risk_events": 799,
+     "high_risk_rate": 0.0706,
+     "avg_severity": 0.0517,
+     "avg_metric": 3.93
+    },
+    {
+     "state_abbr": "AR",
+     "state_name": "Arkansas",
+     "state_fips": "05",
+     "total_records": 11323,
+     "high_risk_events": 661,
+     "high_risk_rate": 0.0584,
+     "avg_severity": 0.0459,
+     "avg_metric": 3.51
+    },
+    {
+     "state_abbr": "AZ",
+     "state_name": "Arizona",
+     "state_fips": "04",
+     "total_records": 11323,
+     "high_risk_events": 11,
+     "high_risk_rate": 0.001,
+     "avg_severity": 0.006,
+     "avg_metric": 0.45
+    },
+    {
+     "state_abbr": "CA",
+     "state_name": "California",
+     "state_fips": "06",
+     "total_records": 11323,
+     "high_risk_events": 144,
+     "high_risk_rate": 0.0127,
+     "avg_severity": 0.0114,
+     "avg_metric": 0.86
+    },
+    {
+     "state_abbr": "CO",
+     "state_name": "Colorado",
+     "state_fips": "08",
+     "total_records": 11291,
+     "high_risk_events": 61,
+     "high_risk_rate": 0.0054,
+     "avg_severity": 0.0139,
+     "avg_metric": 1.05
+    },
+    {
+     "state_abbr": "CT",
+     "state_name": "Connecticut",
+     "state_fips": "09",
+     "total_records": 11323,
+     "high_risk_events": 414,
+     "high_risk_rate": 0.0366,
+     "avg_severity": 0.0439,
+     "avg_metric": 3.32
+    },
+    {
+     "state_abbr": "DC",
+     "state_name": "District of Columbia",
+     "state_fips": "11",
+     "total_records": 11323,
+     "high_risk_events": 336,
+     "high_risk_rate": 0.0297,
+     "avg_severity": 0.0387,
+     "avg_metric": 2.93
+    },
+    {
+     "state_abbr": "DE",
+     "state_name": "Delaware",
+     "state_fips": "10",
+     "total_records": 11323,
+     "high_risk_events": 379,
+     "high_risk_rate": 0.0335,
+     "avg_severity": 0.0414,
+     "avg_metric": 3.14
+    },
+    {
+     "state_abbr": "FL",
+     "state_name": "Florida",
+     "state_fips": "12",
+     "total_records": 11323,
+     "high_risk_events": 1256,
+     "high_risk_rate": 0.1109,
+     "avg_severity": 0.0599,
+     "avg_metric": 4.61
+    },
+    {
+     "state_abbr": "GA",
+     "state_name": "Georgia",
+     "state_fips": "13",
+     "total_records": 11323,
+     "high_risk_events": 593,
+     "high_risk_rate": 0.0524,
+     "avg_severity": 0.0451,
+     "avg_metric": 3.43
+    },
+    {
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "state_fips": "15",
+     "total_records": 11321,
+     "high_risk_events": 206,
+     "high_risk_rate": 0.0182,
+     "avg_severity": 0.0144,
+     "avg_metric": 1.11
+    },
+    {
+     "state_abbr": "IA",
+     "state_name": "Iowa",
+     "state_fips": "19",
+     "total_records": 11323,
+     "high_risk_events": 321,
+     "high_risk_rate": 0.0283,
+     "avg_severity": 0.0326,
+     "avg_metric": 2.46
+    },
+    {
+     "state_abbr": "ID",
+     "state_name": "Idaho",
+     "state_fips": "16",
+     "total_records": 11323,
+     "high_risk_events": 3,
+     "high_risk_rate": 0.0003,
+     "avg_severity": 0.0111,
+     "avg_metric": 0.83
+    },
+    {
+     "state_abbr": "IL",
+     "state_name": "Illinois",
+     "state_fips": "17",
+     "total_records": 11323,
+     "high_risk_events": 270,
+     "high_risk_rate": 0.0238,
+     "avg_severity": 0.0341,
+     "avg_metric": 2.58
+    },
+    {
+     "state_abbr": "IN",
+     "state_name": "Indiana",
+     "state_fips": "18",
+     "total_records": 11323,
+     "high_risk_events": 344,
+     "high_risk_rate": 0.0304,
+     "avg_severity": 0.0399,
+     "avg_metric": 3.01
+    },
+    {
+     "state_abbr": "KS",
+     "state_name": "Kansas",
+     "state_fips": "20",
+     "total_records": 11323,
+     "high_risk_events": 374,
+     "high_risk_rate": 0.033,
+     "avg_severity": 0.0312,
+     "avg_metric": 2.37
+    },
+    {
+     "state_abbr": "KY",
+     "state_name": "Kentucky",
+     "state_fips": "21",
+     "total_records": 11323,
+     "high_risk_events": 468,
+     "high_risk_rate": 0.0413,
+     "avg_severity": 0.0449,
+     "avg_metric": 3.4
+    },
+    {
+     "state_abbr": "LA",
+     "state_name": "Louisiana",
+     "state_fips": "22",
+     "total_records": 11323,
+     "high_risk_events": 1118,
+     "high_risk_rate": 0.0987,
+     "avg_severity": 0.0549,
+     "avg_metric": 4.24
+    },
+    {
+     "state_abbr": "MA",
+     "state_name": "Massachusetts",
+     "state_fips": "25",
+     "total_records": 11323,
+     "high_risk_events": 313,
+     "high_risk_rate": 0.0276,
+     "avg_severity": 0.0398,
+     "avg_metric": 3.0
+    },
+    {
+     "state_abbr": "MD",
+     "state_name": "Maryland",
+     "state_fips": "24",
+     "total_records": 11323,
+     "high_risk_events": 432,
+     "high_risk_rate": 0.0382,
+     "avg_severity": 0.0411,
+     "avg_metric": 3.12
+    },
+    {
+     "state_abbr": "ME",
+     "state_name": "Maine",
+     "state_fips": "23",
+     "total_records": 11323,
+     "high_risk_events": 443,
+     "high_risk_rate": 0.0391,
+     "avg_severity": 0.0437,
+     "avg_metric": 3.32
+    },
+    {
+     "state_abbr": "MI",
+     "state_name": "Michigan",
+     "state_fips": "26",
+     "total_records": 11323,
+     "high_risk_events": 176,
+     "high_risk_rate": 0.0155,
+     "avg_severity": 0.0317,
+     "avg_metric": 2.39
+    },
+    {
+     "state_abbr": "MN",
+     "state_name": "Minnesota",
+     "state_fips": "27",
+     "total_records": 11323,
+     "high_risk_events": 213,
+     "high_risk_rate": 0.0188,
+     "avg_severity": 0.0287,
+     "avg_metric": 2.16
+    },
+    {
+     "state_abbr": "MO",
+     "state_name": "Missouri",
+     "state_fips": "29",
+     "total_records": 11323,
+     "high_risk_events": 380,
+     "high_risk_rate": 0.0336,
+     "avg_severity": 0.0386,
+     "avg_metric": 2.92
+    },
+    {
+     "state_abbr": "MS",
+     "state_name": "Mississippi",
+     "state_fips": "28",
+     "total_records": 11323,
+     "high_risk_events": 900,
+     "high_risk_rate": 0.0795,
+     "avg_severity": 0.0518,
+     "avg_metric": 3.97
+    },
+    {
+     "state_abbr": "MT",
+     "state_name": "Montana",
+     "state_fips": "30",
+     "total_records": 11323,
+     "high_risk_events": 32,
+     "high_risk_rate": 0.0028,
+     "avg_severity": 0.0132,
+     "avg_metric": 0.99
+    },
+    {
+     "state_abbr": "NC",
+     "state_name": "North Carolina",
+     "state_fips": "37",
+     "total_records": 11323,
+     "high_risk_events": 399,
+     "high_risk_rate": 0.0352,
+     "avg_severity": 0.0398,
+     "avg_metric": 3.02
+    },
+    {
+     "state_abbr": "ND",
+     "state_name": "North Dakota",
+     "state_fips": "38",
+     "total_records": 11323,
+     "high_risk_events": 121,
+     "high_risk_rate": 0.0107,
+     "avg_severity": 0.022,
+     "avg_metric": 1.65
+    },
+    {
+     "state_abbr": "NE",
+     "state_name": "Nebraska",
+     "state_fips": "31",
+     "total_records": 11323,
+     "high_risk_events": 230,
+     "high_risk_rate": 0.0203,
+     "avg_severity": 0.028,
+     "avg_metric": 2.11
+    },
+    {
+     "state_abbr": "NH",
+     "state_name": "New Hampshire",
+     "state_fips": "33",
+     "total_records": 10251,
+     "high_risk_events": 245,
+     "high_risk_rate": 0.0239,
+     "avg_severity": 0.0381,
+     "avg_metric": 2.87
+    },
+    {
+     "state_abbr": "NJ",
+     "state_name": "New Jersey",
+     "state_fips": "34",
+     "total_records": 11323,
+     "high_risk_events": 404,
+     "high_risk_rate": 0.0357,
+     "avg_severity": 0.0425,
+     "avg_metric": 3.23
+    },
+    {
+     "state_abbr": "NM",
+     "state_name": "New Mexico",
+     "state_fips": "35",
+     "total_records": 11323,
+     "high_risk_events": 6,
+     "high_risk_rate": 0.0005,
+     "avg_severity": 0.0077,
+     "avg_metric": 0.57
+    },
+    {
+     "state_abbr": "NV",
+     "state_name": "Nevada",
+     "state_fips": "32",
+     "total_records": 11323,
+     "high_risk_events": 1,
+     "high_risk_rate": 0.0001,
+     "avg_severity": 0.0036,
+     "avg_metric": 0.27
+    },
+    {
+     "state_abbr": "NY",
+     "state_name": "New York",
+     "state_fips": "36",
+     "total_records": 11323,
+     "high_risk_events": 501,
+     "high_risk_rate": 0.0442,
+     "avg_severity": 0.0456,
+     "avg_metric": 3.47
+    },
+    {
+     "state_abbr": "OH",
+     "state_name": "Ohio",
+     "state_fips": "39",
+     "total_records": 11323,
+     "high_risk_events": 250,
+     "high_risk_rate": 0.0221,
+     "avg_severity": 0.039,
+     "avg_metric": 2.93
+    },
+    {
+     "state_abbr": "OK",
+     "state_name": "Oklahoma",
+     "state_fips": "40",
+     "total_records": 11323,
+     "high_risk_events": 497,
+     "high_risk_rate": 0.0439,
+     "avg_severity": 0.0324,
+     "avg_metric": 2.47
+    },
+    {
+     "state_abbr": "OR",
+     "state_name": "Oregon",
+     "state_fips": "41",
+     "total_records": 11323,
+     "high_risk_events": 217,
+     "high_risk_rate": 0.0192,
+     "avg_severity": 0.0349,
+     "avg_metric": 2.61
+    },
+    {
+     "state_abbr": "PA",
+     "state_name": "Pennsylvania",
+     "state_fips": "42",
+     "total_records": 11323,
+     "high_risk_events": 364,
+     "high_risk_rate": 0.0321,
+     "avg_severity": 0.0402,
+     "avg_metric": 3.06
+    },
+    {
+     "state_abbr": "RI",
+     "state_name": "Rhode Island",
+     "state_fips": "44",
+     "total_records": 11323,
+     "high_risk_events": 475,
+     "high_risk_rate": 0.042,
+     "avg_severity": 0.0448,
+     "avg_metric": 3.38
+    },
+    {
+     "state_abbr": "SC",
+     "state_name": "South Carolina",
+     "state_fips": "45",
+     "total_records": 11323,
+     "high_risk_events": 766,
+     "high_risk_rate": 0.0676,
+     "avg_severity": 0.0462,
+     "avg_metric": 3.54
+    },
+    {
+     "state_abbr": "SD",
+     "state_name": "South Dakota",
+     "state_fips": "46",
+     "total_records": 11323,
+     "high_risk_events": 209,
+     "high_risk_rate": 0.0185,
+     "avg_severity": 0.0249,
+     "avg_metric": 1.88
+    },
+    {
+     "state_abbr": "TN",
+     "state_name": "Tennessee",
+     "state_fips": "47",
+     "total_records": 11323,
+     "high_risk_events": 537,
+     "high_risk_rate": 0.0474,
+     "avg_severity": 0.0465,
+     "avg_metric": 3.52
+    },
+    {
+     "state_abbr": "TX",
+     "state_name": "Texas",
+     "state_fips": "48",
+     "total_records": 11323,
+     "high_risk_events": 800,
+     "high_risk_rate": 0.0707,
+     "avg_severity": 0.044,
+     "avg_metric": 3.41
+    },
+    {
+     "state_abbr": "UT",
+     "state_name": "Utah",
+     "state_fips": "49",
+     "total_records": 11321,
+     "high_risk_events": 4,
+     "high_risk_rate": 0.0004,
+     "avg_severity": 0.0142,
+     "avg_metric": 1.07
+    },
+    {
+     "state_abbr": "VA",
+     "state_name": "Virginia",
+     "state_fips": "51",
+     "total_records": 11323,
+     "high_risk_events": 452,
+     "high_risk_rate": 0.0399,
+     "avg_severity": 0.0421,
+     "avg_metric": 3.19
+    },
+    {
+     "state_abbr": "VT",
+     "state_name": "Vermont",
+     "state_fips": "50",
+     "total_records": 11323,
+     "high_risk_events": 159,
+     "high_risk_rate": 0.014,
+     "avg_severity": 0.0356,
+     "avg_metric": 2.67
+    },
+    {
+     "state_abbr": "WA",
+     "state_name": "Washington",
+     "state_fips": "53",
+     "total_records": 11323,
+     "high_risk_events": 300,
+     "high_risk_rate": 0.0265,
+     "avg_severity": 0.0368,
+     "avg_metric": 2.76
+    },
+    {
+     "state_abbr": "WI",
+     "state_name": "Wisconsin",
+     "state_fips": "55",
+     "total_records": 11323,
+     "high_risk_events": 206,
+     "high_risk_rate": 0.0182,
+     "avg_severity": 0.0315,
+     "avg_metric": 2.38
+    },
+    {
+     "state_abbr": "WV",
+     "state_name": "West Virginia",
+     "state_fips": "54",
+     "total_records": 11323,
+     "high_risk_events": 272,
+     "high_risk_rate": 0.024,
+     "avg_severity": 0.0428,
+     "avg_metric": 3.22
+    },
+    {
+     "state_abbr": "WY",
+     "state_name": "Wyoming",
+     "state_fips": "56",
+     "total_records": 11323,
+     "high_risk_events": 33,
+     "high_risk_rate": 0.0029,
+     "avg_severity": 0.014,
+     "avg_metric": 1.05
+    }
+   ],
+   "monthly_trend": [
+    {
+     "month": 1,
+     "total_records": 48917,
+     "high_risk_events": 854,
+     "avg_severity": 0.0282,
+     "avg_metric": 2.12
+    },
+    {
+     "month": 2,
+     "total_records": 44590,
+     "high_risk_events": 758,
+     "avg_severity": 0.0288,
+     "avg_metric": 2.17
+    },
+    {
+     "month": 3,
+     "total_records": 48917,
+     "high_risk_events": 1089,
+     "avg_severity": 0.0324,
+     "avg_metric": 2.45
+    },
+    {
+     "month": 4,
+     "total_records": 47337,
+     "high_risk_events": 1431,
+     "avg_severity": 0.0357,
+     "avg_metric": 2.71
+    },
+    {
+     "month": 5,
+     "total_records": 48887,
+     "high_risk_events": 1855,
+     "avg_severity": 0.0387,
+     "avg_metric": 2.93
+    },
+    {
+     "month": 6,
+     "total_records": 47336,
+     "high_risk_events": 2129,
+     "avg_severity": 0.0414,
+     "avg_metric": 3.14
+    },
+    {
+     "month": 7,
+     "total_records": 48918,
+     "high_risk_events": 1978,
+     "avg_severity": 0.0376,
+     "avg_metric": 2.85
+    },
+    {
+     "month": 8,
+     "total_records": 48917,
+     "high_risk_events": 1984,
+     "avg_severity": 0.0359,
+     "avg_metric": 2.74
+    },
+    {
+     "month": 9,
+     "total_records": 47340,
+     "high_risk_events": 2130,
+     "avg_severity": 0.0341,
+     "avg_metric": 2.62
+    },
+    {
+     "month": 10,
+     "total_records": 48918,
+     "high_risk_events": 1737,
+     "avg_severity": 0.032,
+     "avg_metric": 2.44
+    },
+    {
+     "month": 11,
+     "total_records": 47339,
+     "high_risk_events": 1067,
+     "avg_severity": 0.0286,
+     "avg_metric": 2.16
+    },
+    {
+     "month": 12,
+     "total_records": 48949,
+     "high_risk_events": 1098,
+     "avg_severity": 0.0315,
+     "avg_metric": 2.38
+    }
+   ],
+   "yearly_trend": [
+    {
+     "year": 1995,
+     "total_records": 18250,
+     "high_risk_events": 450,
+     "avg_severity": 0.0317
+    },
+    {
+     "year": 1996,
+     "total_records": 18300,
+     "high_risk_events": 530,
+     "avg_severity": 0.0355
+    },
+    {
+     "year": 1997,
+     "total_records": 18281,
+     "high_risk_events": 448,
+     "avg_severity": 0.032
+    },
+    {
+     "year": 1998,
+     "total_records": 18615,
+     "high_risk_events": 590,
+     "avg_severity": 0.0353
+    },
+    {
+     "year": 1999,
+     "total_records": 18614,
+     "high_risk_events": 448,
+     "avg_severity": 0.0301
+    },
+    {
+     "year": 2000,
+     "total_records": 18662,
+     "high_risk_events": 423,
+     "avg_severity": 0.0307
+    },
+    {
+     "year": 2001,
+     "total_records": 18615,
+     "high_risk_events": 525,
+     "avg_severity": 0.0298
+    },
+    {
+     "year": 2002,
+     "total_records": 18615,
+     "high_risk_events": 472,
+     "avg_severity": 0.0319
+    },
+    {
+     "year": 2003,
+     "total_records": 18615,
+     "high_risk_events": 664,
+     "avg_severity": 0.0352
+    },
+    {
+     "year": 2004,
+     "total_records": 18666,
+     "high_risk_events": 683,
+     "avg_severity": 0.0351
+    },
+    {
+     "year": 2005,
+     "total_records": 18615,
+     "high_risk_events": 581,
+     "avg_severity": 0.0327
+    },
+    {
+     "year": 2006,
+     "total_records": 18615,
+     "high_risk_events": 630,
+     "avg_severity": 0.035
+    },
+    {
+     "year": 2007,
+     "total_records": 18615,
+     "high_risk_events": 508,
+     "avg_severity": 0.031
+    },
+    {
+     "year": 2008,
+     "total_records": 18666,
+     "high_risk_events": 707,
+     "avg_severity": 0.0352
+    },
+    {
+     "year": 2009,
+     "total_records": 18584,
+     "high_risk_events": 656,
+     "avg_severity": 0.036
+    },
+    {
+     "year": 2010,
+     "total_records": 18615,
+     "high_risk_events": 674,
+     "avg_severity": 0.0332
+    },
+    {
+     "year": 2011,
+     "total_records": 18615,
+     "high_risk_events": 684,
+     "avg_severity": 0.0362
+    },
+    {
+     "year": 2012,
+     "total_records": 18665,
+     "high_risk_events": 460,
+     "avg_severity": 0.0296
+    },
+    {
+     "year": 2013,
+     "total_records": 18615,
+     "high_risk_events": 732,
+     "avg_severity": 0.0355
+    },
+    {
+     "year": 2014,
+     "total_records": 18615,
+     "high_risk_events": 553,
+     "avg_severity": 0.0339
+    },
+    {
+     "year": 2015,
+     "total_records": 18615,
+     "high_risk_events": 702,
+     "avg_severity": 0.0364
+    },
+    {
+     "year": 2016,
+     "total_records": 18666,
+     "high_risk_events": 493,
+     "avg_severity": 0.0316
+    },
+    {
+     "year": 2017,
+     "total_records": 18614,
+     "high_risk_events": 632,
+     "avg_severity": 0.0344
+    },
+    {
+     "year": 2018,
+     "total_records": 18615,
+     "high_risk_events": 774,
+     "avg_severity": 0.0407
+    },
+    {
+     "year": 2019,
+     "total_records": 18615,
+     "high_risk_events": 635,
+     "avg_severity": 0.0373
+    },
+    {
+     "year": 2020,
+     "total_records": 18666,
+     "high_risk_events": 636,
+     "avg_severity": 0.0355
+    },
+    {
+     "year": 2021,
+     "total_records": 18615,
+     "high_risk_events": 622,
+     "avg_severity": 0.0339
+    },
+    {
+     "year": 2022,
+     "total_records": 18615,
+     "high_risk_events": 516,
+     "avg_severity": 0.0322
+    },
+    {
+     "year": 2023,
+     "total_records": 18615,
+     "high_risk_events": 537,
+     "avg_severity": 0.0336
+    },
+    {
+     "year": 2024,
+     "total_records": 18666,
+     "high_risk_events": 637,
+     "avg_severity": 0.0341
+    },
+    {
+     "year": 2025,
+     "total_records": 18610,
+     "high_risk_events": 508,
+     "avg_severity": 0.0313
+    }
+   ],
+   "recent_events": [
+    {
+     "date": "2025-12-29",
+     "state_abbr": "ME",
+     "state_name": "Maine",
+     "city_name": "Portland",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.609,
+     "primary_metric": 45.7,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-24",
+     "state_abbr": "CA",
+     "state_name": "California",
+     "city_name": "Los Angeles",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.637,
+     "primary_metric": 47.8,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-20",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.068,
+     "primary_metric": 5.1,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-19",
+     "state_abbr": "VA",
+     "state_name": "Virginia",
+     "city_name": "Richmond",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.475,
+     "primary_metric": 35.6,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-19",
+     "state_abbr": "DE",
+     "state_name": "Delaware",
+     "city_name": "Wilmington",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.468,
+     "primary_metric": 35.1,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-19",
+     "state_abbr": "PA",
+     "state_name": "Pennsylvania",
+     "city_name": "Philadelphia",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.501,
+     "primary_metric": 37.6,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-19",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.365,
+     "primary_metric": 27.4,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-18",
+     "state_abbr": "TN",
+     "state_name": "Tennessee",
+     "city_name": "Nashville",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.528,
+     "primary_metric": 39.6,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-18",
+     "state_abbr": "OR",
+     "state_name": "Oregon",
+     "city_name": "Portland",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.711,
+     "primary_metric": 53.3,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-16",
+     "state_abbr": "WA",
+     "state_name": "Washington",
+     "city_name": "Seattle",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.335,
+     "primary_metric": 25.1,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-14",
+     "state_abbr": "HI",
+     "state_name": "Hawaii",
+     "city_name": "Honolulu",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.871,
+     "primary_metric": 65.3,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-13",
+     "state_abbr": "WA",
+     "state_name": "Washington",
+     "city_name": "Seattle",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.0,
+     "primary_metric": 0.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-12",
+     "state_abbr": "WA",
+     "state_name": "Washington",
+     "city_name": "Seattle",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.013,
+     "primary_metric": 1.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-11",
+     "state_abbr": "WA",
+     "state_name": "Washington",
+     "city_name": "Seattle",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.156,
+     "primary_metric": 11.7,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-11",
+     "state_abbr": "OR",
+     "state_name": "Oregon",
+     "city_name": "Portland",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.0,
+     "primary_metric": 0.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-10",
+     "state_abbr": "WA",
+     "state_name": "Washington",
+     "city_name": "Seattle",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.541,
+     "primary_metric": 40.6,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-10",
+     "state_abbr": "LA",
+     "state_name": "Louisiana",
+     "city_name": "New Orleans",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.0,
+     "primary_metric": 0.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-10",
+     "state_abbr": "OR",
+     "state_name": "Oregon",
+     "city_name": "Portland",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.004,
+     "primary_metric": 0.3,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-09",
+     "state_abbr": "LA",
+     "state_name": "Louisiana",
+     "city_name": "New Orleans",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.0,
+     "primary_metric": 0.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-09",
+     "state_abbr": "OR",
+     "state_name": "Oregon",
+     "city_name": "Portland",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.563,
+     "primary_metric": 42.2,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-08",
+     "state_abbr": "OR",
+     "state_name": "Oregon",
+     "city_name": "Portland",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.481,
+     "primary_metric": 36.1,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-08",
+     "state_abbr": "LA",
+     "state_name": "Louisiana",
+     "city_name": "New Orleans",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.004,
+     "primary_metric": 0.3,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-07",
+     "state_abbr": "LA",
+     "state_name": "Louisiana",
+     "city_name": "New Orleans",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.051,
+     "primary_metric": 3.8,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-06",
+     "state_abbr": "TX",
+     "state_name": "Texas",
+     "city_name": "Houston",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.0,
+     "primary_metric": 0.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-06",
+     "state_abbr": "LA",
+     "state_name": "Louisiana",
+     "city_name": "New Orleans",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.02,
+     "primary_metric": 1.5,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-05",
+     "state_abbr": "LA",
+     "state_name": "Louisiana",
+     "city_name": "New Orleans",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.0,
+     "primary_metric": 0.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-05",
+     "state_abbr": "TX",
+     "state_name": "Texas",
+     "city_name": "Houston",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.0,
+     "primary_metric": 0.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-04",
+     "state_abbr": "TX",
+     "state_name": "Texas",
+     "city_name": "Houston",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.055,
+     "primary_metric": 4.1,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-04",
+     "state_abbr": "LA",
+     "state_name": "Louisiana",
+     "city_name": "New Orleans",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 1.0,
+     "primary_metric": 94.0,
+     "damage_usd": null
+    },
+    {
+     "date": "2025-12-03",
+     "state_abbr": "TX",
+     "state_name": "Texas",
+     "city_name": "Houston",
+     "event_type": "Extreme Precipitation",
+     "risk_label": 1,
+     "severity_score": 0.312,
+     "primary_metric": 23.4,
+     "damage_usd": null
+    }
+   ],
+   "quality_report": {
+    "category": "precipitation",
+    "data_sources": [
+     "NOAA NCEI GHCN-Daily (51 US First-Order Weather Stations)",
+     "NOAA NCEI Storm Events Database (Heavy Rain Events)"
+    ],
+    "original_record_count": 576365,
+    "cleaned_record_count": 576365,
+    "removed_duplicates": 0,
+    "invalid_records_removed": 0,
+    "missing_value_stats": {
+     "temperature_2m_max": {
+      "missing_count": 237,
+      "missing_pct": 0.041
+     },
+     "temperature_2m_min": {
+      "missing_count": 252,
+      "missing_pct": 0.044
+     },
+     "temperature_2m_mean": {
+      "missing_count": 253,
+      "missing_pct": 0.044
+     },
+     "apparent_temperature_max": {
+      "missing_count": 237,
+      "missing_pct": 0.041
+     },
+     "apparent_temperature_min": {
+      "missing_count": 252,
+      "missing_pct": 0.044
+     },
+     "precipitation_sum": {
+      "missing_count": 230,
+      "missing_pct": 0.04
+     },
+     "snowfall_sum": {
+      "missing_count": 63844,
+      "missing_pct": 11.077
+     },
+     "rain_sum": {
+      "missing_count": 97,
+      "missing_pct": 0.017
+     },
+     "shortwave_radiation_sum": {
+      "missing_count": 253,
+      "missing_pct": 0.044
+     },
+     "et0_fao_evapotranspiration": {
+      "missing_count": 253,
+      "missing_pct": 0.044
+     }
+    },
+    "date_range": {
+     "min_date": "1995-01-01",
+     "max_date": "2025-12-31"
+    },
+    "geographic_coverage": {
+     "state_count": 51,
+     "states": [
+      "AK",
+      "AL",
+      "AR",
+      "AZ",
+      "CA",
+      "CO",
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "GA",
+      "HI",
+      "IA",
+      "ID",
+      "IL",
+      "IN",
+      "KS",
+      "KY",
+      "LA",
+      "MA",
+      "MD",
+      "ME",
+      "MI",
+      "MN",
+      "MO",
+      "MS",
+      "MT",
+      "NC",
+      "ND",
+      "NE",
+      "NH",
+      "NJ",
+      "NM",
+      "NV",
+      "NY",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "UT",
+      "VA",
+      "VT",
+      "WA",
+      "WI",
+      "WV",
+      "WY"
+     ]
+    },
+    "final_feature_count": 36,
+    "final_columns": [
+     "date",
+     "state_fips",
+     "state_abbr",
+     "state_name",
+     "city_name",
+     "station_id",
+     "latitude",
+     "longitude",
+     "temperature_2m_max",
+     "temperature_2m_min",
+     "temperature_2m_mean",
+     "apparent_temperature_max",
+     "apparent_temperature_min",
+     "precipitation_sum",
+     "snowfall_sum",
+     "rain_sum",
+     "precipitation_hours",
+     "wind_speed_10m_max",
+     "wind_gusts_10m_max",
+     "shortwave_radiation_sum",
+     "et0_fao_evapotranspiration",
+     "year",
+     "month",
+     "day",
+     "day_of_year",
+     "season",
+     "month_sin",
+     "month_cos",
+     "doy_sin",
+     "doy_cos",
+     "state_fips_num",
+     "precip_intensity_mm_hr",
+     "precip_7d_sum",
+     "risk_label",
+     "severity_score",
+     "category"
+    ],
+    "meets_100k_minimum": true
+   }
+  }
+ }
+}

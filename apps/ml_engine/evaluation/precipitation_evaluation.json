@@ -1,0 +1,153 @@
+{
+  "category": "precipitation",
+  "version": "v20261218_085812",
+  "trained_at": "2026-12-18T08:58:12.781930+00:00",
+  "task_type": "classification",
+  "target_column": "risk_label",
+  "feature_columns": [
+    "latitude",
+    "longitude",
+    "state_fips_num",
+    "month_sin",
+    "month_cos",
+    "doy_sin",
+    "doy_cos",
+    "temperature_2m_max",
+    "temperature_2m_min",
+    "rain_sum",
+    "snowfall_sum",
+    "precipitation_hours",
+    "wind_speed_10m_max",
+    "wind_gusts_10m_max",
+    "shortwave_radiation_sum"
+  ],
+  "primary_metric": "f1",
+  "primary_metric_value": 0.5989,
+  "selected_model": "XGBoost",
+  "split_sizes": {
+    "train": 403455,
+    "validation": 86455,
+    "test": 86455
+  },
+  "date_splits": {
+    "train_end": "2016-09-19",
+    "val_end": "2021-05-11",
+    "test_end": "2025-12-31"
+  },
+  "candidates": {
+    "XGBoost": {
+      "validation": {
+        "accuracy": 0.9803,
+        "precision": 0.9967,
+        "recall": 0.4186,
+        "f1": 0.5896,
+        "f2": 0.4735,
+        "confusion_matrix": [
+          [
+            83522,
+            4
+          ],
+          [
+            1703,
+            1226
+          ]
+        ],
+        "roc_auc": 0.8976
+      },
+      "test": {
+        "accuracy": 0.9821,
+        "precision": 0.9974,
+        "recall": 0.4279,
+        "f1": 0.5989,
+        "f2": 0.4831,
+        "confusion_matrix": [
+          [
+            83753,
+            3
+          ],
+          [
+            1544,
+            1155
+          ]
+        ],
+        "roc_auc": 0.8848
+      }
+    },
+    "LightGBM": {
+      "validation": {
+        "accuracy": 0.8581,
+        "precision": 0.1577,
+        "recall": 0.7344,
+        "f1": 0.2597,
+        "f2": 0.4242,
+        "confusion_matrix": [
+          [
+            72039,
+            11487
+          ],
+          [
+            778,
+            2151
+          ]
+        ],
+        "roc_auc": 0.8999
+      },
+      "test": {
+        "accuracy": 0.851,
+        "precision": 0.138,
+        "recall": 0.7192,
+        "f1": 0.2316,
+        "f2": 0.3904,
+        "confusion_matrix": [
+          [
+            71635,
+            12121
+          ],
+          [
+            758,
+            1941
+          ]
+        ],
+        "roc_auc": 0.8813
+      }
+    },
+    "ExtraTrees": {
+      "validation": {
+        "accuracy": 0.9351,
+        "precision": 0.2782,
+        "recall": 0.5736,
+        "f1": 0.3747,
+        "f2": 0.4731,
+        "confusion_matrix": [
+          [
+            79167,
+            4359
+          ],
+          [
+            1249,
+            1680
+          ]
+        ],
+        "roc_auc": 0.8862
+      },
+      "test": {
+        "accuracy": 0.932,
+        "precision": 0.2511,
+        "recall": 0.5939,
+        "f1": 0.353,
+        "f2": 0.4665,
+        "confusion_matrix": [
+          [
+            78975,
+            4781
+          ],
+          [
+            1096,
+            1603
+          ]
+        ],
+        "roc_auc": 0.8693
+      }
+    }
+  }
+}

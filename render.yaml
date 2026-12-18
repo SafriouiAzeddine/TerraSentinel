@@ -1,0 +1,23 @@
+# Render blueprint: New > Blueprint, pick this repo, deploy.
+# Free tier note: the service sleeps when idle, so the first request after
+# a quiet period can take ~30-60 s. Open the link once before the demo.
+services:
+  - type: web
+    name: climaguard-usa
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      # ALLOWED_HOSTS / CSRF origins pick up RENDER_EXTERNAL_HOSTNAME
+      # automatically in config/settings.py.
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: NWS_USER_AGENT
+        value: "ClimaGuardUSA/1.0 (Hackstead Winterfest winter emergency services)"

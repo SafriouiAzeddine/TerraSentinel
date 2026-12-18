@@ -1,0 +1,99 @@
+<!-- My Storm Plan: personalized winter action plan (Hackstead Winterfest).
+     Form -> POST /api/plan/ -> time-ordered checklist. The last plan is
+     saved to localStorage so it still opens with no internet. -->
+<div class="cg-two-col" style="align-items:start;">
+
+  <section class="cg-card" aria-labelledby="plan-form-title">
+    <div class="cg-card-header">
+      <h2 class="cg-card-title" id="plan-form-title">Build my plan</h2>
+      <span class="cg-badge badge-gov">Live forecast + NWS alerts</span>
+    </div>
+    <div class="cg-card-body">
+      <form id="storm-plan-form">
+        <div class="cg-field" style="margin-bottom:0.9rem;">
+          <label for="plan-state">State</label>
+          <select id="plan-state" class="cg-select" required>
+            {% for st in states %}
+            <option value="{{ st.abbr }}"{% if st.abbr == "MN" %} selected{% endif %}>
+              {{ st.name }} ({{ st.abbr }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="cg-field" style="margin-bottom:0.9rem;">
+          <label for="plan-city">City (optional)</label>
+          <input id="plan-city" class="cg-input" type="text"
+                 placeholder="e.g. Buffalo" autocomplete="address-level2">
+        </div>
+
+        <details style="margin-bottom:0.9rem;">
+          <summary style="cursor:pointer;font-size:0.85rem;">Use exact coordinates instead</summary>
+          <div style="display:flex;gap:0.6rem;margin-top:0.6rem;">
+            <div class="cg-field" style="flex:1;">
+              <label for="plan-lat">Latitude</label>
+              <input id="plan-lat" class="cg-input" type="number" step="any" min="18" max="72" placeholder="42.89">
+            </div>
+            <div class="cg-field" style="flex:1;">
+              <label for="plan-lon">Longitude</label>
+              <input id="plan-lon" class="cg-input" type="number" step="any" min="-180" max="-60" placeholder="-78.88">
+            </div>
+          </div>
+        </details>
+
+        <fieldset class="cg-plan-fieldset">
+          <legend>Who is in your household?</legend>
+          <label class="cg-check"><input type="checkbox" name="household" value="elderly"> Elderly person</label>
+          <label class="cg-check"><input type="checkbox" name="household" value="young_children"> Young children</label>
+          <label class="cg-check"><input type="checkbox" name="household" value="pets"> Pets</label>
+          <label class="cg-check"><input type="checkbox" name="household" value="medical_electric"> Medical equipment that needs electricity</label>
+          <label class="cg-check"><input type="checkbox" name="household" value="no_car"> No car</label>
+          <label class="cg-check"><input type="checkbox" name="household" value="electric_heating"> Electric-only heating</label>
+          <label class="cg-check"><input type="checkbox" name="household" value="lives_alone"> Lives alone</label>
+          <label class="cg-check"><input type="checkbox" name="household" value="rural"> Rural / remote</label>
+        </fieldset>
+
+        <button type="submit" class="cg-btn cg-btn-primary" id="btn-build-plan" style="width:100%;height:42px;">
+          Generate my storm plan
+        </button>
+        <p style="font-size:0.78rem;color:var(--cg-text-muted);margin:0.7rem 0 0;">
+          Uses the live Open-Meteo 7-day forecast, the ClimaGuard snowfall
+          model and active NWS winter alerts. Your answers stay in your
+          browser (saved plan) - no account needed.
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <section class="cg-card" aria-labelledby="plan-result-title">
+    <div class="cg-card-header">
+      <h2 class="cg-card-title" id="plan-result-title">Your plan</h2>
+      <span class="cg-badge badge-neutral" id="plan-saved-badge" style="display:none;">Saved on this device</span>
+    </div>
+    <div class="cg-card-body">
+      <div id="plan-offline-note" class="cg-notice" style="display:none;"></div>
+      <div id="plan-result">
+        <div class="cg-empty-state">
+          Choose your state and household, then generate your plan.
+          If you generated one before, it is saved on this device and
+          works offline.
+        </div>
+      </div>
+      <div id="plan-actions" style="display:none;gap:0.5rem;flex-wrap:wrap;margin-top:1rem;">
+        <button type="button" class="cg-btn" id="btn-print-plan">Print plan</button>
+        <button type="button" class="cg-btn" id="btn-copy-plan-link">Copy shareable link</button>
+        <span id="plan-copy-msg" style="font-size:0.8rem;color:var(--cg-green);display:none;">Link copied!</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="cg-notice" role="note" style="margin-top:1rem;">
+  <strong>Important:</strong> this plan is general preparedness guidance, not
+  an official warning. Official guidance comes from the National Weather
+  Service and your local emergency services. <strong>In an emergency, call 911.</strong>
+  Guidance follows
+  <a href="https://www.weather.gov/safety/winter" target="_blank" rel="noopener noreferrer">NWS winter safety</a>,
+  the <a href="https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/winter-storm.html" target="_blank" rel="noopener noreferrer">American Red Cross</a>
+  and the <a href="https://www.cdc.gov/winter-weather/" target="_blank" rel="noopener noreferrer">CDC</a>.
+</div>

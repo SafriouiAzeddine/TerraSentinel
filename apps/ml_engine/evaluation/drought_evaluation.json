@@ -1,0 +1,156 @@
+{
+  "category": "drought",
+  "version": "v20261218_085733",
+  "trained_at": "2026-12-18T08:57:33.789721+00:00",
+  "task_type": "classification",
+  "target_column": "risk_label",
+  "feature_columns": [
+    "latitude",
+    "longitude",
+    "state_fips_num",
+    "month_sin",
+    "month_cos",
+    "doy_sin",
+    "doy_cos",
+    "temperature_2m_max",
+    "temperature_2m_min",
+    "temperature_2m_mean",
+    "precipitation_sum",
+    "et0_fao_evapotranspiration",
+    "shortwave_radiation_sum",
+    "wind_speed_10m_max",
+    "water_balance_mm",
+    "temp_range_c",
+    "precip_30d_sum",
+    "et0_30d_sum"
+  ],
+  "primary_metric": "f1",
+  "primary_metric_value": 0.9968,
+  "selected_model": "XGBoost",
+  "split_sizes": {
+    "train": 403455,
+    "validation": 86455,
+    "test": 86455
+  },
+  "date_splits": {
+    "train_end": "2016-09-19",
+    "val_end": "2021-05-11",
+    "test_end": "2025-12-31"
+  },
+  "candidates": {
+    "LightGBM": {
+      "validation": {
+        "accuracy": 0.9992,
+        "precision": 0.9939,
+        "recall": 0.9982,
+        "f1": 0.996,
+        "f2": 0.9973,
+        "confusion_matrix": [
+          [
+            77689,
+            53
+          ],
+          [
+            16,
+            8697
+          ]
+        ],
+        "roc_auc": 1.0
+      },
+      "test": {
+        "accuracy": 0.9988,
+        "precision": 0.9932,
+        "recall": 0.9971,
+        "f1": 0.9952,
+        "f2": 0.9963,
+        "confusion_matrix": [
+          [
+            75543,
+            74
+          ],
+          [
+            31,
+            10807
+          ]
+        ],
+        "roc_auc": 1.0
+      }
+    },
+    "XGBoost": {
+      "validation": {
+        "accuracy": 0.9995,
+        "precision": 0.9972,
+        "recall": 0.9974,
+        "f1": 0.9973,
+        "f2": 0.9973,
+        "confusion_matrix": [
+          [
+            77718,
+            24
+          ],
+          [
+            23,
+            8690
+          ]
+        ],
+        "roc_auc": 1.0
+      },
+      "test": {
+        "accuracy": 0.9992,
+        "precision": 0.9978,
+        "recall": 0.9958,
+        "f1": 0.9968,
+        "f2": 0.9962,
+        "confusion_matrix": [
+          [
+            75593,
+            24
+          ],
+          [
+            45,
+            10793
+          ]
+        ],
+        "roc_auc": 1.0
+      }
+    },
+    "MLP_NeuralNet": {
+      "validation": {
+        "accuracy": 0.9985,
+        "precision": 0.9925,
+        "recall": 0.993,
+        "f1": 0.9928,
+        "f2": 0.9929,
+        "confusion_matrix": [
+          [
+            77677,
+            65
+          ],
+          [
+            61,
+            8652
+          ]
+        ],
+        "roc_auc": 1.0
+      },
+      "test": {
+        "accuracy": 0.998,
+        "precision": 0.9941,
+        "recall": 0.99,
+        "f1": 0.992,
+        "f2": 0.9908,
+        "confusion_matrix": [
+          [
+            75553,
+            64
+          ],
+          [
+            108,
+            10730
+          ]
+        ],
+        "roc_auc": 1.0
+      }
+    }
+  }
+}

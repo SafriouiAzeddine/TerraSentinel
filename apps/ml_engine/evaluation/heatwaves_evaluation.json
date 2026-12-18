@@ -1,0 +1,80 @@
+{
+  "category": "heatwaves",
+  "version": "v20261218_085928",
+  "trained_at": "2026-12-18T08:59:28.725676+00:00",
+  "task_type": "regression",
+  "target_column": "severity_score",
+  "feature_columns": [
+    "latitude",
+    "longitude",
+    "state_fips_num",
+    "month_sin",
+    "month_cos",
+    "doy_sin",
+    "doy_cos",
+    "temperature_2m_min",
+    "temperature_2m_mean",
+    "apparent_temperature_min",
+    "et0_fao_evapotranspiration",
+    "shortwave_radiation_sum",
+    "wind_speed_10m_max",
+    "precipitation_sum"
+  ],
+  "primary_metric": "rmse",
+  "primary_metric_value": 0.0035,
+  "selected_model": "RandomForestRegressor",
+  "split_sizes": {
+    "train": 403455,
+    "validation": 86455,
+    "test": 86455
+  },
+  "date_splits": {
+    "train_end": "2016-09-19",
+    "val_end": "2021-05-11",
+    "test_end": "2025-12-31"
+  },
+  "candidates": {
+    "XGBRegressor": {
+      "validation": {
+        "mae": 0.0021,
+        "rmse": 0.0047,
+        "r2": 0.9992,
+        "mape": 0.0277
+      },
+      "test": {
+        "mae": 0.0024,
+        "rmse": 0.0054,
+        "r2": 0.9991,
+        "mape": 0.0279
+      }
+    },
+    "LGBMRegressor": {
+      "validation": {
+        "mae": 0.0022,
+        "rmse": 0.0047,
+        "r2": 0.9992,
+        "mape": 0.0312
+      },
+      "test": {
+        "mae": 0.0025,
+        "rmse": 0.0053,
+        "r2": 0.9992,
+        "mape": 0.0312
+      }
+    },
+    "RandomForestRegressor": {
+      "validation": {
+        "mae": 0.0007,
+        "rmse": 0.0032,
+        "r2": 0.9997,
+        "mape": 0.0068
+      },
+      "test": {
+        "mae": 0.0008,
+        "rmse": 0.0035,
+        "r2": 0.9996,
+        "mape": 0.0066
+      }
+    }
+  }
+}

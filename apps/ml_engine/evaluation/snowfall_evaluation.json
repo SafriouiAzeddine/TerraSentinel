@@ -1,0 +1,154 @@
+{
+  "category": "snowfall",
+  "version": "v20261218_085754",
+  "trained_at": "2026-12-18T08:57:54.235060+00:00",
+  "task_type": "classification",
+  "target_column": "risk_label",
+  "feature_columns": [
+    "latitude",
+    "longitude",
+    "state_fips_num",
+    "month_sin",
+    "month_cos",
+    "doy_sin",
+    "doy_cos",
+    "temperature_2m_max",
+    "temperature_2m_min",
+    "temperature_2m_mean",
+    "precipitation_sum",
+    "rain_sum",
+    "precipitation_hours",
+    "wind_speed_10m_max",
+    "wind_gusts_10m_max",
+    "freezing_flag"
+  ],
+  "primary_metric": "roc_auc",
+  "primary_metric_value": 0.9718,
+  "selected_model": "XGBoost",
+  "split_sizes": {
+    "train": 403455,
+    "validation": 86455,
+    "test": 86455
+  },
+  "date_splits": {
+    "train_end": "2016-09-19",
+    "val_end": "2021-05-11",
+    "test_end": "2025-12-31"
+  },
+  "candidates": {
+    "RandomForest": {
+      "validation": {
+        "accuracy": 0.9701,
+        "precision": 0.1506,
+        "recall": 0.598,
+        "f1": 0.2407,
+        "f2": 0.3752,
+        "confusion_matrix": [
+          [
+            83465,
+            2306
+          ],
+          [
+            275,
+            409
+          ]
+        ],
+        "roc_auc": 0.9569
+      },
+      "test": {
+        "accuracy": 0.9739,
+        "precision": 0.1123,
+        "recall": 0.5861,
+        "f1": 0.1884,
+        "f2": 0.3178,
+        "confusion_matrix": [
+          [
+            83936,
+            2072
+          ],
+          [
+            185,
+            262
+          ]
+        ],
+        "roc_auc": 0.962
+      }
+    },
+    "XGBoost": {
+      "validation": {
+        "accuracy": 0.9784,
+        "precision": 0.1606,
+        "recall": 0.4094,
+        "f1": 0.2306,
+        "f2": 0.3125,
+        "confusion_matrix": [
+          [
+            84307,
+            1464
+          ],
+          [
+            404,
+            280
+          ]
+        ],
+        "roc_auc": 0.9686
+      },
+      "test": {
+        "accuracy": 0.981,
+        "precision": 0.1138,
+        "recall": 0.3937,
+        "f1": 0.1766,
+        "f2": 0.2639,
+        "confusion_matrix": [
+          [
+            84638,
+            1370
+          ],
+          [
+            271,
+            176
+          ]
+        ],
+        "roc_auc": 0.9718
+      }
+    },
+    "HistGradientBoosting": {
+      "validation": {
+        "accuracy": 0.9307,
+        "precision": 0.092,
+        "recall": 0.8743,
+        "f1": 0.1664,
+        "f2": 0.3236,
+        "confusion_matrix": [
+          [
+            79866,
+            5905
+          ],
+          [
+            86,
+            598
+          ]
+        ],
+        "roc_auc": 0.9666
+      },
+      "test": {
+        "accuracy": 0.9435,
+        "precision": 0.0733,
+        "recall": 0.8523,
+        "f1": 0.135,
+        "f2": 0.2728,
+        "confusion_matrix": [
+          [
+            81193,
+            4815
+          ],
+          [
+            66,
+            381
+          ]
+        ],
+        "roc_auc": 0.969
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+<section class="cg-card" id="map-section">
+  <div class="cg-card-header">
+    <div>
+      <h2 class="cg-card-title">United States Environmental Intelligence Map</h2>
+      <div class="cg-breadcrumb" id="geo-breadcrumb">
+        <button type="button" data-level="us">United States</button>
+      </div>
+    </div>
+    <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;" role="group" aria-label="Map layer mode">
+      <button type="button" class="cg-mode-btn active" data-map-mode="observed">Historical Observations</button>
+      <button type="button" class="cg-mode-btn" data-map-mode="risk">Historical Risk</button>
+      <button type="button" class="cg-mode-btn" data-map-mode="predicted">Next 7 Days</button>
+    </div>
+  </div>
+
+  <div class="cg-map-toolbar">
+    <div class="cg-cat-pills" id="map-category-pills" role="group" aria-label="Environmental category layers">
+      {% for slug, cat in categories.items %}
+      <button type="button" class="cg-cat-pill {% if forloop.first %}active{% endif %}{% if slug in other_slugs %} other-hazard{% endif %}" data-cat="{{ slug }}">{{ cat.name }}</button>
+      {% endfor %}
+    </div>
+    <button type="button" id="btn-map-reset-zoom" class="cg-btn" style="height: 30px; padding: 0 0.7rem; font-size: 0.75rem;">Reset US View</button>
+  </div>
+
+  <div class="cg-map-wrap">
+    <div id="map-tile-error-banner" class="cg-notice" style="display: none; position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 900; margin: 0; max-width: 90%; box-shadow: var(--cg-shadow-md);">
+      <span id="map-tile-error-text">Map background tiles could not be loaded. Geographical boundaries remain active.</span>
+      <button type="button" id="btn-retry-map-tiles" class="cg-btn" style="height: 28px; padding: 0 0.65rem; margin-left: 0.6rem; font-size: 0.74rem;">Retry Tiles</button>
+    </div>
+    <div id="us-map"></div>
+    <div class="cg-map-legend" aria-label="Risk level legend">
+      <strong style="color: var(--cg-forest);" id="map-legend-title">Risk &amp; Severity Scale</strong>
+      <div class="cg-legend-items">
+        <span><span class="cg-legend-dot" id="legend-dot-low" style="background: #70A75A;"></span>Low</span>
+        <span><span class="cg-legend-dot" id="legend-dot-moderate" style="background: #F4C542;"></span>Moderate</span>
+        <span><span class="cg-legend-dot" id="legend-dot-high" style="background: #EF8B28;"></span>High</span>
+        <span><span class="cg-legend-dot" id="legend-dot-critical" style="background: #D83A32;"></span>Critical</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cg-map-footer">
+    <span id="map-layer-indicator">Layer: US States (Zoom 4–6)</span>
+    <span id="map-boundary-notice">Click a state to zoom into county boundaries and inspect intelligence.</span>
+  </div>
+</section>

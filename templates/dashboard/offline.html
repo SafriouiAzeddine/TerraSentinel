@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#174D36">
+  <title>ClimaGuard USA — Offline emergency checklist</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="{% static 'icons/icon-192.png' %}">
+  <link rel="stylesheet" href="{% static 'css/climaguard.css' %}">
+</head>
+<body>
+<main style="max-width:720px;margin:0 auto;padding:1.25rem;">
+  <h1 class="cg-page-title">You are offline</h1>
+  <p class="cg-page-subtitle">
+    Winter Emergency Services: prepare, respond, check on your neighbors.
+    This page and your saved storm plan work without internet.
+  </p>
+
+  <div class="cg-notice" role="alert">
+    <strong>In an emergency, call 911.</strong> Official warnings come from
+    the National Weather Service and your local emergency services.
+  </div>
+
+  <section class="cg-card" style="margin-top:1rem;">
+    <div class="cg-card-header"><h2 class="cg-card-title">Emergency numbers</h2></div>
+    <div class="cg-card-body">
+      <ul class="cg-plan-list">
+        <li><strong>911</strong> — life-threatening emergency (fire, medical, police)</li>
+        <li><strong>211</strong> — local help: warming shelters, food, transport</li>
+        <li><strong>Your electric utility</strong> — report outages and downed lines (number on your bill)</li>
+        <li><strong>Poison Control</strong> — 1-800-222-1222 (carbon monoxide, antifreeze)</li>
+        <li>Write your local non-emergency police number and a neighbor's number here: __________</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cg-card" style="margin-top:1rem;">
+    <div class="cg-card-header"><h2 class="cg-card-title">Winter checklist</h2></div>
+    <div class="cg-card-body">
+      <ul class="cg-plan-list">
+        <li>Stay indoors; dress in layers and cover exposed skin outside.</li>
+        <li>Heat one small room; never use an oven, grill or generator indoors (carbon monoxide).</li>
+        <li>Generators only outdoors, at least 20 feet from windows.</li>
+        <li>Flashlights instead of candles; keep fridge/freezer doors closed.</li>
+        <li>Let faucets drip in extreme cold so pipes do not freeze.</li>
+        <li>Check on elderly neighbors and anyone who lives alone.</li>
+        <li>Treat downed power lines as live; stay at least 35 feet away.</li>
+        <li>Watch for frostbite (numb, pale skin) and hypothermia (shivering, confusion) — call 911 for hypothermia.</li>
+      </ul>
+      <p style="font-size:0.85rem;">
+        <a href="/#plan">Open My Storm Plan</a> (your saved plan shows there)
+        or <a href="/">return to ClimaGuard</a> when you are back online.
+      </p>
+    </div>
+  </section>
+</main>
+</body>
+</html>
