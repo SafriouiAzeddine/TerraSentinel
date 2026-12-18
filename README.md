@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ClimaGuard USA — Winter Emergency Services
 
 **Hackstead: Winterfest** (theme: Winter Emergency Services).
@@ -202,3 +203,6 @@ data_samples/           committed precomputed historical summary
 static/                 vanilla JS, CSS, PWA manifest and icons
 templates/              dashboard, storm plan, responder, offline pages
 ```
+=======
+# ClimaGuard
+>>>>>>> 2d26152cf19febb608e55e1a8acbafb02163aae6
