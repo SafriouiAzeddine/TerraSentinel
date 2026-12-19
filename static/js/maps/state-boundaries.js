@@ -7,11 +7,56 @@ window.ClimaGuardStateLayer = (function () {
   let statsByAbbr = {};
   let predByAbbr = {};
   let winterAlertsByAbbr = {};
+  const NEUTRAL_COLOR = '#D4D2C3';
+
+  function getCurrentScores() {
+    const mode = window.ClimaGuardState.mapMode;
+    if (mode === 'predicted') {
+      return Object.values(predByAbbr).map((state) => ({
+        state_abbr: state.state_abbr,
+        state_name: state.state_name || state.state_abbr,
+        score: state.peak_risk_score,
+      }));
+    }
+    return Object.values(statsByAbbr).map((state) => ({
+      state_abbr: state.state_abbr,
+      state_name: state.state_name || state.state_abbr,
+      score: mode === 'risk' ? state.high_risk_rate : state.avg_severity,
+    }));
+  }
+
+  function getScale() {
+    const scores = getCurrentScores()
+      .map((state) => Number(state.score))
+      .filter((score) => Number.isFinite(score) && score > 0);
+    return {
+      mode: window.ClimaGuardState.mapMode,
+      max: scores.length ? Math.max(...scores) : 0,
+      noData: scores.length === 0,
+    };
+  }
+
+  function getLevelForScore(score, mode) {
+    const value = Number(score);
+    if (!Number.isFinite(value) || value <= 0) return null;
+    if (mode === 'predicted') {
+      return window.ClimaGuardColors.levelFromScore(value);
+    }
+    const scale = getScale();
+    if (scale.noData) return null;
+    const fraction = Math.min(value / scale.max, 1);
+    if (fraction >= 0.75) return 'critical';
+    if (fraction >= 0.5) return 'high';
+    if (fraction >= 0.25) return 'moderate';
+    return 'low';
+  }
 
   function getColorForScore(score, mode) {
-    if (score === null || score === undefined) return '#D4D2C3';
+    const value = Number(score);
+    if (!Number.isFinite(value) || value <= 0 || getScale().noData) return NEUTRAL_COLOR;
     const category = window.ClimaGuardState.category || 'drought';
-    return window.ClimaGuardColors.getRiskColorByScore(category, score);
+    const level = getLevelForScore(value, mode);
+    return level ? window.ClimaGuardColors.getRiskColor(category, level) : NEUTRAL_COLOR;
   }
 
   function styleFeature(feature) {
@@ -27,26 +72,27 @@ window.ClimaGuardStateLayer = (function () {
       if (p) {
         score = p.peak_risk_score;
         fillColor = getColorForScore(score, 'predicted');
-        hasData = score !== null && score !== undefined;
+        hasData = Number.isFinite(Number(score)) && Number(score) > 0;
       }
     } else if (mode === 'risk') {
       const s = statsByAbbr[abbr];
       if (s) {
         score = s.high_risk_rate;
         fillColor = getColorForScore(score, 'risk');
-        hasData = true;
+        hasData = Number.isFinite(Number(score)) && Number(score) > 0;
       }
     } else {
       const s = statsByAbbr[abbr];
       if (s) {
         score = s.avg_severity;
         fillColor = getColorForScore(score, 'observed');
-        hasData = true;
+        hasData = Number.isFinite(Number(score)) && Number(score) > 0;
       }
     }
 
     // Keep satellite terrain visible beneath semi-transparent risk overlays.
-    const isHighOrCritical = score !== null && score >= 0.40;
+    const level = getLevelForScore(score, mode);
+    const isHighOrCritical = level === 'high' || level === 'critical';
     const fillOpacity = !hasData
       ? 0.14
       : isSelected
@@ -61,7 +107,7 @@ window.ClimaGuardStateLayer = (function () {
       ? (winterAlert.level === 'red' ? '#FF4D4F' : '#FFA940')
       : isSelected
         ? '#FFFFFF'
-        : (score !== null && score >= 0.65)
+        : (level === 'critical')
           ? '#E0F2FE'
           : 'rgba(255, 255, 255, 0.82)';
 
@@ -117,20 +163,39 @@ window.ClimaGuardStateLayer = (function () {
 
   function buildTooltipHtml(abbr, name) {
     const winterAlert = winterAlertsByAbbr[abbr];
+    const safeName = escapeHtml(name);
+    const safeAbbr = escapeHtml(abbr);
     const alertHtml = winterAlert
-      ? `<br><strong style="color:${winterAlert.level === 'red' ? '#D83A32' : '#B45309'}">` +
-        `NWS: ${winterAlert.events.join(', ')}</strong>`
+      ? `<br><strong style="color:${winterAlert.level === 'red' ? '#D83A32' : '#B45309'}">NWS: ` +
+        `${(winterAlert.events || []).map(escapeHtml).join(', ')}</strong>`
       : '';
     const mode = window.ClimaGuardState.mapMode;
     if (mode === 'predicted') {
       const p = predByAbbr[abbr];
-      if (!p) return `<strong>${name} (${abbr})</strong><br>No 7-day prediction data${alertHtml}`;
-      const scoreText = p.peak_risk_score !== null ? `${(p.peak_risk_score * 100).toFixed(1)}% (${p.peak_risk_level})` : 'Forecast Risk Unavailable';
-      return `<strong>${name} (${abbr}) — 7-Day Outlook</strong><br>Peak Risk: ${scoreText}<br>Avg Max Temp: ${p.avg_temp_max_c}°C • Precip: ${p.total_precip_7d_mm} mm${alertHtml}`;
+      if (!p) return `<strong>${safeName} (${safeAbbr})</strong><br>No 7-day prediction data${alertHtml}`;
+      const scoreText = p.peak_risk_score !== null
+        ? `${(p.peak_risk_score * 100).toFixed(1)}% (${escapeHtml(p.peak_risk_level)})`
+        : 'Forecast Risk Unavailable';
+      return `<strong>${safeName} (${safeAbbr}) — 7-Day Outlook</strong><br>Peak Risk: ${scoreText}` +
+        `<br>Avg Max Temp: ${escapeHtml(p.avg_temp_max_c)}°C • Precip: ${escapeHtml(p.total_precip_7d_mm)} mm${alertHtml}`;
     }
     const s = statsByAbbr[abbr];
-    if (!s) return `<strong>${name} (${abbr})</strong><br>No observations for selected filter${alertHtml}`;
-    return `<strong>${name} (${abbr})</strong><br>Records: ${s.total_records.toLocaleString()}<br>High-Risk Events: ${s.high_risk_events.toLocaleString()}<br>Avg Severity: ${s.avg_severity}${alertHtml}`;
+    if (!s) return `<strong>${safeName} (${safeAbbr})</strong><br>No observations for selected filter${alertHtml}`;
+    const score = mode === 'risk' ? Number(s.high_risk_rate) : Number(s.avg_severity);
+    const level = getLevelForScore(score, mode);
+    const metric = mode === 'risk' ? 'High-risk rate' : 'Average severity';
+    const scale = getScale();
+    const relative = scale.noData ? 'No events' : `${(score / scale.max * 100).toFixed(1)}% of filtered maximum`;
+    const value = mode === 'risk' ? `${(score * 100).toFixed(2)}%` : score.toFixed(4);
+    return `<strong>${safeName} (${safeAbbr})</strong><br>Records: ${Number(s.total_records).toLocaleString()}` +
+      `<br>High-Risk Events: ${Number(s.high_risk_events).toLocaleString()}` +
+      `<br>${metric}: ${value}${level ? ` (${level})` : ''} — ${relative}${alertHtml}`;
+  }
+
+  function escapeHtml(value) {
+    const element = document.createElement('div');
+    element.textContent = value == null ? '' : String(value);
+    return element.innerHTML;
   }
 
   function repaintLayer() {
@@ -148,12 +213,17 @@ window.ClimaGuardStateLayer = (function () {
       statsByAbbr = {};
       (mapStates || []).forEach((s) => { statsByAbbr[s.state_abbr] = s; });
       repaintLayer();
+      window.dispatchEvent(new Event('climaguard:mapDataChanged'));
     },
     updatePredictions: (stateOutlook) => {
       predByAbbr = {};
       (stateOutlook || []).forEach((p) => { predByAbbr[p.state_abbr] = p; });
       repaintLayer();
+      window.dispatchEvent(new Event('climaguard:mapDataChanged'));
     },
+    getScale,
+    getLevelForScore,
+    getCurrentScores,
     updateWinterAlerts: (byState) => {
       winterAlertsByAbbr = byState || {};
       repaintLayer();

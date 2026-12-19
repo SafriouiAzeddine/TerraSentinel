@@ -1,7 +1,9 @@
 """URL configuration for ClimaGuard USA."""
 
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
+from django.conf.urls.static import static
 
 from apps.community_alerts.auth_views import (
     delete_my_report_view,
@@ -29,3 +31,6 @@ urlpatterns = [
     path("api/predictions/", include("apps.ml_engine.urls")),
     path("api/historical/", include("apps.historical_analysis.urls")),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

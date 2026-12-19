@@ -6,7 +6,7 @@ services:
     name: climaguard-usa
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput && python manage.py createcachetable climaguard_cache
     startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
     envVars:
       - key: PYTHON_VERSION
@@ -21,3 +21,25 @@ services:
         value: ".onrender.com"
       - key: NWS_USER_AGENT
         value: "ClimaGuardUSA/1.0 (Hackstead Winterfest winter emergency services)"
+      # Optional persistent services. Set DATABASE_URL and REDIS_URL in the
+      # Render dashboard; create the optional Postgres instance separately.
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: CACHE_DATABASE
+        value: "false"
+      - key: S3_BUCKET_NAME
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_REGION_NAME
+        sync: false
+      - key: S3_CUSTOM_DOMAIN
+        sync: false
+      - key: S3_QUERYSTRING_AUTH
+        value: "true"

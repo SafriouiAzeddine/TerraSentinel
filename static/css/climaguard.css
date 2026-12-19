@@ -291,6 +291,37 @@ html, body {
   display: block;
 }
 
+#notif-dropdown {
+  max-height: min(70vh, 30rem);
+  overflow-y: auto;
+}
+
+.cg-notif-alert-link,
+.cg-notif-view-all {
+  display: block;
+  padding: 0.45rem 0.35rem;
+  border-bottom: 1px solid var(--cg-border);
+  color: var(--cg-text-muted);
+  text-decoration: none;
+}
+.cg-notif-alert-link:hover,
+.cg-notif-alert-link:focus-visible,
+.cg-notif-view-all:hover,
+.cg-notif-view-all:focus-visible {
+  background: var(--cg-card-alt);
+  color: var(--cg-forest);
+  outline: 2px solid var(--cg-accent);
+  outline-offset: -2px;
+}
+.cg-notif-alert-link strong {
+  color: var(--cg-forest);
+}
+.cg-notif-view-all {
+  border-bottom: 0;
+  color: var(--cg-forest);
+  font-weight: 700;
+}
+
 .cg-profile-pill {
   display: inline-flex;
   align-items: center;
@@ -1246,6 +1277,16 @@ table.cg-table td {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.cg-news-square-title a {
+  color: inherit;
+  text-decoration: none;
+}
+.cg-news-square-title a:hover,
+.cg-news-square-title a:focus-visible {
+  text-decoration: underline;
+  outline: 2px solid var(--cg-accent);
+  outline-offset: 2px;
+}
 .cg-news-square-actions {
   display: flex;
   justify-content: flex-end;
@@ -1301,6 +1342,20 @@ table.cg-table td {
 .cg-winter-banner-text {
   flex: 1 1 220px;
   min-width: 0;
+}
+.cg-winter-banner-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+.cg-winter-banner-link:hover,
+.cg-winter-banner-link:focus-visible {
+  text-decoration: underline;
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 .cg-btn-sm {
   min-height: 34px;

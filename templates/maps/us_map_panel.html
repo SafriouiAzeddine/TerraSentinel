@@ -33,11 +33,13 @@
     <div class="cg-map-legend" aria-label="Risk level legend">
       <strong style="color: var(--cg-forest);" id="map-legend-title">Risk &amp; Severity Scale</strong>
       <div class="cg-legend-items">
-        <span><span class="cg-legend-dot" id="legend-dot-low" style="background: #70A75A;"></span>Low</span>
-        <span><span class="cg-legend-dot" id="legend-dot-moderate" style="background: #F4C542;"></span>Moderate</span>
-        <span><span class="cg-legend-dot" id="legend-dot-high" style="background: #EF8B28;"></span>High</span>
-        <span><span class="cg-legend-dot" id="legend-dot-critical" style="background: #D83A32;"></span>Critical</span>
+        <span data-legend-level="low"><span class="cg-legend-dot" style="background: #70A75A;"></span><span class="cg-legend-label">Low</span></span>
+        <span data-legend-level="moderate"><span class="cg-legend-dot" style="background: #F4C542;"></span><span class="cg-legend-label">Moderate</span></span>
+        <span data-legend-level="high"><span class="cg-legend-dot" style="background: #EF8B28;"></span><span class="cg-legend-label">High</span></span>
+        <span data-legend-level="critical"><span class="cg-legend-dot" style="background: #D83A32;"></span><span class="cg-legend-label">Critical</span></span>
+        <span id="legend-no-events" style="display: none;"><span class="cg-legend-dot" id="legend-dot-none" style="background: #D4D2C3;"></span>No events</span>
       </div>
+      <div id="map-legend-note" style="font-size:0.68rem;color:var(--cg-text-muted);margin-top:0.3rem;"></div>
     </div>
   </div>
 

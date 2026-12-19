@@ -6,33 +6,44 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from apps.community_alerts.forms import LoginForm, RegisterForm
 from apps.community_alerts.models import HazardReport
 
 
+def _safe_next_url(request):
+    next_url = request.POST.get("next") or request.GET.get("next") or "/"
+    if not url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return "/"
+    return next_url
+
+
 def register_view(request):
     if request.user.is_authenticated:
         return redirect("/")
+    next_url = _safe_next_url(request)
     if request.method == "POST":
         form = RegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
             login(request, user)
             messages.success(request, "Account created! You can now report hazards.")
-            return redirect(request.GET.get("next") or "/")
+            return redirect(next_url)
     else:
         form = RegisterForm()
-    return render(request, "auth/register.html", {"form": form})
+    return render(request, "auth/register.html", {"form": form, "next": next_url})
 
 
 def login_view(request):
     if request.user.is_authenticated:
         return redirect("/")
-    next_url = request.POST.get("next") or request.GET.get("next") or "/"
-    if not next_url.startswith("/"):
-        next_url = "/"
+    next_url = _safe_next_url(request)
     if request.method == "POST":
         form = LoginForm(request=request, data=request.POST)
         if form.is_valid():

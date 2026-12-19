@@ -1,10 +1,13 @@
 """Tests for ClimaGuard authentication, Community Alerts API, shared visibility, and My Reports."""
 
+from urllib.parse import urlsplit
+
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
 
-from apps.community_alerts.models import HazardReport
+from apps.community_alerts.models import HazardMedia, HazardReport
 
 User = get_user_model()
 
@@ -47,6 +50,64 @@ class CommunityAlertsTests(TestCase):
         })
         self.assertEqual(login_resp.status_code, 302)
 
+    def test_register_and_login_validate_next_redirects(self):
+        unsafe_next_values = (
+            "https://evil.example",
+            "//evil.example",
+            r"/\evil.example",
+            "javascript:alert(1)",
+        )
+        for index, next_url in enumerate(unsafe_next_values):
+            with self.subTest(view="register", next=next_url):
+                get_response = self.client.get("/register/", {"next": next_url})
+                self.assertContains(get_response, 'name="next" value="/"')
+                response = self.client.post("/register/", {
+                    "username": f"unsafe{index}",
+                    "email": f"unsafe{index}@example.com",
+                    "password1": "VeryStrongPass99!",
+                    "password2": "VeryStrongPass99!",
+                    "next": next_url,
+                })
+                self.assertRedirects(response, "/", fetch_redirect_response=False)
+                self.client.post("/logout/")
+
+            with self.subTest(view="login", next=next_url):
+                get_response = self.client.get("/login/", {"next": next_url})
+                self.assertContains(get_response, 'name="next" value="/"')
+                response = self.client.post("/login/", {
+                    "identifier": "alice",
+                    "password": "StrongPassword123!",
+                    "next": next_url,
+                })
+                self.assertRedirects(response, "/", fetch_redirect_response=False)
+                self.client.post("/logout/")
+
+        for view in ("register", "login"):
+            with self.subTest(view=view, next="/my-reports/"):
+                get_response = self.client.get(f"/{view}/", {"next": "/my-reports/"})
+                self.assertContains(get_response, 'name="next" value="/my-reports/"')
+                if view == "register":
+                    response = self.client.post("/register/", {
+                        "username": "safe-next",
+                        "email": "safe-next@example.com",
+                        "password1": "VeryStrongPass99!",
+                        "password2": "VeryStrongPass99!",
+                        "next": "/my-reports/",
+                    })
+                else:
+                    response = self.client.post("/login/", {
+                        "identifier": "alice",
+                        "password": "StrongPassword123!",
+                        "next": "/my-reports/",
+                    })
+                self.assertRedirects(response, "/my-reports/", fetch_redirect_response=False)
+                self.client.post("/logout/")
+
+    def test_register_form_preserves_validated_next(self):
+        response = self.client.get("/register/?next=%2Fmy-reports%2F")
+        self.assertContains(response, 'name="next" value="/my-reports/"')
+        self.assertContains(response, 'href="/login/?next=/my-reports/"')
+
     def test_unauthenticated_cannot_create_or_confirm_report(self):
         resp = self._create_report()
         self.assertEqual(resp.status_code, 401)
@@ -80,6 +141,29 @@ class CommunityAlertsTests(TestCase):
         bob_client = Client()
         bob_client.force_login(self.user_b)
         self.assertEqual(len(bob_client.get("/api/community-reports/map/").json()["reports"]), 1)
+
+    def test_uploaded_media_is_saved_and_returns_media_url(self):
+        self.client.force_login(self.user_a)
+        response = self.client.post("/api/community-reports/", data={
+            "hazard_type": "flood",
+            "severity": "high",
+            "description": "Water covering Main St.",
+            "latitude": 42.8864,
+            "longitude": -78.8784,
+            "city": "Buffalo",
+            "state": "New York",
+            "media": SimpleUploadedFile("flood.jpg", b"test-image", content_type="image/jpeg"),
+        })
+
+        self.assertEqual(response.status_code, 201)
+        media = HazardMedia.objects.get(report_id=response.json()["id"])
+        try:
+            self.assertTrue(media.file.storage.exists(media.file.name))
+            media_url = response.json()["media"][0]["url"]
+            self.assertIn("/media/", media_url)
+            self.assertTrue(urlsplit(media_url).path.startswith("/media/"))
+        finally:
+            media.file.delete(save=False)
 
     def test_my_reports_owner_isolation(self):
         self.client.force_login(self.user_a)

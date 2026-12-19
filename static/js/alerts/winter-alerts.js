@@ -12,6 +12,16 @@ window.ClimaGuardWinterAlerts = (function () {
     return div.innerHTML;
   }
 
+  function safeAlertUrl(value) {
+    if (typeof value !== 'string' || !/^https?:\/\//i.test(value.trim())) return '';
+    try {
+      const url = new URL(value.trim());
+      return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+    } catch (err) {
+      return '';
+    }
+  }
+
   function render(data) {
     const banner = document.getElementById('winter-alerts-banner');
     if (!banner) return;
@@ -38,13 +48,15 @@ window.ClimaGuardWinterAlerts = (function () {
     const redCount = data.alerts.filter((a) => a.level === 'red').length;
     const isRed = redCount > 0 || first.level === 'red';
     const extra = data.count > 1 ? ` (+${data.count - 1} more)` : '';
+    const alertUrl = safeAlertUrl(first.url) || 'https://alerts.weather.gov/';
 
     banner.style.display = 'flex';
     banner.className =
       'cg-winter-banner ' + (isRed ? 'cg-winter-banner-red' : 'cg-winter-banner-amber');
     banner.innerHTML =
+      `<a class="cg-winter-banner-link" href="${esc(alertUrl)}" target="_blank" rel="noopener noreferrer">` +
       `<span class="cg-winter-banner-icon" aria-hidden="true">${isRed ? '⚠' : '❄'}</span>` +
-      `<span class="cg-winter-banner-text"><strong>${esc(first.event || 'Winter Alert')}</strong> — ${esc(first.area || 'United States')}${esc(extra)}</span>`;
+      `<span class="cg-winter-banner-text"><strong>${esc(first.event || 'Winter Alert')}</strong> — ${esc(first.area || 'United States')}${esc(extra)}</span></a>`;
   }
 
   async function load() {

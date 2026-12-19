@@ -51,6 +51,7 @@ data/
 db.sqlite3
 staticfiles/
 !staticfiles/.gitkeep
+media/
 
 # The heatwaves model is 107 MB (over GitHub's 100 MB file limit).
 # The app gracefully reports "unavailable" for heatwaves when it is absent.

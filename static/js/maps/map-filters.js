@@ -3,7 +3,7 @@
  */
 window.ClimaGuardMapFilters = (function () {
   function init(onModeChange) {
-    const btns = document.querySelectorAll('.cg-mode-btn');
+    const btns = document.querySelectorAll('[data-map-mode]');
     btns.forEach((btn) => {
       btn.addEventListener('click', () => {
         btns.forEach((b) => b.classList.remove('active'));

@@ -16,6 +16,7 @@
 
     <form method="post" novalidate>
       {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
       {% if form.non_field_errors %}
         <div class="cg-auth-error">{{ form.non_field_errors.0 }}</div>
       {% endif %}
@@ -48,7 +49,7 @@
     </form>
 
     <div class="cg-auth-foot">
-      Already have an account? <a href="{% url 'login' %}">Sign In</a><br>
+      Already have an account? <a href="{% url 'login' %}?next={{ next|urlencode }}">Sign In</a><br>
       <a href="/">&larr; Back to ClimaGuard Map</a>
     </div>
   </main>

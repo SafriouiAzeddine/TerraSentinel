@@ -37,6 +37,8 @@
   let lastGeoSummary = null;
   let lastNewsData = null;
   let leafletMap = null;
+  let lastMapStates = [];
+  let lastCategoryMeta = null;
 
   function fmtNum(val) {
     return val !== null && val !== undefined ? Number(val).toLocaleString() : '—';
@@ -48,14 +50,44 @@
 
   function updateMapLegend(category) {
     const palette = window.ClimaGuardColors.getPalette(category);
-    const lowEl = document.getElementById('legend-dot-low');
-    const modEl = document.getElementById('legend-dot-moderate');
-    const highEl = document.getElementById('legend-dot-high');
-    const critEl = document.getElementById('legend-dot-critical');
-    if (lowEl) lowEl.style.backgroundColor = palette.low;
-    if (modEl) modEl.style.backgroundColor = palette.moderate;
-    if (highEl) highEl.style.backgroundColor = palette.high;
-    if (critEl) critEl.style.backgroundColor = palette.critical;
+    const scale = window.ClimaGuardStateLayer.getScale();
+    const mode = window.ClimaGuardState.mapMode;
+    const levelItems = document.querySelectorAll('[data-legend-level]');
+    const noEvents = document.getElementById('legend-no-events');
+    const note = document.getElementById('map-legend-note');
+    levelItems.forEach((item) => {
+      const level = item.dataset.legendLevel;
+      item.querySelector('.cg-legend-dot').style.backgroundColor = palette[level];
+      item.style.display = scale.noData ? 'none' : '';
+      const label = item.querySelector('.cg-legend-label');
+      if (mode === 'predicted') {
+        const labels = {
+          low: 'Low (<20%)',
+          moderate: 'Moderate (20–40%)',
+          high: 'High (40–65%)',
+          critical: 'Critical (≥65%)',
+        };
+        label.textContent = labels[level];
+      } else {
+        const labels = {
+          low: 'Low (0–25% max)',
+          moderate: 'Moderate (25–50% max)',
+          high: 'High (50–75% max)',
+          critical: 'Critical (≥75% max)',
+        };
+        label.textContent = labels[level];
+      }
+    });
+    if (noEvents) noEvents.style.display = scale.noData ? '' : 'none';
+    const noEventsDot = document.getElementById('legend-dot-none');
+    if (noEventsDot) noEventsDot.style.backgroundColor = '#D4D2C3';
+    if (note) {
+      note.textContent = scale.noData
+        ? 'No events in the current filtered data.'
+        : mode === 'predicted'
+          ? '7-day forecast risk probabilities.'
+          : `Historical values normalized against the current filtered maximum (${Number(scale.max).toPrecision(3)}).`;
+    }
   }
 
   function switchView(viewId, updateHash = true) {
@@ -150,12 +182,15 @@
     document.getElementById('kpi-avg-severity-sub').textContent =
       k.avg_severity !== undefined ? `Avg severity: ${Number(k.avg_severity).toFixed(3)}` : 'Avg severity: —';
 
-    window.ClimaGuardStateLayer.updateStats(data.map_states || []);
+    lastMapStates = data.map_states || [];
+    lastCategoryMeta = data.category_meta || null;
+    window.ClimaGuardStateLayer.updateStats(lastMapStates);
+    updateMapLegend(stateObj.category);
     window.ClimaGuardCharts.renderMonthlyTrend(data.monthly_trend || [], stateObj.category);
     window.ClimaGuardCharts.renderYearlyTrend(data.yearly_trend || [], stateObj.category);
 
     renderEventsTable(data.recent_events || []);
-    renderPriorityRiskAreas(data.map_states || [], data.category_meta);
+    renderPriorityRiskAreas(lastMapStates, lastCategoryMeta);
     renderAIIntelligencePanel();
   }
 
@@ -210,27 +245,48 @@
 
   function renderPriorityRiskAreas(mapStates, categoryMeta) {
     const container = document.getElementById('priority-risk-list');
-    if (!mapStates || !mapStates.length) {
+    const scores = window.ClimaGuardStateLayer.getCurrentScores();
+    const scale = window.ClimaGuardStateLayer.getScale();
+    if (!scores.length || scale.noData) {
       container.innerHTML = '<div class="cg-empty-state">No priority risk areas for the selected filter.</div>';
       return;
     }
-    const sorted = [...mapStates].sort((a, b) => b.high_risk_rate - a.high_risk_rate).slice(0, 4);
+    const sorted = scores
+      .filter((state) => Number.isFinite(Number(state.score)))
+      .sort((a, b) => Number(b.score) - Number(a.score))
+      .slice(0, 4);
     const cat = window.ClimaGuardState.category;
     const catName = categoryMeta ? categoryMeta.name : cat;
+    const mode = window.ClimaGuardState.mapMode;
+    const metricName = mode === 'predicted'
+      ? 'Peak predicted risk'
+      : mode === 'risk'
+        ? 'High-risk rate'
+        : 'Average severity';
 
     container.innerHTML = sorted
-      .map((s) => `
+      .map((state) => {
+        const score = Number(state.score);
+        const level = window.ClimaGuardStateLayer.getLevelForScore(score, mode);
+        const actualValue = mode === 'observed'
+          ? score.toFixed(4)
+          : `${(score * 100).toFixed(1)}%`;
+        const relativeValue = mode === 'predicted'
+          ? actualValue
+          : `${(score / scale.max * 100).toFixed(1)}% of filtered max`;
+        return `
         <div class="cg-priority-item">
           <div>
-            <div style="font-size: 0.84rem; font-weight: 700; color: var(--cg-forest);">${s.state_name} (${s.state_abbr})</div>
-            <div style="font-size: 0.73rem; color: var(--cg-text-muted);">${catName} · ${fmtNum(s.high_risk_events)} high-risk events</div>
+            <div style="font-size: 0.84rem; font-weight: 700; color: var(--cg-forest);">${escHtml(state.state_name)} (${escHtml(state.state_abbr)})</div>
+            <div style="font-size: 0.73rem; color: var(--cg-text-muted);">${escHtml(catName)} · ${metricName}</div>
           </div>
           <div style="text-align: right;">
-            ${riskBadgeFromScore(cat, s.high_risk_rate)}
-            <div style="font-size: 0.71rem; color: var(--cg-text-muted); margin-top: 2px;" class="tabular-nums">${(s.high_risk_rate * 100).toFixed(1)}% rate</div>
+            ${level ? window.ClimaGuardColors.renderRiskBadge(cat, level) : ''}
+            <div style="font-size: 0.71rem; color: var(--cg-text-muted); margin-top: 2px;" class="tabular-nums">${actualValue} · ${relativeValue}</div>
           </div>
         </div>
-      `)
+      `;
+      })
       .join('');
   }
 
@@ -331,6 +387,16 @@
     return d.innerHTML;
   }
 
+  function safeHttpUrl(value) {
+    if (typeof value !== 'string' || !/^https?:\/\//i.test(value.trim())) return '';
+    try {
+      const url = new URL(value.trim());
+      return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+    } catch (err) {
+      return '';
+    }
+  }
+
   async function refreshNews(category, state) {
     const params = new URLSearchParams({ category });
     if (state && state !== 'all') params.set('state', state);
@@ -353,8 +419,13 @@
     document.getElementById('notif-badge-count').textContent = String(officialAlerts.length);
     const notifList = document.getElementById('notif-dropdown-list');
     notifList.innerHTML = officialAlerts.length
-      ? officialAlerts.map((a) => `<div style="padding: 0.4rem 0; border-bottom: 1px solid var(--cg-border);"><strong>${escHtml(a.title)}</strong><br><span>${escHtml(a.location)}</span></div>`).join('')
+      ? `${officialAlerts.map((a) => {
+        const href = safeHttpUrl(a.url) || 'https://alerts.weather.gov/';
+        return `<a class="cg-notif-alert-link" href="${escHtml(href)}" target="_blank" rel="noopener noreferrer">` +
+          `<strong>${escHtml(a.title)}</strong><br><span>${escHtml(a.location || 'United States')}</span></a>`;
+      }).join('')}`
       : '<div>No active NWS alerts for current filter.</div>';
+    notifList.innerHTML += '<a class="cg-notif-view-all" href="#news" data-view="news">View all weather news &amp; alerts</a>';
 
     badge.textContent = `${officialAlerts.length + articles.length} items`;
     metaLine.textContent = `Category: ${data.category_name} • Scope: ${data.state_filter}`;
@@ -377,7 +448,7 @@
                 <span>${escHtml(a.source)}</span>
               </div>
               <h4 style="margin:0 0 0.25rem;font-size:0.9rem;">
-                <a href="${escHtml(a.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--cg-forest);text-decoration:none;">${escHtml(a.title)}</a>
+                <a href="${escHtml(safeHttpUrl(a.url) || 'https://alerts.weather.gov/')}" target="_blank" rel="noopener noreferrer" style="color:var(--cg-forest);text-decoration:none;">${escHtml(a.title)}</a>
               </h4>
               <div style="font-size:0.78rem;color:var(--cg-text-muted);">${escHtml(a.location || 'United States')} · ${escHtml((a.published_at || '').slice(0, 16))}</div>
             </div>
@@ -388,7 +459,7 @@
       }
     }
 
-    const realArticles = articles.filter((item) => Boolean(item.image_url));
+    const realArticles = articles.filter((item) => safeHttpUrl(item.image_url) && safeHttpUrl(item.url));
     if (!realArticles.length) {
       container.innerHTML = '<div class="cg-empty-state">Unable to load US environmental news right now. Please try again shortly.</div>';
       return;
@@ -396,15 +467,17 @@
 
     container.innerHTML = realArticles
       .map((item) => {
-        const fav = item.favicon_url
-          ? `<img src="${escHtml(item.favicon_url)}" alt="" width="14" height="14" referrerpolicy="no-referrer" style="border-radius:2px;vertical-align:middle;" onerror="this.style.display='none'"> `
+        const faviconUrl = safeHttpUrl(item.favicon_url);
+        const fav = faviconUrl
+          ? `<img src="${escHtml(faviconUrl)}" alt="" width="14" height="14" referrerpolicy="no-referrer" style="border-radius:2px;vertical-align:middle;" onerror="this.style.display='none'"> `
           : '';
         const shortDate = (item.published_at || '').slice(0, 10);
+        const articleUrl = safeHttpUrl(item.url);
         return `
           <article class="cg-news-square-card">
             <div class="cg-news-square-img">
               <img
-                src="${escHtml(item.image_url)}"
+                src="${escHtml(safeHttpUrl(item.image_url))}"
                 alt="${escHtml(item.title)}"
                 loading="lazy"
                 referrerpolicy="no-referrer"
@@ -416,9 +489,9 @@
                 <span>${fav}<strong>${escHtml(item.source)}</strong></span>
                 <span>${escHtml(shortDate)}</span>
               </div>
-              <h4 class="cg-news-square-title">${escHtml(item.title)}</h4>
+              <h4 class="cg-news-square-title"><a href="${escHtml(articleUrl)}" target="_blank" rel="noopener noreferrer">${escHtml(item.title)}</a></h4>
               <div class="cg-news-square-actions">
-                <a href="${escHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="cg-btn cg-btn-primary cg-news-read-btn" aria-label="Read article: ${escHtml(item.title)}">
+                <a href="${escHtml(articleUrl)}" target="_blank" rel="noopener noreferrer" class="cg-btn cg-btn-primary cg-news-read-btn" aria-label="Read article: ${escHtml(item.title)}">
                   Read
                 </a>
               </div>
@@ -484,6 +557,13 @@
     // Dropdown toggles
     const notifDrop = document.getElementById('notif-dropdown');
     const profDrop = document.getElementById('profile-dropdown');
+    document.getElementById('notif-dropdown-list').addEventListener('click', (e) => {
+      const link = e.target.closest('a[data-view]');
+      if (!link) return;
+      e.preventDefault();
+      switchView(link.dataset.view);
+      notifDrop.classList.remove('open');
+    });
     document.getElementById('btn-notif-toggle').addEventListener('click', (e) => {
       e.stopPropagation();
       profDrop.classList.remove('open');
@@ -517,6 +597,10 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     bindNavigationAndChrome();
+    window.addEventListener('climaguard:mapDataChanged', () => {
+      updateMapLegend(window.ClimaGuardState.category);
+      renderPriorityRiskAreas(lastMapStates, lastCategoryMeta);
+    });
 
     // Register filter listener FIRST so category/state clicks always update
     // the map, Priority Risk Areas, Environmental Trends, and Recent Events
