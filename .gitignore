@@ -1,23 +1,58 @@
-# Local environments and caches
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
 .venv/
 venv/
-__pycache__/
-*.pyc
+env/
 
-# Secrets and local config
+# IDEs & OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Environment variables & secrets
 .env
+.env.*
+!.env.example
+
+# Testing & linters
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter & logs
+.ipynb_checkpoints/
+*.log
+logs/
+
+# Temporary & build artifacts
+tmp/
+temp/
+*.tmp
+build/
+dist/
+*.egg-info/
+.vercel/
 
 # Full historical datasets: too large for git/deployment.
-# Historical views use data_samples/summary.json instead
+# Historical views use committed data_samples/summary.json instead
 # (python manage.py export_data_samples).
 data/
 
-# Local database and collected static files (regenerated on deploy)
+# Local SQLite database and collected static files (regenerated on deploy)
+*.sqlite3
 db.sqlite3
 staticfiles/
-
-# The heatwaves model is 107 MB - over GitHub's 100 MB file limit - and
-# off-theme for Winterfest. The app shows "ML unavailable" for heatwaves
-# when it is absent. Keep your local copy; do not commit it.
-apps/ml_engine/models/heatwaves/best_model.joblib
 !staticfiles/.gitkeep
+
+# The heatwaves model is 107 MB (over GitHub's 100 MB file limit).
+# The app gracefully reports "unavailable" for heatwaves when it is absent.
+# Keep your local copy; do not commit it.
+apps/ml_engine/models/heatwaves/best_model.joblib

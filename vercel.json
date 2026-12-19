@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "builds": [
+    {
+      "src": "config/wsgi.py",
+      "use": "@vercel/python",
+      "config": {
+        "maxLambdaSize": "500mb",
+        "excludeFiles": "{data/**,data_samples/README.md,.venv/**,venv/**,__pycache__/**,**/*.pyc,db.sqlite3,*.md,requirements-dev.txt,Procfile,render.yaml,apps/data_engineering/ingestion/**,apps/data_engineering/preprocessing/**,apps/ml_engine/training/**,apps/ml_engine/models/heatwaves/**}"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "config/wsgi.py"
+    }
+  ]
+}

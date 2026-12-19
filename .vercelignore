@@ -1,0 +1,20 @@
+# Exclude local-only and training-only assets from Vercel CLI uploads.
+.venv/
+venv/
+env/
+data/
+__pycache__/
+*.pyc
+*.pyo
+db.sqlite3
+*.sqlite3
+.env
+.env.*
+!.env.example
+.git/
+.idea/
+.vscode/
+apps/ml_engine/models/heatwaves/
+apps/ml_engine/training/
+apps/data_engineering/ingestion/
+apps/data_engineering/preprocessing/

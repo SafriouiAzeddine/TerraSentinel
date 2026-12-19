@@ -1,15 +1,23 @@
-# Pinned to the versions the shipped joblib models were verified to load
-# with, so a fresh deploy cannot silently break model unpickling.
+# Production dependencies for Vercel serverless deployment.
+# Pinned to the exact versions the committed .joblib models were verified
+# to load with.
+#
+# Key size optimizations vs local/training environment:
+# - xgboost-cpu==3.4.1 instead of xgboost==3.4.1: same Python API & version,
+#   avoids pulling in CUDA binaries and nvidia-nccl-cu13 (~250+ MB on Linux).
+# - pyarrow omitted: data/ Parquet files are not deployed; historical views
+#   read committed data_samples/summary.json (pyarrow is imported lazily only
+#   when a local Parquet file exists).
+# - gunicorn omitted: Vercel runs the WSGI app directly (for Render/Procfile,
+#   install requirements-dev.txt or add gunicorn==27.0.1).
 Django==6.1.4
 djangorestframework==3.18.3
 pandas==3.1.2
 numpy==2.5.5
-pyarrow==26.0.1
 scikit-learn==1.10.0
-xgboost==3.4.1
+xgboost-cpu==3.4.1
 lightgbm==4.7.0
 scipy==1.18.1
 requests==2.34.2
 feedparser==6.0.14
 whitenoise==6.12.0
-gunicorn==27.0.1
