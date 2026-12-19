@@ -1357,17 +1357,17 @@
 
                 <li>
                   <strong>US States:</strong>
-                  Zoom 3 – {{ zoom_thresholds_json|default:"6" }}
+                  Zoom 3 – {{ zoom_thresholds.state_max|default:"6" }}
                 </li>
 
                 <li>
                   <strong>Counties:</strong>
-                  Zoom 7 – 9 (for selected state)
+                  Zoom {{ zoom_thresholds.county_min|default:"7" }} – {{ zoom_thresholds.county_max|default:"9" }} (for selected state)
                 </li>
 
                 <li>
                   <strong>Cities / Municipalities:</strong>
-                  Zoom 10+ (US Census TIGERweb)
+                  Zoom {{ zoom_thresholds.city_min|default:"10" }}+ (US Census TIGERweb)
                 </li>
 
               </ul>

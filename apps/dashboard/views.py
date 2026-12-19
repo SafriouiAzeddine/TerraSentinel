@@ -22,6 +22,7 @@ def dashboard_home(request):
         "winter_slugs": WINTER_CATEGORY_SLUGS,
         "other_slugs": OTHER_CATEGORY_SLUGS,
         "states": US_STATES,
+        "zoom_thresholds": settings.MAP_ZOOM_THRESHOLDS,
         "zoom_thresholds_json": json.dumps(settings.MAP_ZOOM_THRESHOLDS),
     }
     return render(request, "dashboard/index.html", context)

@@ -217,18 +217,24 @@ class MissingDataTests(TestCase):
     """The deployed site has no data/ folder: nothing may 500."""
 
     def test_historical_endpoints_degrade(self):
-        for url in [
-            "/api/climate/dashboard/?category=snowfall",
-            "/api/climate/filters/?category=snowfall",
-            "/api/climate/geography-summary/?state=MN",
-            "/api/historical/quality-reports/",
-        ]:
-            resp = self.client.get(url)
-            self.assertEqual(resp.status_code, 200, url)
-        dashboard = self.client.get(
-            "/api/climate/dashboard/?category=snowfall").json()
-        self.assertIn(dashboard["data_source"],
-                      ("none", "precomputed_summary"))
+        import pandas as pd
+
+        with patch(
+            "apps.climate_events.services.query_service.load_category_frame",
+            return_value=pd.DataFrame(),
+        ):
+            for url in [
+                "/api/climate/dashboard/?category=snowfall",
+                "/api/climate/filters/?category=snowfall",
+                "/api/climate/geography-summary/?state=MN",
+                "/api/historical/quality-reports/",
+            ]:
+                resp = self.client.get(url)
+                self.assertEqual(resp.status_code, 200, url)
+            dashboard = self.client.get(
+                "/api/climate/dashboard/?category=snowfall").json()
+            self.assertIn(dashboard["data_source"],
+                          ("none", "precomputed_summary"))
 
     def test_pwa_routes(self):
         resp = self.client.get("/sw.js")

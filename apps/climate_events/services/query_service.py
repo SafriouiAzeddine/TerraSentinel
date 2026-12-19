@@ -181,6 +181,7 @@ def get_dataset_filter_options(category: str) -> dict[str, Any]:
     return {
         "category": category,
         "has_dataset": True,
+        "data_source": "parquet",
         "total_records": int(len(df)),
         "min_date": str(df["date"].min().date()),
         "max_date": str(df["date"].max().date()),
@@ -270,6 +271,7 @@ def get_filtered_dashboard_data(
             "category": category,
             "category_meta": CATEGORIES[category],
             "has_data": False,
+            "data_source": "parquet",
             "empty_message": "No data available for the selected period.",
             "kpis": {"total_records": 0, "high_risk_events": 0, "avg_severity": 0.0, "avg_primary_metric": 0.0},
             "map_states": [],
@@ -375,6 +377,7 @@ def get_filtered_dashboard_data(
         "category": category,
         "category_meta": CATEGORIES[category],
         "has_data": True,
+        "data_source": "parquet",
         "empty_message": None,
         "kpis": {
             "total_records": total_count,
