@@ -1,100 +1,144 @@
 # ClimaGuard USA — Winter Emergency Services
 
-**Hackstead: Winterfest** (theme: Winter Emergency Services).
-**Winter Emergency Services: prepare, respond, check on your neighbors.**
+A personalized, offline-capable winter storm action plan for households.
+Prepare, respond, check on your neighbors.
 
-ClimaGuard USA helps individuals, households, communities and first
-responders prepare for, manage and respond to winter emergencies. It
-combines live National Weather Service winter alerts, a live 7-day
-Open-Meteo forecast and a trained snowfall-risk model into one dashboard —
-with a personalized storm plan that keeps working offline.
+- Hackathon: Hackstead: Winterfest (theme: Winter Emergency Services)
+- Live demo: <ADD LINK>
+- Demo video: <ADD LINK>
 
-> This tool is general preparedness guidance, not an official warning.
-> Official guidance comes from the National Weather Service and local
-> emergency services. In an emergency, call 911.
+## The problem
+
+Official winter warnings say what weather is coming, but households still
+need to know what to do, and when. A family with an elderly parent, medical
+equipment that needs electricity, or no car needs different advice from a
+family without those needs. Power and internet can also fail during a
+storm, so the plan has to keep working offline.
 
 ## What it does
 
-- **My Storm Plan** (core feature): pick a state (and optionally a city or
-  coordinates) and tick who is in your household — elderly person, young
-  children, pets, medical equipment that needs electricity, no car,
-  electric-only heating, lives alone, rural/remote. The backend combines
-  the 7-day Open-Meteo forecast (snowfall, temperature, wind gusts), the
-  snowfall model's risk score and active NWS winter alerts, computes wind
-  chill (NWS formula) and a frostbite-time band, finds the first dangerous
-  day, and produces a time-ordered checklist grouped into *Next 24 hours /
-  Before the storm / During / After*. The rules are a plain readable table
-  in `apps/storm_plan/rules.py`, following NWS / American Red Cross / CDC
-  guidance. The plan is printable, shareable by link, saved to
-  localStorage, and readable offline.
-- **Live NWS winter alerts**: `GET /api/alerts/winter/` filters the NWS
-  active-alerts API to Winter Storm Warning/Watch, Blizzard Warning, Ice
-  Storm Warning, Wind Chill / Extreme Cold Warning, Wind Chill / Cold
-  Weather Advisory, Winter Weather Advisory and Lake Effect Snow Warning
-  (5-minute cache, proper User-Agent). A red/amber banner tops the
-  dashboard and affected states are outlined on the map. No alerts or an
-  NWS outage shows a friendly message, never an error page.
-- **Offline-first PWA**: installable ("Add to Home Screen"), service
-  worker at root scope (`/sw.js`) caches the app shell, My Storm Plan and
-  an emergency-numbers/checklist page (`/offline/`). The last generated
-  plan reopens with no internet, with an "Offline — showing saved plan"
-  indicator.
-- **Responder Briefing**: printable one-pager of the top-risk states for
-  the next 7 days (peak snowfall risk, expected snow, gusts, active winter
-  alerts, one summary line per state).
-- **"Why this risk?" explainer**: for the top-risk state (and in every
-  plan), each forecast input is replaced one at a time with a calm value
-  and the drop in model score shows what drives the risk. Model card note:
-  snowfall XGBoost test ROC-AUC ≈ 0.97, but precision is only ≈ 0.11
-  because heavy-snow days are rare (class imbalance), so the score is a
-  risk indicator, not a guarantee.
-- **Winter-first dashboard**: snowfall is the default category, storms
-  second; drought, floods, heatwaves and precipitation stay behind an
-  "Other hazards" toggle. The original platform (state/county/city map,
-  historical analysis, 7-day outlook for six hazards, news, model
-  registry) is preserved.
-- **Honest limits**: the storms/floods models were trained on historical
-  NOAA Storm Events impact records and cannot score a weather forecast, so
-  the app says so instead of fabricating a probability; wind risk in the
-  plan comes from the forecast itself. The full historical datasets are
-  too large to deploy, so historical views serve a small precomputed
-  summary (`data_samples/summary.json`) or an explicit empty state — live
-  features never depend on them.
+**My Storm Plan.** Pick a state, optionally a city, and tick who is in your
+household (elderly person, young children, pets, medical equipment that
+needs electricity, no car, electric-only heating, lives alone,
+rural/remote). You get a time-ordered checklist in four phases — Next 24
+hours, Before the storm, During, After — that changes with your answers.
+The plan is printable, shareable by link, saved on your device, and can be
+read aloud.
 
-## Tools and libraries
+**Live NWS winter alerts.** Active National Weather Service winter alerts
+(Winter Storm Warning/Watch, Blizzard Warning, Ice Storm Warning, Wind
+Chill / Extreme Cold Warning, Winter Weather Advisory, Lake Effect Snow
+Warning, and similar) are shown in a banner at the top of the page and in
+your plan for your state. If the NWS service cannot be reached, the page
+says alerts are unavailable instead of failing.
 
-- Backend: Python, Django 6, Django REST Framework, gunicorn, WhiteNoise
-- Data/ML: pandas, NumPy, PyArrow, scikit-learn, XGBoost, LightGBM, SciPy,
-  joblib (trained models shipped in `apps/ml_engine/models/`)
-- Frontend: vanilla JavaScript (no framework, no build step), Leaflet,
-  Chart.js, hand-written CSS
-- Live data: Open-Meteo forecast + geocoding APIs, NOAA/NWS active alerts
-  API (api.weather.gov), US Census TIGERweb boundaries, NOAA GHCN-Daily and
-  NOAA Storm Events (historical training data)
-- Deployment: Render (`render.yaml`), SQLite, environment-variable config
+**Offline-first PWA (+ fridge card).** The app can be installed ("Add to
+Home Screen"). A service worker caches the app and an emergency checklist
+page (`/offline/`), and your last plan is saved on the device, so both open
+with no internet. A printable fridge card shows the key actions, emergency
+numbers, and a QR code (generated in the browser) that opens your plan.
 
-## What I wrote myself / AI assistance
+**Check on your neighbors.** After you build a plan, pick a neighbor type
+(elderly, lives alone, has medical equipment, has young children, no car)
+and optionally a first name. You get a short ready-to-send check-in message
+timed from your plan, plus a short neighbor checklist covering heat, food
+and water, medicines, phone charge, who to call, and when to call 911.
+Nothing is stored in a database.
 
-[Edit this before submitting — Devpost judges read it. Suggested honest
-version:]
+**For responders.** A small "For first responders" link in the plan page
+footer opens a printable one-page briefing: top-risk states for the next 7
+days, expected snow, gusts, active alerts, and one summary line per state.
 
-I built the original ClimaGuard USA platform myself: the Django app
-structure, the data-engineering pipelines over NOAA GHCN-Daily and Storm
-Events, the feature engineering, training and evaluation of the six hazard
-models (Random Forest / XGBoost / LightGBM / HistGradientBoosting compared
-per category), the map dashboard and the 7-day prediction service.
+## How the plan works
 
-For the Winterfest deadline I used an AI coding assistant (Muse) to help
-implement the winter-emergency layer on top of my codebase: the My Storm
-Plan rules engine and UI, the NWS winter-alerts endpoint and banner, the
-offline PWA, the responder briefing, graceful handling of the missing
-historical datasets, and deployment configuration. I reviewed, tested and
-can explain this code; the plan rules are a readable table in
-`apps/storm_plan/rules.py`, and all guidance text follows NWS, American
-Red Cross and CDC winter-safety guidance. No external code blocks were
-copied; libraries and APIs are listed above.
+1. You enter a location (state, optional city or coordinates).
+2. The backend fetches the Open-Meteo 7-day forecast for that place.
+3. A forecast day counts as dangerous when any of these thresholds is
+   crossed: snowfall >= 5 cm in a day, wind chill <= -18 °C, wind gusts
+   >= 70 km/h, or the combo rule (>= 2.5 cm snow with gusts >= 50 km/h).
+   These thresholds are the primary explanation shown next to the risk.
+4. Wind chill is computed with the NWS formula, with a frostbite-time band
+   from the NWS chart.
+5. Active NWS winter alerts for the state are added; an official alert
+   overrides this plan.
+6. A readable rules table in `apps/storm_plan/rules.py` turns the forecast
+   and your household answers into the four-phase checklist. The advice
+   follows NWS, American Red Cross, and CDC winter-safety guidance.
+7. The ML snowfall score is a secondary signal only. It is shown as a
+   score, not a probability, and it does not drive the plan.
 
-## Run it locally (Windows 11, PowerShell)
+## Architecture
+
+```
+Browser (vanilla JS + service worker + localStorage)
+        |
+        |  HTTPS: /, /offline/, /sw.js, /manifest.webmanifest
+        |         /api/plan/, /api/plan/neighbor/,
+        |         /api/plan/responder-briefing/, /api/alerts/winter/
+        v
+Django + Django REST Framework
+  apps/storm_plan   plan rules, neighbor check-in, responder briefing
+  apps/news         get_winter_alerts() -> /api/alerts/winter/
+  apps/ml_engine    snowfall model scoring of the forecast
+  apps/dashboard    page, /sw.js, manifest, /offline/
+        |
+        +--> Open-Meteo forecast + geocoding APIs (live, no key)
+        +--> NWS api.weather.gov active alerts (live, no key)
+
+Offline cache layer: the service worker caches the app shell and the
+emergency checklist; the last generated plan and check-in are kept in
+localStorage on the device. Live API responses are never served stale as
+if they were current.
+```
+
+## Tech stack
+
+- Backend: Python, Django 6, Django REST Framework
+- ML: XGBoost snowfall model (joblib), scikit-learn, pandas, NumPy
+- Frontend: vanilla JavaScript (no framework, no build step), hand-written
+  CSS, service worker PWA
+- Live data: Open-Meteo forecast and geocoding APIs; NWS active alerts API
+  (api.weather.gov). Neither needs an API key.
+- Deployment: Render, SQLite, gunicorn, WhiteNoise
+- Third-party library: qrcode-generator v1.4.4 (MIT license), vendored at
+  `static/js/vendor/qrcode.min.js` for the fridge-card QR code
+
+Only what the deployed product uses is listed here.
+
+## Data and model (honest limits)
+
+Live data comes from Open-Meteo (forecast and geocoding) and the National
+Weather Service (active alerts). The snowfall model was trained on
+historical NOAA GHCN-Daily station data. It is an XGBoost classifier; the
+label is a heavy-snow day: >= 10 cm of snow in a day or >= 20 cm over 3
+days. Test results from `apps/ml_engine/evaluation/snowfall_evaluation.json`:
+ROC-AUC 0.9718, precision 0.1138, recall 0.3937, with 176 true positives
+against 1,370 false positives on the test set.
+
+Precision is low because heavy-snow days are rare (class imbalance): most
+days the model flags are not heavy-snow days, so the score can over-warn.
+Also, precipitation and rain inputs are close to the label the model was
+trained on, which is another reason the score is only a secondary
+indicator. The plan itself is driven by the forecast thresholds above and
+by NWS alerts. The model does not predict storms, and its score is not a
+probability.
+
+The storms and floods models were trained on historical impact records and
+cannot score a weather forecast, so the plan does not use them; wind risk
+in the plan comes from the forecast itself. The full historical datasets
+are not deployed with the site, and no live feature depends on them.
+
+## What was built by whom (AI assistance)
+
+I built the original ClimaGuard USA platform (Django app structure, data
+pipelines, model training). For the Winterfest deadline I used an AI coding
+assistant to help implement the winter-emergency layer, the offline PWA,
+the neighbor check-in, and the deployment configuration. I reviewed and
+tested this code and can explain it.
+
+## Run it locally
+
+### Windows 11 (PowerShell)
 
 From the project folder (the one containing `manage.py`):
 
@@ -106,45 +150,45 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Then open <http://127.0.0.1:8000/>. Success looks like: the dashboard
-loads with the winter tagline, a red/amber/green winter-alerts banner, and
-"My Storm Plan" in the sidebar. The historical views will show an empty
-state unless you have the `data/` folder or run the summary export below —
-that is expected; live features work without it.
+Then open <http://127.0.0.1:8000/>. Success looks like: My Storm Plan
+opens directly, with the tagline "Winter Emergency Services: prepare,
+respond, check on your neighbors", the NWS alerts banner at the top, and
+the state/city/household form with a "Build my plan" button.
 
-Run the tests (21 tests, no network needed):
+### macOS / Linux
 
-```powershell
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+
+Then open <http://127.0.0.1:8000/> and check for the same landing page.
+
+## Run the tests
+
+```bash
 python manage.py test
 ```
 
-Expected: `Ran 21 tests ... OK`.
+Expected: `Ran 41 tests ... OK`. The tests mock Open-Meteo and NWS, so no
+network is needed.
 
-### Refresh the deployed historical summary
+## Deploy on Render
 
-On the machine that has the full `data/` folder:
-
-```powershell
-python manage.py export_data_samples
-```
-
-This writes `data_samples/summary.json`. Commit that file to git and
-redeploy; the historical views on the deployed site will then show real
-aggregates instead of the empty state.
-
-## Deploy (Render)
-
-1. Push this repo to GitHub. Note: `data/`, `.venv/` and the 107 MB
-   heatwaves model are git-ignored on purpose (GitHub rejects files over
-   100 MB; heatwaves is off-theme and the app shows "ML unavailable" for
-   it when absent). The other five models are committed and load on the
-   deployed environment (verified against the pinned `requirements.txt`).
+1. Push this repo to GitHub. Note: `data/`, `.venv/`, and the heatwaves
+   model file (over GitHub's 100 MB limit) are git-ignored on purpose; the
+   deployed product does not need them.
 2. On Render: **New → Blueprint**, select the repo. `render.yaml` sets the
    build/start commands, `DJANGO_DEBUG=False`, a generated
-   `DJANGO_SECRET_KEY`, and Python 3.12.7. `ALLOWED_HOSTS` and CSRF origins
-   pick up the Render hostname automatically.
-3. Wait for the deploy, open the URL, and check `/`, `/sw.js`,
-   `/api/alerts/winter/` and My Storm Plan.
+   `DJANGO_SECRET_KEY`, and the Python version. Allowed hosts and CSRF
+   origins pick up the Render hostname automatically. See `.env.example`
+   for every environment variable, including `ENABLE_LEGACY_DASHBOARD`
+   (leave it unset/False for the deployed product).
+3. Wait for the deploy, then open the URL and check `/`, `/offline/`,
+   `/sw.js`, `/api/alerts/winter/`, and building one plan.
 4. Free-tier services sleep when idle: open the link once a few minutes
    before recording the demo so it is awake.
 
@@ -157,62 +201,65 @@ python manage.py migrate --noinput
 gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
 ```
 
-## Suggested 3–5 minute demo script
-
-1. **(0:00) The problem.** "A winter storm is coming in about 38 hours.
-   Official warnings tell you *what* is coming — families still ask: what
-   do *we* do, and when?" Show the overview: winter tagline, live NWS
-   alerts banner, affected states outlined on the map.
-2. **(0:45) My Storm Plan.** Pick a state under a real alert (or Minnesota),
-   tick *elderly person*, *medical equipment* and *pets*. Generate.
-   Point at the headline ("Heavy snow / dangerous cold expected in about
-   X hours"), the wind-chill and frostbite line, and how the checklist
-   changed because of the checkboxes: charge medical batteries and plan
-   to relocate early, bring pets in, arrange snow clearing so grandma
-   does not shovel.
-3. **(2:00) Why this risk?** Show the explainer and the honest model card:
-   ROC-AUC 0.97 but low precision — a risk indicator, not a guarantee.
-   Mention the storms model honestly cannot score a forecast.
-4. **(2:45) Offline.** Turn on airplane mode / DevTools offline, reload:
-   the saved plan is still there with the "Offline — showing saved plan"
-   badge; open the emergency checklist page. "When the power and internet
-   go, the plan stays."
-5. **(3:30) Community + responders.** Copy the shareable link (answers are
-   in the URL), then open the Responder Briefing: top-risk states,
-   expected snow and gusts, active alerts, printable one-pager.
-6. **(4:15) Close.** "Prepare, respond, check on your neighbors — and
-   always follow official NWS guidance; in an emergency, call 911."
-   Show the disclaimer on screen.
-
 ## Project structure
 
 ```
-config/                 Django settings (env-based) and root URLs
-apps/dashboard/         main template view, /sw.js, /offline/, manifest
-apps/storm_plan/        My Storm Plan + responder briefing (rules.py is the
-                        readable rules table; services.py combines forecast,
-                        model and alerts)
-apps/news/              NWS alerts (incl. winter filter) + news feeds
-apps/ml_engine/         trained joblib models, 7-day predictor, registry
-apps/climate_events/    historical queries + export_data_samples command
-apps/geospatial/        state/county/city GeoJSON boundaries
-apps/data_engineering/  dataset metadata, ingestion, preprocessing
-apps/historical_analysis/ data-quality reports API
-data_samples/           committed precomputed historical summary JSON
-static/                 vanilla JS, CSS, PWA manifest and icons
-templates/              dashboard, storm plan, responder, offline pages
+config/            Django settings (environment-based) and root URLs
+apps/storm_plan/   My Storm Plan, neighbor check-in, responder briefing;
+                   rules.py is the readable rules table
+apps/news/         NWS winter alerts (get_winter_alerts, /api/alerts/winter/)
+apps/ml_engine/    trained models and snowfall scoring of the forecast
+apps/dashboard/    landing page, /sw.js, manifest, /offline/ checklist
+static/            vanilla JS, CSS, PWA manifest and icons
+templates/         storm plan, responder briefing, offline checklist pages
 ```
 
-## Hackstead: Winterfest — Devpost Summary
+Legacy analytics code (the six-hazard dashboard, historical analysis, map,
+news feed, and the other hazard models) is kept in the repo but disabled
+by `ENABLE_LEGACY_DASHBOARD` (default False); it is not part of the
+deployed product.
 
-### Key Features
-- **USA-Only Vector Map**: Renders US state, county, and city polygons directly on a dashboard-palette canvas with no world tile layer, plus Alaska and Hawaii quick-fit controls and offline-cached state shapes.
-- **US Weather News & Alerts**: Fetches real US weather articles from verified RSS feeds with SSRF-protected `og:image` extraction; images are **hotlinked directly from the publishers**, never copied or stored locally.
-- **Fridge Card & Read-Aloud**: Print-friendly emergency fridge card with key numbers (911, 211, Poison Control) and an offline QR code generated client-side using vendored `qrcode-generator` v1.4.4 (`static/js/vendor/qrcode.min.js`, MIT license), plus Web Speech API read-aloud on My Storm Plan.
+## Demo script (3–5 min)
 
-### Tools, Libraries & Authorship
-- **Stack & Libraries**: Django 6.1, Django REST Framework, pandas, NumPy, scikit-learn, XGBoost, LightGBM, joblib, requests, feedparser, Chart.js, Leaflet, `qrcode-generator` v1.4.4 (MIT), Open-Meteo Forecast & Archive APIs, and NOAA/NWS Active Alerts API.
-- **What we wrote**: All Django apps (`storm_plan`, `news`, `ml_engine`, `geospatial`, `climate_events`, `dashboard`), SSRF-guarded RSS/image pipeline, USA-only map wrapper, offline PWA service worker, and Fridge Card print layout.
+1. **(0:00) The problem.** "A winter storm is coming. Official warnings
+   tell you what is coming — families still ask: what do we do, and when?"
+   Show the landing page: tagline, live NWS alerts banner, plan form.
+2. **(0:40) My Storm Plan.** Pick Minnesota, tick elderly person, medical
+   equipment, and pets. Click "Build my plan". Point at the headline, the
+   wind-chill and frostbite line, and how the checklist changed because of
+   the checkboxes: charge medical batteries and plan to move early, bring
+   pets in, arrange snow clearing so the elderly person does not shovel.
+3. **(1:50) Why this risk?** Show the forecast thresholds first (snowfall
+   >= 5 cm, wind chill <= -18 °C, gusts >= 70 km/h, combo rule), then the
+   honest model note: the score is a secondary indicator, precision is
+   about 0.11 because heavy-snow days are rare, so it can over-warn. It is
+   not a probability.
+4. **(2:30) Check on your neighbors.** In the neighbor card, pick "elderly"
+   and a first name. Show the ready-to-send message with the hours until
+   dangerous weather, copy it, and show the neighbor checklist.
+5. **(3:10) Offline.** Turn on airplane mode / DevTools offline and reload:
+   the saved plan is still there with the offline indicator, and the
+   emergency checklist page opens. Show the printable fridge card with its
+   QR code. "When the power and internet go, the plan stays."
+6. **(3:50) For responders + close.** Open the one-page responder briefing
+   from the plan page footer: top-risk states, expected snow, gusts,
+   active alerts. Close with the disclaimer on screen: "Prepare, respond,
+   check on your neighbors — and always follow official NWS guidance; in
+   an emergency, call 911."
 
-### Limitations
-- **Class imbalance**: Heavy-snowfall days are rare, so the snowfall prediction engine has high ROC-AUC (~0.97) but low precision (~0.11); all risk scores are indicators, not guarantees. Official guidance always comes from the National Weather Service and local emergency services (call 911 in an emergency).
+## Disclaimer
+
+General preparedness guidance, not an official warning. Official guidance
+comes from the National Weather Service and local emergency services. In
+an emergency, call 911.
+
+## Credits and sources
+
+- National Weather Service (NWS): active alerts, winter safety guidance,
+  wind chill formula and frostbite chart — <https://www.weather.gov/safety/winter>
+- Open-Meteo: 7-day forecast and geocoding APIs — <https://open-meteo.com/>
+- American Red Cross: winter storm preparedness guidance —
+  <https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/winter-storm.html>
+- CDC: winter weather guidance — <https://www.cdc.gov/winter-weather/>
+- qrcode-generator v1.4.4 (MIT license): fridge-card QR code, generated in
+  the browser
