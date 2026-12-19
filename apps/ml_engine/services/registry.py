@@ -71,18 +71,19 @@ def list_all_model_statuses() -> dict[str, dict[str, Any]]:
         if meta and model_exists:
             statuses[cat] = {
                 "trained": True,
-                "selected_model": meta.get("selected_model"),
                 "task_type": meta.get("task_type"),
                 "primary_metric": meta.get("primary_metric"),
                 "primary_metric_value": meta.get("primary_metric_value"),
-                "trained_at": meta.get("trained_at"),
-                "version": meta.get("version"),
-                "candidates": meta.get("candidates", {}),
+                "last_updated": meta.get("trained_at"),
+                "version": meta.get("version") or "v1",
+                "status_label": "Ready",
             }
         else:
             statuses[cat] = {
                 "trained": False,
-                "selected_model": None,
-                "message": "Model not trained yet. Run 'python manage.py train_models --category " + cat + "'",
+                "version": "—",
+                "last_updated": None,
+                "status_label": "Unavailable",
+                "message": "Prediction engine not ready for " + cat + ".",
             }
     return statuses

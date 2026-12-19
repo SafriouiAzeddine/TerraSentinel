@@ -274,7 +274,7 @@ def why_this_risk(rows: list[dict[str, Any]], scores: list[float] | None) -> dic
             "the risk. Inputs are correlated, so drops do not add up exactly."
         ),
         "model_card_note": (
-            "Snowfall model (XGBoost): test ROC-AUC 0.97, but precision is "
+            "Snowfall prediction engine: test ROC-AUC 0.97, but precision is "
             "only about 0.11 because heavy-snow days are rare (class "
             "imbalance). Treat the score as a risk indicator, not a guarantee."
         ),
@@ -370,7 +370,6 @@ def build_storm_plan(state: str, city: str | None = None,
         "model_risk": {
             "category": "snowfall",
             "available": scores is not None,
-            "selected_model": (metadata or {}).get("selected_model"),
             "peak_score": max(scores) if scores else None,
             "note": None if scores else (
                 "Snowfall model unavailable; this plan uses the live "
@@ -465,7 +464,7 @@ def build_responder_briefing(top_n: int = 8) -> dict[str, Any]:
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "period_start": outlook.get("period_start"),
         "period_end": outlook.get("period_end"),
-        "ml_available": outlook.get("ml_available", False),
+        "prediction_available": outlook.get("prediction_available", False),
         "model_info": outlook.get("model_info", {}),
         "states": briefing_states,
         "why_this_risk": why,

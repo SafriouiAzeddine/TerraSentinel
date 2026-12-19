@@ -19,8 +19,8 @@
   --cg-red: #D83A32;
   --cg-red-bg: #FCE2E0;
   --cg-green-bg: #E6F2E4;
-  --cg-text: #24352B;
-  --cg-text-muted: #74776E;
+  --cg-text: #1B2820;
+  --cg-text-muted: #52574F;
   --cg-sidebar-w: 256px;
   --cg-topbar-h: 64px;
   --cg-radius-sm: 8px;
@@ -34,6 +34,10 @@
   box-sizing: border-box;
 }
 
+html {
+  font-size: 18px;
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -42,6 +46,11 @@ html, body {
   color: var(--cg-text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid #174D36;
+  outline-offset: 2px;
 }
 
 .tabular-nums {
@@ -1081,7 +1090,261 @@ body.show-other-hazards .cg-cat-pill.other-hazard { display: inline-flex; }
   padding-top: 0;
 }
 
-/* Print: only the active view (plan or briefing), no chrome */
+/* Overview two-row lower layout (50% / 50% equal-height rows) */
+.cg-overview-row1,
+.cg-overview-row2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+  align-items: stretch;
+  margin-bottom: 1.1rem;
+}
+.cg-overview-row1 > .cg-card,
+.cg-overview-row2 > .cg-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cg-overview-row1 > .cg-card > .cg-card-body,
+.cg-overview-row2 > .cg-card > .cg-card-body {
+  flex: 1;
+}
+.cg-chart-wrap {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  min-height: 260px;
+}
+@media (max-width: 1024px) {
+  .cg-overview-row1,
+  .cg-overview-row2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* USA-only vector map background */
+#us-map {
+  background: #EAF0EC;
+}
+
+/* Real News photo grid & Official Alerts block */
+.cg-news-alerts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.75rem;
+}
+.cg-news-alert-card {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  background: var(--cg-red-bg, #FEF2F2);
+  border: 1px solid #FECACA;
+  border-radius: var(--cg-radius-sm);
+  padding: 0.7rem 0.85rem;
+}
+.cg-news-alert-icon {
+  color: #B91C1C;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.cg-news-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+@media (max-width: 1024px) {
+  .cg-news-photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .cg-news-photo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cg-news-square-card {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--cg-card-alt);
+  border: 1px solid var(--cg-border);
+  border-radius: var(--cg-radius-sm);
+  overflow: hidden;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.cg-news-square-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--cg-shadow-md, 0 6px 18px rgba(0, 0, 0, 0.08));
+}
+.cg-news-square-img {
+  flex: 0 0 60%;
+  height: 60%;
+  width: 100%;
+  background: #E8F0EC;
+  overflow: hidden;
+}
+.cg-news-square-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cg-news-square-body {
+  flex: 1 1 40%;
+  height: 40%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.65rem 0.8rem;
+  min-height: 0;
+}
+.cg-news-square-pub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.74rem;
+  color: var(--cg-text-muted);
+}
+.cg-news-square-title {
+  margin: 0.2rem 0;
+  font-size: 0.9rem;
+  line-height: 1.25;
+  color: var(--cg-forest);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cg-news-square-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.cg-news-read-btn {
+  padding: 0.35rem 0.95rem;
+  min-height: 36px;
+  font-size: 0.82rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Ghost Storm grid */
+.cg-gs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.1rem;
+}
+
+/* Cold Clock */
+.cg-cc-hero {
+  background: var(--cg-card-alt);
+  border: 1px solid var(--cg-border);
+  border-left: 5px solid #B45309;
+  border-radius: var(--cg-radius-sm);
+  padding: 1rem 1.1rem;
+  margin-bottom: 0.9rem;
+}
+.cg-cc-headline {
+  font-size: 2.35rem;
+  font-weight: 800;
+  color: var(--cg-text);
+  line-height: 1.1;
+}
+.cg-cc-sub {
+  font-size: 0.84rem;
+  color: var(--cg-text-muted);
+  margin-top: 0.35rem;
+}
+.cg-cc-thresholds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.cg-cc-thresh-card {
+  background: var(--cg-card-alt);
+  border: 1px solid var(--cg-border);
+  border-radius: var(--cg-radius-sm);
+  padding: 0.65rem 0.75rem;
+}
+.cg-cc-thresh-temp {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--cg-text-muted);
+}
+.cg-cc-thresh-time {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--cg-text);
+  margin: 0.15rem 0;
+}
+.cg-cc-thresh-label {
+  font-size: 0.74rem;
+  color: var(--cg-text-muted);
+  line-height: 1.25;
+}
+.cg-cc-delta {
+  margin-left: auto;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--cg-green, #174D36);
+}
+@media (max-width: 640px) {
+  .cg-cc-thresholds {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Fridge Card */
+.cg-fridge-card {
+  display: none;
+  margin-top: 1rem;
+  border: 2px dashed #174D36;
+  border-radius: var(--cg-radius-sm);
+  padding: 0.9rem 1rem;
+  background: #FAFDFB;
+}
+.cg-fridge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.cg-fridge-qr svg {
+  width: 78px;
+  height: 78px;
+  display: block;
+}
+.cg-fridge-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* Elderly-friendly large targets & readable details */
+.cg-btn,
+.cg-select,
+.cg-input {
+  min-height: 48px;
+  font-size: 0.95rem;
+}
+.cg-nav-item {
+  min-height: 48px;
+}
+.cg-more-info {
+  margin-top: 0.85rem;
+  font-size: 0.85rem;
+  color: var(--cg-text-muted);
+}
+.cg-more-info summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--cg-forest);
+  padding: 0.35rem 0;
+}
+
+/* Print: only the active view (plan, fridge card, or briefing), no chrome */
 @media print {
   .cg-sidebar, .cg-topbar, .cg-filter-bar, .cg-dataset-meta,
   #winter-alerts-banner, #global-empty-banner, .cg-sidebar-backdrop,
@@ -1094,4 +1357,13 @@ body.show-other-hazards .cg-cat-pill.other-hazard { display: inline-flex; }
   .cg-view-section.active { display: block !important; }
   .cg-two-col { grid-template-columns: 1fr !important; }
   body { background: #fff; }
+  body.cg-print-fridge #plan-result,
+  body.cg-print-fridge #plan-offline-note,
+  body.cg-print-fridge .cg-view-header,
+  body.cg-print-fridge .cg-notice {
+    display: none !important;
+  }
+  body.cg-print-fridge .cg-fridge-card {
+    display: block !important;
+  }
 }

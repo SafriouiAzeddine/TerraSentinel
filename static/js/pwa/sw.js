@@ -12,12 +12,13 @@
  *   stale as if they were current; the UI falls back to the saved plan
  *   and says so.
  */
-const CACHE_NAME = 'climaguard-winter-v1';
+const CACHE_NAME = 'climaguard-winter-v3';
 
 const APP_SHELL = [
   '/',
   '/offline/',
   '/manifest.webmanifest',
+  '/api/geospatial/states/',
   '/static/css/climaguard.css',
   '/static/icons/icon-192.png',
   '/static/icons/icon-512.png',
@@ -33,7 +34,10 @@ const APP_SHELL = [
   '/static/js/predictions/seven-day.js',
   '/static/js/dashboard/app.js',
   '/static/js/alerts/winter-alerts.js',
+  '/static/js/vendor/qrcode.min.js',
   '/static/js/storm-plan/storm-plan.js',
+  '/static/js/cold-clock/cold-clock.js',
+  '/static/js/predictions/ghost-storm.js',
   '/static/js/pwa/register.js',
 ];
 
@@ -61,6 +65,25 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
 
+  // Cache static US state GeoJSON shapes for offline map rendering; all other APIs are network-only.
+  if (url.pathname === '/api/geospatial/states/') {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        const network = fetch(request)
+          .then((response) => {
+            if (response.ok) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          })
+          .catch(() => cached);
+        return cached || network;
+      })
+    );
+    return;
+  }
+
   // API: network only (see header comment).
   if (url.pathname.startsWith('/api/')) return;
 
@@ -78,6 +101,22 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.origin === self.location.origin) {
+    // Network-first for HTML/JS/CSS so UI & navigation updates are never hidden by stale cache.
+    if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css')) {
+      event.respondWith(
+        fetch(request)
+          .then((response) => {
+            if (response.ok) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          })
+          .catch(() => caches.match(request))
+      );
+      return;
+    }
+
     event.respondWith(
       caches.match(request).then((cached) => {
         const network = fetch(request)

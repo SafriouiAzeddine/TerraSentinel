@@ -95,7 +95,7 @@ window.ClimaGuardStateLayer = (function () {
     if (mode === 'predicted') {
       const p = predByAbbr[abbr];
       if (!p) return `<strong>${name} (${abbr})</strong><br>No 7-day prediction data${alertHtml}`;
-      const scoreText = p.peak_risk_score !== null ? `${(p.peak_risk_score * 100).toFixed(1)}% (${p.peak_risk_level})` : 'ML Model Not Trained';
+      const scoreText = p.peak_risk_score !== null ? `${(p.peak_risk_score * 100).toFixed(1)}% (${p.peak_risk_level})` : 'Forecast Risk Unavailable';
       return `<strong>${name} (${abbr}) — 7-Day Outlook</strong><br>Peak Risk: ${scoreText}<br>Avg Max Temp: ${p.avg_temp_max_c}°C • Precip: ${p.total_precip_7d_mm} mm${alertHtml}`;
     }
     const s = statsByAbbr[abbr];

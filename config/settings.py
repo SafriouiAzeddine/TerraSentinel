@@ -72,6 +72,7 @@ INSTALLED_APPS = [
     'apps.historical_analysis',
     'apps.news',
     'apps.storm_plan',
+    'apps.cold_clock',
     'apps.dashboard',
 ]
 

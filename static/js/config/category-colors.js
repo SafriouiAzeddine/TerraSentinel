@@ -101,12 +101,14 @@ window.ClimaGuardColors = (function () {
       level = levelFromScore(levelOrScore);
     }
     if (!level) {
-      return '<span class="cg-badge badge-neutral">ML Unavailable</span>';
+      return '<span class="cg-badge badge-neutral">🌤️ Forecast</span>';
     }
     const bg = getRiskColor(category, level);
     const fg = getContrastTextColor(bg);
+    const icons = { low: '✓', moderate: '●', high: '▲', critical: '⚠' };
+    const icon = icons[level] || '';
     const label = level.charAt(0).toUpperCase() + level.slice(1);
-    return `<span class="cg-badge" style="background-color: ${bg}; color: ${fg};">${label}</span>`;
+    return `<span class="cg-badge" style="background-color: ${bg}; color: ${fg};">${icon} ${label}</span>`;
   }
 
   return {

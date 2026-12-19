@@ -1,0 +1,148 @@
+{
+  "slug": "buffalo-blizzard-2022",
+  "title": "Buffalo Lake-Effect Blizzard",
+  "location_label": "Buffalo, New York (NY)",
+  "state_abbr": "NY",
+  "storm_date": "2022-11-18",
+  "alert_threshold": 0.5,
+  "input_basis": "with accurate forecasts (observed daily conditions)",
+  "sample_status": "Out-of-sample (after 2021-05 validation cutoff)",
+  "model_quality": {
+    "roc_auc": 0.9718,
+    "precision": 0.1138,
+    "recall": 0.3937
+  },
+  "peak_risk_score": 0.8744,
+  "peak_date": "2022-11-19",
+  "first_alert_date": "2022-11-18",
+  "warned_before_storm": true,
+  "what_this_means": "The risk score crossed the 50% alert line on Nov 18 and peaked at 87.4% on Nov 19 as heavy lake-effect snow hit Buffalo, showing a strong signal when cold air and heavy precipitation align.",
+  "timeline": [
+    {
+      "date": "2022-11-08",
+      "risk_score": 0.0004,
+      "temp_min_c": 4.6,
+      "temp_max_c": 9.5,
+      "snowfall_cm": 0.0,
+      "wind_gusts_kmh": 32.8,
+      "crossed_threshold": false
+    },
+    {
+      "date": "2022-11-09",
+      "risk_score": 0.0006,
+      "temp_min_c": 2.0,
+      "temp_max_c": 13.0,
+      "snowfall_cm": 0.0,
+      "wind_gusts_kmh": 27.7,
+      "crossed_threshold": false
+    },
+    {
+      "date": "2022-11-10",
+      "risk_score": 0.0003,
+      "temp_min_c": 10.5,
+      "temp_max_c": 17.1,
+      "snowfall_cm": 0.0,
+      "wind_gusts_kmh": 37.8,
+      "crossed_threshold": false
+    },
+    {
+      "date": "2022-11-11",
+      "risk_score": 0.0005,
+      "temp_min_c": 12.3,
+      "temp_max_c": 15.4,
+      "snowfall_cm": 0.0,
+      "wind_gusts_kmh": 42.5,
+      "crossed_threshold": false
+    },
+    {
+      "date": "2022-11-12",
+      "risk_score": 0.0004,
+      "temp_min_c": 4.8,
+      "temp_max_c": 14.5,
+      "snowfall_cm": 0.0,
+      "wind_gusts_kmh": 57.6,
+      "crossed_threshold": false
+    },
+    {
+      "date": "2022-11-13",
+      "risk_score": 0.0017,
+      "temp_min_c": 2.0,
+      "temp_max_c": 4.8,
+      "snowfall_cm": 0.8,
+      "wind_gusts_kmh": 38.5,
+      "crossed_threshold": false
+    },
+    {
+      "date": "2022-11-14",
+      "risk_score": 0.002,
+      "temp_min_c": -0.0,
+      "temp_max_c": 3.7,
+      "snowfall_cm": 0.0,
+      "wind_gusts_kmh": 45.7,
+      "crossed_threshold": false
+    },
+    {
+      "date": "2022-11-15",
+      "risk_score": 0.0033,
+      "temp_min_c": -0.5,
+      "temp_max_c": 4.5,
+      "snowfall_cm": 0.1,
+      "wind_gusts_kmh": 34.2,
+      "crossed_threshold": false
+    },
+    {
+      "date": "2022-11-16",
+      "risk_score": 0.0021,
+      "temp_min_c": 1.6,
+      "temp_max_c": 4.8,
+      "snowfall_cm": 1.8,
+      "wind_gusts_kmh": 43.9,
+      "crossed_threshold": false
+    },
+    {
+      "date": "2022-11-17",
+      "risk_score": 0.002,
+      "temp_min_c": -0.4,
+      "temp_max_c": 2.5,
+      "snowfall_cm": 0.0,
+      "wind_gusts_kmh": 51.5,
+      "crossed_threshold": false
+    },
+    {
+      "date": "2022-11-18",
+      "risk_score": 0.6381,
+      "temp_min_c": -0.6,
+      "temp_max_c": 1.3,
+      "snowfall_cm": 8.9,
+      "wind_gusts_kmh": 76.0,
+      "crossed_threshold": true
+    },
+    {
+      "date": "2022-11-19",
+      "risk_score": 0.8744,
+      "temp_min_c": -2.9,
+      "temp_max_c": 0.3,
+      "snowfall_cm": 9.0,
+      "wind_gusts_kmh": 76.7,
+      "crossed_threshold": true
+    },
+    {
+      "date": "2022-11-20",
+      "risk_score": 0.345,
+      "temp_min_c": -6.2,
+      "temp_max_c": -0.4,
+      "snowfall_cm": 2.9,
+      "wind_gusts_kmh": 77.0,
+      "crossed_threshold": false
+    },
+    {
+      "date": "2022-11-21",
+      "risk_score": 0.0114,
+      "temp_min_c": -5.7,
+      "temp_max_c": 5.2,
+      "snowfall_cm": 0.8,
+      "wind_gusts_kmh": 71.3,
+      "crossed_threshold": false
+    }
+  ]
+}

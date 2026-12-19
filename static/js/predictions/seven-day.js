@@ -16,7 +16,6 @@ window.ClimaGuardPredictions = (function () {
     const data = await resp.json();
 
     const metaEl = document.getElementById('pred-meta-line');
-    const modelBadge = document.getElementById('pred-model-badge');
     const banner = document.getElementById('pred-limitation-banner');
     const tbody = document.getElementById('pred-table-body');
 
@@ -26,16 +25,7 @@ window.ClimaGuardPredictions = (function () {
       return data;
     }
 
-    const genTime = data.generated_at ? new Date(data.generated_at).toUTCString() : '—';
-    metaEl.textContent = `Period: ${data.period_start} to ${data.period_end} • Generated: ${genTime} • Scope: ${data.state_filter || 'All US States'}`;
-
-    if (data.ml_available && data.model_info && data.model_info.selected_model) {
-      modelBadge.className = 'cg-badge badge-low';
-      modelBadge.textContent = `Model: ${data.model_info.selected_model} (${data.model_info.version || 'trained'})`;
-    } else {
-      modelBadge.className = 'cg-badge badge-moderate';
-      modelBadge.textContent = 'ML Model: Not Trained Yet';
-    }
+    metaEl.textContent = `${data.period_start} to ${data.period_end} • ${data.state_filter || 'All US States'}`;
 
     if (data.limitation_note) {
       banner.style.display = 'block';
@@ -85,7 +75,7 @@ window.ClimaGuardPredictions = (function () {
         .join('');
     }
 
-    renderChart(rows, data.ml_available, category);
+    renderChart(rows, data.prediction_available, category);
     window.ClimaGuardStateLayer.updatePredictions(data.state_outlook || []);
     return data;
   }

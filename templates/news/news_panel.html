@@ -1,15 +1,20 @@
 <section class="cg-card" id="news-section" style="margin-bottom: 1.4rem;">
   <div class="cg-card-header">
     <div>
-      <h2 class="cg-card-title">Environmental News, Official Alerts &amp; Government Updates</h2>
+      <h2 class="cg-card-title">Environmental News &amp; Official Alerts</h2>
       <div style="font-size: 0.76rem; color: var(--cg-text-muted);" id="news-meta-line">
-        Filtered by active category and selected state
+        Direct publisher feeds and active National Weather Service alerts
       </div>
     </div>
     <span class="cg-badge badge-neutral" id="news-count-badge">Loading...</span>
   </div>
   <div class="cg-card-body">
-    <div id="news-container" class="cg-news-grid">
+    <div id="news-official-alerts" style="display:none;margin-bottom:1.1rem;">
+      <h3 style="font-size:0.88rem;color:var(--cg-forest);margin:0 0 0.55rem;">Official NWS Alerts</h3>
+      <div id="news-alerts-list" class="cg-news-alerts-grid"></div>
+    </div>
+
+    <div id="news-container" class="cg-news-photo-grid">
       <div class="cg-empty-state">Loading environmental news and official NWS alerts...</div>
     </div>
   </div>

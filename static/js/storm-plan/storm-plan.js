@@ -128,6 +128,10 @@
       `</tr></thead><tbody>${dailyRows}</tbody></table></div>` +
       whyHtml +
       groupsHtml +
+      `<div class="cg-plan-why" style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">` +
+      `<span><strong>Power outage?</strong> See how many hours your home stays warm in ${esc(plan.place.state_name)}.</span>` +
+      `<a href="#cold-clock" class="cg-btn cg-btn-primary" id="btn-plan-to-cold-clock">Open Cold Clock</a>` +
+      `</div>` +
       `<p class="cg-plan-note">${esc(plan.model_risk ? plan.model_risk.storms_note : '')}</p>` +
       `<p class="cg-plan-note"><strong>${esc(plan.disclaimer)}</strong></p>` +
       `<p class="cg-plan-note">Generated ${esc((plan.generated_at || '').slice(0, 16).replace('T', ' '))} UTC · ` +
@@ -136,6 +140,59 @@
     actions.style.display = 'flex';
     const badge = document.getElementById('plan-saved-badge');
     if (badge) badge.style.display = 'inline-block';
+    const ccLink = document.getElementById('btn-plan-to-cold-clock');
+    if (ccLink) {
+      ccLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (window.ClimaGuardColdClock) {
+          window.ClimaGuardColdClock.openForState(plan.place.state_abbr);
+        }
+      });
+    }
+
+    renderFridgeCard(plan);
+    const readPlanBtn = document.getElementById('btn-read-plan');
+    if (readPlanBtn && 'speechSynthesis' in window) {
+      readPlanBtn.style.display = 'inline-block';
+    }
+  }
+
+  function renderFridgeCard(plan) {
+    const sheet = document.getElementById('fridge-card-sheet');
+    if (!sheet) return;
+    const inputs = readForm();
+    const link = shareUrl(inputs);
+    let qrHtml = '';
+    if (typeof window.qrcode === 'function') {
+      try {
+        const qr = window.qrcode(0, 'M');
+        qr.addData(link);
+        qr.make();
+        qrHtml = qr.createSvgTag({ cellSize: 3, margin: 2 });
+      } catch (e) {
+        qrHtml = '';
+      }
+    }
+    const topItems = (plan.groups || [])
+      .flatMap((g) => (g.items || []).slice(0, 2))
+      .slice(0, 5)
+      .map((item) => `<li>${esc(item)}</li>`)
+      .join('');
+    sheet.innerHTML =
+      `<div class="cg-fridge-head">` +
+      `<div><strong>ClimaGuard USA — Winter Fridge Card</strong><br>` +
+      `<span style="font-size:0.8rem;">${esc(plan.place.place_name)}, ${esc(plan.place.state_name)} · <strong>${esc(plan.level)}</strong></span></div>` +
+      `<div class="cg-fridge-qr">${qrHtml}<div style="font-size:0.65rem;text-align:center;">Scan to open plan</div></div>` +
+      `</div>` +
+      `<p style="margin:0.45rem 0;font-size:0.85rem;">${esc(plan.headline)}</p>` +
+      `<div class="cg-fridge-cols">` +
+      `<div><strong>Key Actions</strong><ul style="margin:0.3rem 0 0 1.1rem;padding:0;font-size:0.78rem;">${topItems}</ul></div>` +
+      `<div><strong>Emergency Numbers</strong><ul style="margin:0.3rem 0 0 1.1rem;padding:0;font-size:0.78rem;">` +
+      `<li><strong>911</strong> — Life-threatening emergency</li>` +
+      `<li><strong>211</strong> — Warming centers &amp; local aid</li>` +
+      `<li><strong>1-800-222-1222</strong> — Poison Control (CO)</li>` +
+      `<li><strong>weather.gov</strong> — Official NWS alerts</li>` +
+      `</ul></div></div>`;
   }
 
   function savePlan(plan, inputs) {
@@ -189,7 +246,7 @@
       }
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Generate my storm plan';
+      btn.textContent = 'Make my plan';
     }
   }
 
@@ -246,6 +303,32 @@
     });
 
     document.getElementById('btn-print-plan').addEventListener('click', () => window.print());
+    const fridgeBtn = document.getElementById('btn-fridge-card');
+    if (fridgeBtn) {
+      fridgeBtn.addEventListener('click', () => {
+        document.body.classList.add('cg-print-fridge');
+        window.print();
+        setTimeout(() => document.body.classList.remove('cg-print-fridge'), 500);
+      });
+    }
+    const readPlanBtn = document.getElementById('btn-read-plan');
+    if (readPlanBtn && 'speechSynthesis' in window) {
+      readPlanBtn.addEventListener('click', () => {
+        window.speechSynthesis.cancel();
+        const saved = loadSavedPlan();
+        const p = saved.plan;
+        if (!p) return;
+        const items = (p.groups || [])
+          .flatMap((g) => g.items || [])
+          .slice(0, 6)
+          .join('. ');
+        const utt = new SpeechSynthesisUtterance(
+          `My Storm Plan for ${p.place.place_name}, ${p.place.state_name}. ` +
+          `Level: ${p.level}. ${p.headline}. Key actions: ${items}. In an emergency, call 911.`
+        );
+        window.speechSynthesis.speak(utt);
+      });
+    }
     document.getElementById('btn-copy-plan-link').addEventListener('click', async () => {
       const url = shareUrl(readForm());
       try {

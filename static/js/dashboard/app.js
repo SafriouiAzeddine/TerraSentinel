@@ -6,11 +6,13 @@
   const VIEW_TITLES = {
     overview: 'Winter Emergency Services',
     plan: 'My Storm Plan',
+    'cold-clock': 'Cold Clock — Indoor Cooling Countdown',
     responder: 'First-Responder Briefing',
     map: 'Intelligence Map Explorer',
     categories: 'Environmental Categories',
     historical: 'Historical Climate Analysis',
     predictions: 'Predictions & 7-Day Forecasts',
+    'ghost-storm': 'Ghost Storm — Historical Backtest',
     risk: 'National Risk Assessment',
     news: 'Environmental News & Official Alerts',
     reports: 'Reports & Model Governance',
@@ -61,14 +63,16 @@
   }
 
   function switchView(viewId) {
-    const target = VIEW_TITLES[viewId] ? viewId : 'overview';
+    const hasContainer = Boolean(document.getElementById(`view-${viewId}`));
+    const target = (VIEW_TITLES[viewId] || hasContainer) ? viewId : 'overview';
     document.querySelectorAll('.cg-view-section').forEach((sec) => {
       sec.classList.toggle('active', sec.id === `view-${target}`);
     });
     document.querySelectorAll('#sidebar-nav .cg-nav-item').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.view === target);
     });
-    document.getElementById('topbar-section-label').textContent = VIEW_TITLES[target];
+    const labelEl = document.getElementById('topbar-section-label');
+    if (labelEl) labelEl.textContent = VIEW_TITLES[target] || 'ClimaGuard USA';
 
     // Move shared interactive map container cleanly between Overview and Intelligence Map views
     const mapEl = document.getElementById('map-section');
@@ -363,11 +367,33 @@
     `;
   }
 
+  const WINTER_SVG_PLACEHOLDER =
+    'data:image/svg+xml;utf8,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">' +
+      '<rect width="400" height="220" fill="#E8F0EC"/>' +
+      '<g stroke="#174D36" stroke-width="3" stroke-linecap="round" opacity="0.55">' +
+      '<line x1="200" y1="55" x2="200" y2="165"/>' +
+      '<line x1="152" y1="82" x2="248" y2="138"/>' +
+      '<line x1="248" y1="82" x2="152" y2="138"/>' +
+      '</g>' +
+      '<text x="200" y="198" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#174D36">Winter Weather Placeholder</text>' +
+      '</svg>'
+    );
+
+  function escHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str == null ? '' : String(str);
+    return d.innerHTML;
+  }
+
   async function refreshNews(category, state) {
     const params = new URLSearchParams({ category });
     if (state && state !== 'all') params.set('state', state);
 
     const container = document.getElementById('news-container');
+    const alertsWrap = document.getElementById('news-official-alerts');
+    const alertsList = document.getElementById('news-alerts-list');
     const badge = document.getElementById('news-count-badge');
     const metaLine = document.getElementById('news-meta-line');
 
@@ -376,41 +402,85 @@
     lastNewsData = data;
     const items = data.items || [];
 
-    const officialAlerts = items.filter((i) => i.kind === 'Official Weather Alert');
+    const officialAlerts = data.alerts || items.filter((i) => i.kind === 'Official Weather Alert');
+    const articles = data.articles || items.filter((i) => i.kind !== 'Official Weather Alert');
+
     document.getElementById('kpi-active-alerts').textContent = fmtNum(officialAlerts.length);
     document.getElementById('notif-badge-count').textContent = String(officialAlerts.length);
     const notifList = document.getElementById('notif-dropdown-list');
     notifList.innerHTML = officialAlerts.length
-      ? officialAlerts.map((a) => `<div style="padding: 0.4rem 0; border-bottom: 1px solid var(--cg-border);"><strong>${a.title}</strong><br><span>${a.location}</span></div>`).join('')
+      ? officialAlerts.map((a) => `<div style="padding: 0.4rem 0; border-bottom: 1px solid var(--cg-border);"><strong>${escHtml(a.title)}</strong><br><span>${escHtml(a.location)}</span></div>`).join('')
       : '<div>No active NWS alerts for current filter.</div>';
 
-    badge.textContent = `${items.length} items`;
+    badge.textContent = `${officialAlerts.length + articles.length} items`;
     metaLine.textContent = `Category: ${data.category_name} • Scope: ${data.state_filter}`;
 
-    if (!items.length) {
-      container.innerHTML = '<div class="cg-empty-state">No recent news articles or active NWS alerts found for the current filter.</div>';
+    if (alertsWrap && alertsList) {
+      if (officialAlerts.length) {
+        alertsWrap.style.display = 'block';
+        alertsList.innerHTML = officialAlerts.map((a) => `
+          <article class="cg-news-alert-card">
+            <div class="cg-news-alert-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </div>
+            <div style="min-width:0;flex:1;">
+              <div class="cg-news-meta" style="margin-bottom:0.2rem;">
+                <span class="cg-badge badge-alert">Official Alert</span>
+                <span>${escHtml(a.source)}</span>
+              </div>
+              <h4 style="margin:0 0 0.25rem;font-size:0.9rem;">
+                <a href="${escHtml(a.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--cg-forest);text-decoration:none;">${escHtml(a.title)}</a>
+              </h4>
+              <div style="font-size:0.78rem;color:var(--cg-text-muted);">${escHtml(a.location || 'United States')} · ${escHtml((a.published_at || '').slice(0, 16))}</div>
+            </div>
+          </article>
+        `).join('');
+      } else {
+        alertsWrap.style.display = 'none';
+      }
+    }
+
+    if (!articles.length) {
+      container.innerHTML = '<div class="cg-empty-state">No recent publisher articles found for the current filter.</div>';
       return;
     }
 
-    container.innerHTML = items
+    container.innerHTML = articles
       .map((item) => {
-        let kindClass = 'badge-news';
-        if (item.kind === 'Official Weather Alert') kindClass = 'badge-alert';
-        else if (item.kind === 'Government Announcement') kindClass = 'badge-gov';
-
+        const imgSrc = item.image_url || WINTER_SVG_PLACEHOLDER;
+        const placeholderBadge = item.is_placeholder
+          ? '<span class="cg-badge badge-neutral" style="font-size:0.65rem;margin-left:0.35rem;">Placeholder</span>'
+          : '';
+        const fav = item.favicon_url
+          ? `<img src="${escHtml(item.favicon_url)}" alt="" width="14" height="14" referrerpolicy="no-referrer" style="border-radius:2px;vertical-align:middle;" onerror="this.style.display='none'"> `
+          : '';
+        const shortDate = (item.published_at || '').slice(0, 10);
         return `
-          <article class="cg-news-card">
-            <div>
-              <div class="cg-news-meta">
-                <span class="cg-badge ${kindClass}">${item.kind}</span>
-                <span>${item.source}</span>
-              </div>
-              <h4><a href="${item.url}" target="_blank" rel="noopener noreferrer" style="color: var(--cg-forest); text-decoration: none;">${item.title}</a></h4>
-              <p style="margin-top: 0.35rem;">${item.description || ''}</p>
+          <article class="cg-news-square-card">
+            <div class="cg-news-square-img">
+              <img
+                src="${escHtml(imgSrc)}"
+                alt="${escHtml(item.title)}"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                onerror="this.onerror=null;this.src='${WINTER_SVG_PLACEHOLDER}';"
+              >
             </div>
-            <div class="cg-news-meta">
-              <span>${item.location || 'US'}</span>
-              <span>${item.published_at || ''}</span>
+            <div class="cg-news-square-body">
+              <div class="cg-news-square-pub">
+                <span>${fav}<strong>${escHtml(item.source)}</strong>${placeholderBadge}</span>
+                <span>${escHtml(shortDate)}</span>
+              </div>
+              <h4 class="cg-news-square-title">${escHtml(item.title)}</h4>
+              <div class="cg-news-square-actions">
+                <a href="${escHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="cg-btn cg-btn-primary cg-news-read-btn" aria-label="Read article: ${escHtml(item.title)}">
+                  Read
+                </a>
+              </div>
             </div>
           </article>
         `;
@@ -445,18 +515,18 @@
       })
       .join('');
 
-    const mBody = document.getElementById('ml-registry-body');
+    const mBody = document.getElementById('prediction-status-body');
     const models = mData.models || {};
     mBody.innerHTML = Object.entries(models)
       .map(([cat, info]) => {
         const statusBadge = info.trained
-          ? '<span class="cg-badge badge-low">Trained</span>'
-          : '<span class="cg-badge badge-moderate">Not Trained</span>';
+          ? '<span class="cg-badge badge-low">Ready</span>'
+          : '<span class="cg-badge badge-moderate">Unavailable</span>';
         const metricText = info.trained ? `${info.primary_metric}=${info.primary_metric_value}` : '—';
         return `
           <tr>
             <td><strong>${cat}</strong></td>
-            <td>${info.selected_model || 'Awaiting manual training'}</td>
+            <td>${info.version || '—'}</td>
             <td class="tabular-nums">${metricText}</td>
             <td>${statusBadge}</td>
           </tr>
@@ -590,8 +660,17 @@
     await loadGovernanceTables();
 
     const initialHash = window.location.hash.replace('#', '');
-    if (initialHash && VIEW_TITLES[initialHash]) {
+    if (initialHash && (VIEW_TITLES[initialHash] || document.getElementById(`view-${initialHash}`))) {
       switchView(initialHash);
     }
+
+    window.addEventListener('hashchange', () => {
+      const next = window.location.hash.replace('#', '');
+      if (next && (VIEW_TITLES[next] || document.getElementById(`view-${next}`))) {
+        switchView(next);
+      }
+    });
   });
+
+  window.ClimaGuardApp = { switchView };
 })();

@@ -156,24 +156,24 @@ def generate_seven_day_predictions(category: str, state_abbr: str | None = None)
     # without hydrological/storm-cell inputs, so we report that limitation transparently.
     is_event_only_cat = category in ("floods", "storms")
     scores, metadata = score_forecast_rows(category, forecast_rows)
-    ml_available = scores is not None
+    prediction_available = scores is not None
 
-    if ml_available:
+    if prediction_available:
         df["risk_score"] = scores
         df["risk_level"] = [_classify_risk_level(s) for s in df["risk_score"]]
     else:
         df["risk_score"] = None
-        df["risk_level"] = "ML Unavailable"
+        df["risk_level"] = "Forecast"
 
     # Build national or state daily 7-day summary table
     daily_outlook = []
     for day_idx, (d_str, grp) in enumerate(df.groupby("date", sort=True), start=1):
-        avg_score = float(grp["risk_score"].mean()) if ml_available else None
+        avg_score = float(grp["risk_score"].mean()) if prediction_available else None
         daily_outlook.append({
             "day_number": day_idx,
             "date": d_str,
             "risk_score": round(avg_score, 4) if avg_score is not None else None,
-            "risk_level": _classify_risk_level(avg_score) if avg_score is not None else "ML Unavailable",
+            "risk_level": _classify_risk_level(avg_score) if avg_score is not None else "Forecast",
             "indicators": {
                 "temp_max_c": round(float(grp["temperature_2m_max"].mean()), 1),
                 "temp_min_c": round(float(grp["temperature_2m_min"].mean()), 1),
@@ -188,7 +188,7 @@ def generate_seven_day_predictions(category: str, state_abbr: str | None = None)
     state_outlook = []
     for st_abbr, grp in df.groupby("state_abbr", sort=True):
         first = grp.iloc[0]
-        peak_score = float(grp["risk_score"].max()) if ml_available else None
+        peak_score = float(grp["risk_score"].max()) if prediction_available else None
         state_outlook.append({
             "state_abbr": st_abbr,
             "state_name": first["state_name"],
@@ -196,24 +196,15 @@ def generate_seven_day_predictions(category: str, state_abbr: str | None = None)
             "latitude": float(first["latitude"]),
             "longitude": float(first["longitude"]),
             "peak_risk_score": round(peak_score, 4) if peak_score is not None else None,
-            "peak_risk_level": _classify_risk_level(peak_score) if peak_score is not None else "ML Unavailable",
+            "peak_risk_level": _classify_risk_level(peak_score) if peak_score is not None else "Forecast",
             "avg_temp_max_c": round(float(grp["temperature_2m_max"].mean()), 1),
             "total_precip_7d_mm": round(float(grp["precipitation_sum"].sum()), 1),
             "total_snowfall_7d_cm": round(float(grp["snowfall_sum"].sum()), 1),
             "max_wind_gust_kmh": round(float(grp["wind_gusts_10m_max"].max()), 1),
         })
 
-    if is_event_only_cat:
-        limitation_note = (
-            f"The '{category}' ML model is trained on historical NOAA Storm Events records (severity/impact classification) "
-            "and requires hydrological or convective storm-cell inputs not provided by daily surface forecasts alone. "
-            "Showing verified Open-Meteo 7-day meteorological forecast indicators without fabricating ML risk probabilities."
-        )
-    elif not ml_available:
-        limitation_note = (
-            f"No trained ML model found for '{category}'. Showing live Open-Meteo 7-day meteorological forecast inputs. "
-            f"Run 'python manage.py train_models --category {category}' to enable ML risk predictions."
-        )
+    if is_event_only_cat or not prediction_available:
+        limitation_note = "No prediction for this hazard yet. Showing 7-day weather conditions."
     else:
         limitation_note = None
 
@@ -224,12 +215,10 @@ def generate_seven_day_predictions(category: str, state_abbr: str | None = None)
         "generated_at": generated_at,
         "period_start": daily_outlook[0]["date"] if daily_outlook else None,
         "period_end": daily_outlook[-1]["date"] if daily_outlook else None,
-        "external_forecast_source": "Open-Meteo Weather Forecast API (7-Day Daily Meteorological Forecast)",
-        "ml_available": ml_available,
-        "model_info": {
-            "selected_model": metadata.get("selected_model") if metadata else None,
-            "version": metadata.get("version") if metadata else None,
-            "trained_at": metadata.get("trained_at") if metadata else None,
+        "prediction_available": prediction_available,
+        "prediction_info": {
+            "version": (metadata.get("version") or "v1") if metadata else None,
+            "last_updated": metadata.get("trained_at") if metadata else None,
             "primary_metric": metadata.get("primary_metric") if metadata else None,
             "primary_metric_value": metadata.get("primary_metric_value") if metadata else None,
         },
