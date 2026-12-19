@@ -6,15 +6,12 @@
   const VIEW_TITLES = {
     overview: 'Winter Emergency Services',
     plan: 'My Storm Plan',
-    'cold-clock': 'Cold Clock — Indoor Cooling Countdown',
     responder: 'First-Responder Briefing',
     map: 'Intelligence Map Explorer',
-    categories: 'Environmental Categories',
     historical: 'Historical Climate Analysis',
     predictions: 'Predictions & 7-Day Forecasts',
-    'ghost-storm': 'Ghost Storm — Historical Backtest',
     risk: 'National Risk Assessment',
-    news: 'Environmental News & Official Alerts',
+    news: 'Weather News & Alerts',
     reports: 'Reports & Model Governance',
     settings: 'Platform Settings & Preferences',
   };
@@ -62,14 +59,15 @@
     if (critEl) critEl.style.backgroundColor = palette.critical;
   }
 
-  function switchView(viewId) {
-    const hasContainer = Boolean(document.getElementById(`view-${viewId}`));
-    const target = (VIEW_TITLES[viewId] || hasContainer) ? viewId : 'overview';
+  function switchView(viewId, updateHash = true) {
+    const target = VIEW_TITLES[viewId] && document.getElementById(`view-${viewId}`) ? viewId : 'overview';
     document.querySelectorAll('.cg-view-section').forEach((sec) => {
       sec.classList.toggle('active', sec.id === `view-${target}`);
     });
     document.querySelectorAll('#sidebar-nav .cg-nav-item').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.view === target);
+      const active = btn.dataset.view === target;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-current', active ? 'page' : 'false');
     });
     const labelEl = document.getElementById('topbar-section-label');
     if (labelEl) labelEl.textContent = VIEW_TITLES[target] || 'ClimaGuard USA';
@@ -90,12 +88,14 @@
     // Close mobile sidebar drawer
     document.getElementById('cg-sidebar').classList.remove('open');
     document.getElementById('sidebar-backdrop').classList.remove('open');
-    window.location.hash = target;
+    if (updateHash && window.location.hash !== `#${target}`) {
+      window.location.hash = target;
+    }
   }
 
   function syncCategoryPills(category) {
     const palette = window.ClimaGuardColors.getPalette(category);
-    document.querySelectorAll('#map-category-pills .cg-cat-pill, #category-view-tabs .cg-cat-pill').forEach((btn) => {
+    document.querySelectorAll('#map-category-pills .cg-cat-pill').forEach((btn) => {
       const isActive = btn.dataset.cat === category;
       btn.classList.toggle('active', isActive);
       if (isActive) {
@@ -159,7 +159,6 @@
     renderPriorityRiskAreas(data.map_states || [], data.category_meta);
     renderRiskLeaderboard(data.map_states || []);
     renderAIIntelligencePanel();
-    renderCategoryDetailPanel(data);
   }
 
   function renderEventsTable(events) {
@@ -350,37 +349,6 @@
     `;
   }
 
-  function renderCategoryDetailPanel(data) {
-    const el = document.getElementById('category-detail-body');
-    if (!el || !data) return;
-    const m = data.category_meta || {};
-    const k = data.kpis || {};
-    el.innerHTML = `
-      <h2 style="margin:0 0 0.35rem; color: var(--cg-forest);">${m.name || data.category}</h2>
-      <p style="margin:0 0 1rem; color: var(--cg-text-muted); font-size: 0.88rem;">${m.description || ''}</p>
-      <div class="cg-kpi-grid" style="margin-bottom: 0;">
-        <div class="cg-kpi-card"><div><div class="cg-kpi-label">Records</div><div class="cg-kpi-value tabular-nums">${fmtNum(k.total_records)}</div></div></div>
-        <div class="cg-kpi-card"><div><div class="cg-kpi-label">High-Risk Events</div><div class="cg-kpi-value tabular-nums">${fmtNum(k.high_risk_events)}</div></div></div>
-        <div class="cg-kpi-card"><div><div class="cg-kpi-label">${k.primary_metric_label || 'Primary Metric'}</div><div class="cg-kpi-value tabular-nums">${k.avg_primary_metric ?? '—'}</div></div></div>
-        <div class="cg-kpi-card"><div><div class="cg-kpi-label">Avg Severity</div><div class="cg-kpi-value tabular-nums">${k.avg_severity !== undefined ? Number(k.avg_severity).toFixed(3) : '—'}</div></div></div>
-      </div>
-    `;
-  }
-
-  const WINTER_SVG_PLACEHOLDER =
-    'data:image/svg+xml;utf8,' +
-    encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">' +
-      '<rect width="400" height="220" fill="#E8F0EC"/>' +
-      '<g stroke="#174D36" stroke-width="3" stroke-linecap="round" opacity="0.55">' +
-      '<line x1="200" y1="55" x2="200" y2="165"/>' +
-      '<line x1="152" y1="82" x2="248" y2="138"/>' +
-      '<line x1="248" y1="82" x2="152" y2="138"/>' +
-      '</g>' +
-      '<text x="200" y="198" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#174D36">Winter Weather Placeholder</text>' +
-      '</svg>'
-    );
-
   function escHtml(str) {
     const d = document.createElement('div');
     d.textContent = str == null ? '' : String(str);
@@ -444,17 +412,14 @@
       }
     }
 
-    if (!articles.length) {
-      container.innerHTML = '<div class="cg-empty-state">No recent publisher articles found for the current filter.</div>';
+    const realArticles = articles.filter((item) => Boolean(item.image_url));
+    if (!realArticles.length) {
+      container.innerHTML = '<div class="cg-empty-state">Unable to load US environmental news right now. Please try again shortly.</div>';
       return;
     }
 
-    container.innerHTML = articles
+    container.innerHTML = realArticles
       .map((item) => {
-        const imgSrc = item.image_url || WINTER_SVG_PLACEHOLDER;
-        const placeholderBadge = item.is_placeholder
-          ? '<span class="cg-badge badge-neutral" style="font-size:0.65rem;margin-left:0.35rem;">Placeholder</span>'
-          : '';
         const fav = item.favicon_url
           ? `<img src="${escHtml(item.favicon_url)}" alt="" width="14" height="14" referrerpolicy="no-referrer" style="border-radius:2px;vertical-align:middle;" onerror="this.style.display='none'"> `
           : '';
@@ -463,16 +428,16 @@
           <article class="cg-news-square-card">
             <div class="cg-news-square-img">
               <img
-                src="${escHtml(imgSrc)}"
+                src="${escHtml(item.image_url)}"
                 alt="${escHtml(item.title)}"
                 loading="lazy"
                 referrerpolicy="no-referrer"
-                onerror="this.onerror=null;this.src='${WINTER_SVG_PLACEHOLDER}';"
+                onerror="this.closest('.cg-news-square-card').style.display='none';"
               >
             </div>
             <div class="cg-news-square-body">
               <div class="cg-news-square-pub">
-                <span>${fav}<strong>${escHtml(item.source)}</strong>${placeholderBadge}</span>
+                <span>${fav}<strong>${escHtml(item.source)}</strong></span>
                 <span>${escHtml(shortDate)}</span>
               </div>
               <h4 class="cg-news-square-title">${escHtml(item.title)}</h4>
@@ -570,12 +535,22 @@
       backdrop.classList.remove('open');
     });
 
-    // Map category pills & Category View tabs sync with Global Filter Bar
-    document.querySelectorAll('#map-category-pills .cg-cat-pill, #category-view-tabs .cg-cat-pill').forEach((btn) => {
+    // Map category pills sync with Global Filter Bar
+    document.querySelectorAll('#map-category-pills .cg-cat-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
+        const nextCat = btn.dataset.cat;
+        if (!nextCat) return;
         const catEl = document.getElementById('filter-category');
-        catEl.value = btn.dataset.cat;
-        catEl.dispatchEvent(new Event('change'));
+        if (catEl) catEl.value = nextCat;
+        window.ClimaGuardState.category = nextCat;
+        syncCategoryPills(nextCat);
+        if (catEl) {
+          catEl.dispatchEvent(new Event('change'));
+        } else {
+          window.dispatchEvent(new CustomEvent('climaguard:filtersChanged', {
+            detail: { source: 'mapPill', state: { ...window.ClimaGuardState } },
+          }));
+        }
       });
     });
 
@@ -632,44 +607,56 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     bindNavigationAndChrome();
-    leafletMap = window.ClimaGuardBaseMap.init();
 
-    await window.ClimaGuardBoundaryManager.init(leafletMap, (stateAbbr, cityName) => {
-      refreshGeographySummary(stateAbbr, cityName);
+    // Register filter listener FIRST so category/state clicks always update
+    // the map, Priority Risk Areas, Environmental Trends, and Recent Events
+    // even if another widget fails or loads slowly.
+    window.addEventListener('climaguard:filtersChanged', async (e) => {
+      const st = e.detail.state;
+      syncCategoryPills(st.category);
+      if (window.ClimaGuardBoundaryManager) {
+        try {
+          window.ClimaGuardBoundaryManager.updateBreadcrumb();
+          window.ClimaGuardBoundaryManager.syncLayersToZoom();
+        } catch (err) {
+          // Non-fatal if map is still initializing
+        }
+      }
+
+      await Promise.allSettled([
+        refreshDashboard(st),
+        refreshGeographySummary(st.state, st.city),
+        refreshNews(st.category, st.state),
+        window.ClimaGuardPredictions && window.ClimaGuardPredictions.refresh(st.category, st.state),
+      ]);
     });
 
     window.ClimaGuardMapFilters.init(() => {
       window.dispatchEvent(new CustomEvent('climaguard:filtersChanged', { detail: { source: 'mapMode', state: { ...window.ClimaGuardState } } }));
     });
 
-    window.addEventListener('climaguard:filtersChanged', async (e) => {
-      const st = e.detail.state;
-      syncCategoryPills(st.category);
-      window.ClimaGuardBoundaryManager.updateBreadcrumb();
-      window.ClimaGuardBoundaryManager.syncLayersToZoom();
-
-      await Promise.all([
-        refreshDashboard(st),
-        refreshGeographySummary(st.state, st.city),
-        refreshNews(st.category, st.state),
-        window.ClimaGuardPredictions.refresh(st.category, st.state),
-      ]);
-    });
-
-    await window.ClimaGuardFilters.init();
-    await loadGovernanceTables();
-
     const initialHash = window.location.hash.replace('#', '');
-    if (initialHash && (VIEW_TITLES[initialHash] || document.getElementById(`view-${initialHash}`))) {
-      switchView(initialHash);
+    switchView(initialHash || 'overview', false);
+    if (initialHash && !VIEW_TITLES[initialHash]) {
+      history.replaceState(null, '', '#overview');
     }
 
     window.addEventListener('hashchange', () => {
       const next = window.location.hash.replace('#', '');
-      if (next && (VIEW_TITLES[next] || document.getElementById(`view-${next}`))) {
-        switchView(next);
-      }
+      switchView(next || 'overview', false);
     });
+
+    try {
+      leafletMap = window.ClimaGuardBaseMap.init();
+      await window.ClimaGuardBoundaryManager.init(leafletMap, (stateAbbr, cityName) => {
+        refreshGeographySummary(stateAbbr, cityName);
+      });
+    } catch (err) {
+      // Continue loading dashboard data even if map boundaries fail
+    }
+
+    await window.ClimaGuardFilters.init();
+    await Promise.allSettled([loadGovernanceTables()]);
   });
 
   window.ClimaGuardApp = { switchView };

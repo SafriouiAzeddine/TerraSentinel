@@ -128,10 +128,6 @@
       `</tr></thead><tbody>${dailyRows}</tbody></table></div>` +
       whyHtml +
       groupsHtml +
-      `<div class="cg-plan-why" style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">` +
-      `<span><strong>Power outage?</strong> See how many hours your home stays warm in ${esc(plan.place.state_name)}.</span>` +
-      `<a href="#cold-clock" class="cg-btn cg-btn-primary" id="btn-plan-to-cold-clock">Open Cold Clock</a>` +
-      `</div>` +
       `<p class="cg-plan-note">${esc(plan.model_risk ? plan.model_risk.storms_note : '')}</p>` +
       `<p class="cg-plan-note"><strong>${esc(plan.disclaimer)}</strong></p>` +
       `<p class="cg-plan-note">Generated ${esc((plan.generated_at || '').slice(0, 16).replace('T', ' '))} UTC · ` +
@@ -140,15 +136,6 @@
     actions.style.display = 'flex';
     const badge = document.getElementById('plan-saved-badge');
     if (badge) badge.style.display = 'inline-block';
-    const ccLink = document.getElementById('btn-plan-to-cold-clock');
-    if (ccLink) {
-      ccLink.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (window.ClimaGuardColdClock) {
-          window.ClimaGuardColdClock.openForState(plan.place.state_abbr);
-        }
-      });
-    }
 
     renderFridgeCard(plan);
     const readPlanBtn = document.getElementById('btn-read-plan');

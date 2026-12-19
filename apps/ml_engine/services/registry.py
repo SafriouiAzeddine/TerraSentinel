@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import atexit
+import gc
 import json
 from functools import lru_cache
 from pathlib import Path
@@ -41,6 +43,18 @@ def load_model_metadata(category: str) -> dict[str, Any] | None:
 @lru_cache(maxsize=6)
 def _load_model_file(model_path: str):
     return joblib.load(model_path)
+
+
+def _clear_model_cache_on_exit() -> None:
+    """Release cached Boosters before Python tears down xgboost.core._LIB."""
+    try:
+        _load_model_file.cache_clear()
+        gc.collect()
+    except Exception:
+        pass
+
+
+atexit.register(_clear_model_cache_on_exit)
 
 
 def load_trained_model(category: str):

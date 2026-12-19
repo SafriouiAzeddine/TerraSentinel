@@ -18,16 +18,15 @@ class ClimaGuardPlatformTests(TestCase):
         resp = self.client.get("/")
         html = resp.content.decode("utf-8")
         nav_views = re.findall(r'data-view="([a-z0-9-]+)"', html)
-        self.assertIn("cold-clock", nav_views)
-        self.assertIn("ghost-storm", nav_views)
+        self.assertNotIn("cold-clock", nav_views)
+        self.assertNotIn("ghost-storm", nav_views)
+        self.assertNotIn("categories", nav_views)
         for view_id in nav_views:
             self.assertIn(f'id="view-{view_id}"', html)
 
-    def test_ghost_storms_endpoint_returns_200(self):
-        resp = self.client.get("/api/predictions/ghost-storms/")
-        self.assertEqual(resp.status_code, 200)
-        data = resp.json()
-        self.assertIn("storms", data)
+    def test_removed_endpoints_return_404(self):
+        self.assertEqual(self.client.get("/api/cold-clock/").status_code, 404)
+        self.assertEqual(self.client.get("/api/predictions/ghost-storms/").status_code, 404)
 
     def test_filter_options_endpoint(self):
         resp = self.client.get("/api/climate/filters/?category=drought")

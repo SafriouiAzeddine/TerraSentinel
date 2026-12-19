@@ -103,21 +103,30 @@ window.ClimaGuardStateLayer = (function () {
     return `<strong>${name} (${abbr})</strong><br>Records: ${s.total_records.toLocaleString()}<br>High-Risk Events: ${s.high_risk_events.toLocaleString()}<br>Avg Severity: ${s.avg_severity}${alertHtml}`;
   }
 
+  function repaintLayer() {
+    if (!layer) return;
+    layer.eachLayer((fl) => {
+      if (fl.feature && typeof fl.setStyle === 'function') {
+        fl.setStyle(styleFeature(fl.feature));
+      }
+    });
+  }
+
   return {
     render,
     updateStats: (mapStates) => {
       statsByAbbr = {};
       (mapStates || []).forEach((s) => { statsByAbbr[s.state_abbr] = s; });
-      if (layer) layer.setStyle(styleFeature);
+      repaintLayer();
     },
     updatePredictions: (stateOutlook) => {
       predByAbbr = {};
       (stateOutlook || []).forEach((p) => { predByAbbr[p.state_abbr] = p; });
-      if (layer) layer.setStyle(styleFeature);
+      repaintLayer();
     },
     updateWinterAlerts: (byState) => {
       winterAlertsByAbbr = byState || {};
-      if (layer) layer.setStyle(styleFeature);
+      repaintLayer();
     },
     setVisible: (map, visible) => {
       if (!layer) return;

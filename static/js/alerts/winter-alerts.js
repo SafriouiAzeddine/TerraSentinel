@@ -15,56 +15,36 @@ window.ClimaGuardWinterAlerts = (function () {
   function render(data) {
     const banner = document.getElementById('winter-alerts-banner');
     if (!banner) return;
-    banner.style.display = 'block';
 
     if (!data || data.available === false) {
+      banner.style.display = 'flex';
       banner.className = 'cg-winter-banner cg-winter-banner-amber';
       banner.innerHTML =
-        '<strong>Winter alerts unavailable.</strong> ' +
-        esc((data && data.message) ||
-            'Live NWS alerts could not be loaded. Check weather.gov for official warnings.');
+        '<span class="cg-winter-banner-icon" aria-hidden="true">⚠</span>' +
+        '<span class="cg-winter-banner-text"><strong>Alerts unavailable</strong></span>';
       return;
     }
 
     if (!data.count) {
+      banner.style.display = 'flex';
       banner.className = 'cg-winter-banner cg-winter-banner-calm';
       banner.innerHTML =
-        '<strong>No active winter alerts</strong> from the National Weather ' +
-        'Service right now. A good moment to build your storm plan before ' +
-        'the next one.';
+        '<span class="cg-winter-banner-icon" aria-hidden="true">✓</span>' +
+        '<span class="cg-winter-banner-text"><strong>No alerts right now</strong></span>';
       return;
     }
 
+    const first = data.alerts[0] || {};
     const redCount = data.alerts.filter((a) => a.level === 'red').length;
-    const stateCount = Object.keys(data.by_state || {}).length;
+    const isRed = redCount > 0 || first.level === 'red';
+    const extra = data.count > 1 ? ` (+${data.count - 1} more)` : '';
+
+    banner.style.display = 'flex';
     banner.className =
-      'cg-winter-banner ' + (redCount ? 'cg-winter-banner-red' : 'cg-winter-banner-amber');
-
-    const top = data.alerts.slice(0, 3).map((a) =>
-      `<li><strong>${esc(a.event)}</strong> — ${esc(a.area)}` +
-      (a.expires ? ` <span class="cg-winter-until">until ${esc(a.expires.slice(0, 16).replace('T', ' '))}</span>` : '') +
-      '</li>'
-    ).join('');
-
+      'cg-winter-banner ' + (isRed ? 'cg-winter-banner-red' : 'cg-winter-banner-amber');
     banner.innerHTML =
-      `<strong>${data.count} active NWS winter alert${data.count === 1 ? '' : 's'}` +
-      `</strong> in ${stateCount} state${stateCount === 1 ? '' : 's'}` +
-      (redCount ? ` (${redCount} warning${redCount === 1 ? '' : 's'})` : '') +
-      '. Affected states are outlined on the map.' +
-      `<ul class="cg-winter-list">${top}</ul>` +
-      '<button type="button" class="cg-btn cg-btn-primary" data-jump-view="plan" ' +
-      'style="height:32px;font-size:0.8rem;">Build My Storm Plan</button>';
-
-    // The banner is rendered after app.js binds [data-jump-view], so bind
-    // this button by switching the hash, which app.js already honours on
-    // load; for in-page clicks, click the matching sidebar item instead.
-    const btn = banner.querySelector('[data-jump-view="plan"]');
-    if (btn) {
-      btn.addEventListener('click', () => {
-        const nav = document.querySelector('#sidebar-nav .cg-nav-item[data-view="plan"]');
-        if (nav) nav.click();
-      });
-    }
+      `<span class="cg-winter-banner-icon" aria-hidden="true">${isRed ? '⚠' : '❄'}</span>` +
+      `<span class="cg-winter-banner-text"><strong>${esc(first.event || 'Winter Alert')}</strong> — ${esc(first.area || 'United States')}${esc(extra)}</span>`;
   }
 
   async function load() {

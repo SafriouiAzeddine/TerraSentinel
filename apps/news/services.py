@@ -25,30 +25,123 @@ NWS_ALERTS_URL = "https://api.weather.gov/alerts/active"
 NEWS_CACHE_TTL_SECONDS = 300
 OG_IMAGE_CACHE_TTL_SECONDS = 86400
 MAX_NEWS_ITEMS = 24
+MIN_NEWS_ITEMS = 6
+MAX_NEWS_AGE_DAYS = 180
 OG_FETCH_TIMEOUT_SECONDS = 5
 OG_FETCH_MAX_BYTES = 262_144
 NEWS_USER_AGENT = "ClimaGuardUSA/1.0 (+https://github.com/climaguard; winter emergency services)"
 
-# Verified direct publisher RSS/Atom feeds (no aggregator redirect links).
-PUBLISHER_FEEDS: list[dict[str, str]] = [
-    {"name": "NPR", "feed_url": "https://feeds.npr.org/1001/rss.xml", "homepage": "https://www.npr.org"},
-    {"name": "The Guardian US", "feed_url": "https://www.theguardian.com/us-news/rss", "homepage": "https://www.theguardian.com"},
-    {"name": "The Guardian Climate", "feed_url": "https://www.theguardian.com/environment/climate-crisis/rss", "homepage": "https://www.theguardian.com"},
-    {"name": "The New York Times", "feed_url": "https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml", "homepage": "https://www.nytimes.com"},
-    {"name": "ABC News", "feed_url": "https://abcnews.go.com/abcnews/usheadlines", "homepage": "https://abcnews.go.com"},
-    {"name": "CBS News", "feed_url": "https://www.cbsnews.com/latest/rss/us", "homepage": "https://www.cbsnews.com"},
-    {"name": "NBC News", "feed_url": "https://feeds.nbcnews.com/nbcnews/public/news", "homepage": "https://www.nbcnews.com"},
+# Verified direct US weather/news RSS feeds (no aggregator redirect links).
+PUBLISHER_FEEDS: list[dict[str, Any]] = [
+    {
+        "name": "NBC News Weather",
+        "feed_url": "https://feeds.nbcnews.com/nbcnews/public/weather",
+        "homepage": "https://www.nbcnews.com",
+        "is_us_weather_section": True,
+    },
+    {
+        "name": "CBS News Weather",
+        "feed_url": "https://www.cbsnews.com/latest/rss/weather",
+        "homepage": "https://www.cbsnews.com",
+        "is_us_weather_section": True,
+    },
+    {
+        "name": "ABC News",
+        "feed_url": "https://abcnews.go.com/abcnews/usheadlines",
+        "homepage": "https://abcnews.go.com",
+        "is_us_weather_section": False,
+    },
+    {
+        "name": "CBS News",
+        "feed_url": "https://www.cbsnews.com/latest/rss/us",
+        "homepage": "https://www.cbsnews.com",
+        "is_us_weather_section": False,
+    },
+    {
+        "name": "NBC News",
+        "feed_url": "https://feeds.nbcnews.com/nbcnews/public/news",
+        "homepage": "https://www.nbcnews.com",
+        "is_us_weather_section": False,
+    },
+    {
+        "name": "NPR",
+        "feed_url": "https://feeds.npr.org/1001/rss.xml",
+        "homepage": "https://www.npr.org",
+        "is_us_weather_section": False,
+    },
+    {
+        "name": "PBS NewsHour",
+        "feed_url": "https://www.pbs.org/newshour/feeds/rss/nation",
+        "homepage": "https://www.pbs.org",
+        "is_us_weather_section": False,
+    },
+    {
+        "name": "FOX News",
+        "feed_url": "https://moxie.foxnews.com/google-publisher/us.xml",
+        "homepage": "https://www.foxnews.com",
+        "is_us_weather_section": False,
+    },
 ]
 
-WINTER_KEYWORDS = (
-    "winter storm", "blizzard", "snow", "ice storm", "freezing", "cold wave",
-    "wind chill", "power outage", "warming center", "snowfall", "nor'easter",
-    "lake-effect", "frost", "freeze", "subzero", "arctic", "polar vortex",
+WEATHER_KEYWORDS: tuple[str, ...] = (
+    "winter storm", "blizzard", "ice storm", "snowstorm", "heavy snow", "snowfall",
+    "snow", "storm", "nor'easter", "lake-effect", "extreme cold", "cold wave",
+    "wind chill", "polar vortex", "arctic blast", "subzero", "freezing",
+    "tornado", "hurricane", "tropical storm", "cyclone", "flood", "flooding",
+    "flash flood", "storm surge", "heavy rain", "drought", "heat wave",
+    "extreme heat", "severe weather", "severe storm", "wildfire", "brush fire",
+    "smoke", "air quality", "dust storm", "power outage", "landslide", "mudslide",
+    "earthquake", "tsunami", "avalanche", "sinkhole", "coastal erosion",
+    "oil spill", "chemical spill", "water contamination", "environmental",
+    "catastrophe", "catastrophic", "disaster", "natural disaster", "emergency",
+    "evacuation", "evacuate", "storm damage", "devastating", "destroyed", "hail",
 )
 
-BROADER_WEATHER_KEYWORDS = (
-    "weather", "climate", "storm", "temperature", "flood", "drought",
-    "wind", "rain", "extreme", "hurricane", "wildfire", "heat", "noaa", "nws",
+EXCLUDED_TOPIC_TERMS: tuple[str, ...] = (
+    "opinion:", "editorial:", "commentary:", "podcast:",
+    "congress", "senate", "election", "ballot", "campaign", "poll ",
+    "white house", "tariff", "supreme court", "climate policy", "carbon tax",
+)
+
+US_STATE_NAMES: tuple[str, ...] = (
+    "alabama", "alaska", "arizona", "arkansas", "california", "colorado",
+    "connecticut", "delaware", "florida", "georgia", "hawaii", "idaho",
+    "illinois", "indiana", "iowa", "kansas", "kentucky", "louisiana",
+    "maine", "maryland", "massachusetts", "michigan", "minnesota",
+    "mississippi", "missouri", "montana", "nebraska", "nevada",
+    "new hampshire", "new jersey", "new mexico", "new york",
+    "north carolina", "north dakota", "ohio", "oklahoma", "oregon",
+    "pennsylvania", "rhode island", "south carolina", "south dakota",
+    "tennessee", "texas", "utah", "vermont", "virginia", "washington",
+    "west virginia", "wisconsin", "wyoming",
+)
+
+# Unambiguous uppercase state abbreviations (excluding common English words like IN, OR, ME, HI, OH, OK, LA, AL, ID).
+US_STATE_ABBRS: tuple[str, ...] = (
+    "AK", "AR", "AZ", "CA", "CO", "CT", "DC", "DE", "FL", "GA",
+    "IA", "IL", "KS", "KY", "MA", "MD", "MI", "MN", "MO", "MS",
+    "MT", "NC", "ND", "NE", "NH", "NJ", "NM", "NV", "NY", "PA",
+    "RI", "SC", "SD", "TN", "TX", "UT", "VA", "VT", "WA", "WI", "WV", "WY",
+)
+
+US_REGIONS_AND_CITIES: tuple[str, ...] = (
+    "u.s.", "u.s ", "united states", "national weather service", "nws", "noaa",
+    "midwest", "northeast", "new england", "great lakes", "plains",
+    "pacific northwest", "southwest", "southeast", "appalachian", "rockies",
+    "east coast", "west coast", "gulf coast", "southern california", "bay area",
+    "new york city", "nyc", "chicago", "los angeles", "houston", "dallas",
+    "miami", "seattle", "denver", "boston", "buffalo", "minneapolis",
+    "detroit", "cleveland", "atlanta", "phoenix", "philadelphia",
+)
+
+FOREIGN_LOCATION_TERMS: tuple[str, ...] = (
+    "uk", "u.k.", "united kingdom", "britain", "british", "england", "scotland",
+    "wales", "london", "europe", "european", "france", "french", "germany",
+    "spain", "italy", "india", "indian", "australia", "australian", "sydney",
+    "melbourne", "canada", "canadian", "toronto", "vancouver", "ontario",
+    "quebec", "china", "chinese", "japan", "japanese", "korea", "brazil",
+    "mexico", "russia", "ukraine", "middle east", "africa", "kenya",
+    "philippines", "indonesia", "new zealand", "ireland", "nordic",
 )
 def _nws_headers() -> dict[str, str]:
     # NWS requires a User-Agent identifying the application.
@@ -258,6 +351,7 @@ def is_html_article_url(url: str) -> bool:
             and final_host != "api.weather.gov"
             and "text/html" in ctype
             and "json" not in ctype
+            and "xml" not in ctype
         ):
             ok = True
     except requests.RequestException:
@@ -348,54 +442,88 @@ def _title_fingerprint(title: str) -> str:
     return " ".join(tokens[:10])
 
 
+def _contains_term(text_lower: str, term: str) -> bool:
+    """Match whole word/phrase so short terms like 'ice' or 'uk' do not false-match."""
+    return bool(re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", text_lower))
+
+
+def is_weather_topic(title: str, description: str = "") -> bool:
+    """Layer 1: must match weather keywords and not be politics/opinion."""
+    blob = f"{title or ''} {description or ''}".lower()
+    if any(term in blob for term in EXCLUDED_TOPIC_TERMS):
+        return False
+    return any(_contains_term(blob, kw) for kw in WEATHER_KEYWORDS)
+
+
+def is_us_relevant(title: str, description: str = "", is_us_weather_section: bool = False) -> bool:
+    """Layer 2: must be US-relevant and reject foreign-only stories."""
+    raw = f"{title or ''} {description or ''}"
+    lower = raw.lower()
+
+    has_us_state = any(_contains_term(lower, st) for st in US_STATE_NAMES)
+    has_us_abbr = any(re.search(rf"(?<![A-Za-z]){abbr}(?![A-Za-z])", raw) for abbr in US_STATE_ABBRS)
+    has_us_region = any(term in lower for term in US_REGIONS_AND_CITIES)
+    has_us_signal = has_us_state or has_us_abbr or has_us_region
+
+    has_foreign = any(_contains_term(lower, term) for term in FOREIGN_LOCATION_TERMS)
+    if has_foreign and not has_us_signal:
+        return False
+
+    return has_us_signal or bool(is_us_weather_section)
+
+
 def filter_and_dedupe_articles(
     raw_entries: list[dict[str, Any]],
     category: str,
     limit: int = MAX_NEWS_ITEMS,
+    max_age_days: int | None = MAX_NEWS_AGE_DAYS,
+    now_ts: float | None = None,
+    min_items: int = MIN_NEWS_ITEMS,
 ) -> list[dict[str, Any]]:
-    """Filter to winter/category keywords (with broader weather fallback) and dedupe."""
-    cat_kws = [k.lower() for k in CATEGORIES.get(category, {}).get("news_keywords", [])]
-    winter_kws = list(dict.fromkeys(list(WINTER_KEYWORDS) + cat_kws))
-
+    """Prefer US environmental events from the past 6 months; fall back to older ones if fewer than min_items."""
     seen_urls: set[str] = set()
     seen_titles: set[str] = set()
-    winter_matches: list[dict[str, Any]] = []
-    broader_matches: list[dict[str, Any]] = []
+    recent_matches: list[dict[str, Any]] = []
+    older_matches: list[dict[str, Any]] = []
+    cutoff_ts: float | None = None
+    if max_age_days is not None:
+        ref = now_ts if now_ts is not None else datetime.now(timezone.utc).timestamp()
+        cutoff_ts = ref - (max_age_days * 86400)
 
     for item in raw_entries:
         url = (item.get("url") or "").split("#")[0].strip()
         title = (item.get("title") or "").strip()
+        desc = (item.get("description") or "").strip()
         if not url or not title:
+            continue
+        if "api.weather.gov" in url.lower():
             continue
         fp = _title_fingerprint(title)
         if url in seen_urls or (fp and fp in seen_titles):
             continue
-        blob = f"{title} {item.get('description', '')}".lower()
-        is_winter = any(kw in blob for kw in winter_kws)
-        is_weather = is_winter or any(kw in blob for kw in BROADER_WEATHER_KEYWORDS)
-        if not is_weather:
+        if not is_weather_topic(title, desc):
+            continue
+        if not is_us_relevant(title, desc, is_us_weather_section=bool(item.get("_us_weather_section"))):
             continue
         seen_urls.add(url)
         if fp:
             seen_titles.add(fp)
-        if is_winter:
-            item["scope_label"] = "Winter & Hazard News"
-            winter_matches.append(item)
+        item["scope_label"] = "US Environmental Events"
+        ts = float(item.get("_ts") or 0.0)
+        if cutoff_ts is None or (ts > 0.0 and ts >= cutoff_ts):
+            recent_matches.append(item)
         else:
-            item["scope_label"] = "Broader Weather & Climate"
-            broader_matches.append(item)
+            older_matches.append(item)
 
-    winter_matches.sort(key=lambda x: x.get("_ts", 0.0), reverse=True)
-    broader_matches.sort(key=lambda x: x.get("_ts", 0.0), reverse=True)
-
-    combined = winter_matches
-    if len(combined) < 6:
-        combined = combined + broader_matches
-    return combined[:limit]
+    recent_matches.sort(key=lambda x: x.get("_ts", 0.0), reverse=True)
+    older_matches.sort(key=lambda x: x.get("_ts", 0.0), reverse=True)
+    if len(recent_matches) >= min_items:
+        return recent_matches[:limit]
+    return (recent_matches + older_matches)[:limit]
 
 
 def _fetch_rss_articles(category: str, state_name: str | None = None, limit: int = MAX_NEWS_ITEMS) -> list[dict[str, Any]]:
-    """Fetch real articles from direct publisher RSS feeds and resolve source images."""
+    """Fetch real articles from direct US weather/news RSS feeds and resolve source images."""
     raw_entries: list[dict[str, Any]] = []
     for cfg in PUBLISHER_FEEDS:
         try:
@@ -435,6 +563,7 @@ def _fetch_rss_articles(category: str, state_name: str | None = None, limit: int
                 "url": link,
                 "image_url": img,
                 "_ts": ts,
+                "_us_weather_section": bool(cfg.get("is_us_weather_section")),
             })
 
     filtered = filter_and_dedupe_articles(raw_entries, category=category, limit=limit)
@@ -461,15 +590,13 @@ def _fetch_rss_articles(category: str, state_name: str | None = None, limit: int
                     except Exception:
                         item["image_url"] = None
 
-    with_images = [item for item in filtered if item.get("image_url")]
-    if len(with_images) >= 6:
-        final = with_images
-    else:
-        final = filtered
+    # Drop any item without a real image from its own publisher.
+    final = [item for item in filtered if item.get("image_url")]
 
     for item in final:
         item.pop("_ts", None)
-        item["is_placeholder"] = not bool(item.get("image_url"))
+        item.pop("_us_weather_section", None)
+        item["is_placeholder"] = False
     return final
 
 

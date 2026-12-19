@@ -198,25 +198,21 @@ apps/climate_events/    historical queries + export_data_samples command
 apps/geospatial/        state/county/city GeoJSON boundaries
 apps/data_engineering/  dataset metadata, ingestion, preprocessing
 apps/historical_analysis/ data-quality reports API
-data_samples/           committed precomputed historical summary & Ghost Storm JSONs
+data_samples/           committed precomputed historical summary JSON
 static/                 vanilla JS, CSS, PWA manifest and icons
 templates/              dashboard, storm plan, responder, offline pages
 ```
 
 ## Hackstead: Winterfest — Devpost Summary
 
-### New Signature Features
-- **Cold Clock (`apps/cold_clock`)**: Fetches the 72-hour hourly Open-Meteo forecast (`temperature_2m`, `wind_speed_10m`) and simulates indoor cooling hour-by-hour with Newton's law of cooling (`T_in(t+1) = T_out(t) + (T_in(t) - T_out(t)) * exp(-1/tau) + body_heat`). Reports hours until crossing 16°C (getting cold), 12°C (dangerous for elderly, babies, and people with health conditions), and 5°C (hypothermia risk), with instant client-side toggles ("close doors / stay in one room", "add blankets", "safe heat source"), a °C/°F switch, and Web Speech API read-aloud.
-- **Ghost Storm (`apps/ml_engine/management/commands/build_ghost_storms.py`)**: Replays three real winter disasters — Winter Storm Uri (TX, Feb 2021), Buffalo Lake-Effect Blizzard (NY, Nov 2022), and Winter Storm Elliott (OH, Dec 2022) — through the trained snowfall prediction engine and precomputes small JSON timelines under `data_samples/ghost_storms/` so the deployed site works without the `data/` folder.
+### Key Features
 - **USA-Only Vector Map**: Renders US state, county, and city polygons directly on a dashboard-palette canvas with no world tile layer, plus Alaska and Hawaii quick-fit controls and offline-cached state shapes.
-- **Direct Publisher News**: Fetches real articles from verified publisher RSS feeds (NPR, The Guardian, NYT Climate, ABC News, CBS News, NBC News) with SSRF-protected `og:image` extraction; images are **hotlinked directly from the publishers with credit** (`Read on <publisher>`), never copied or stored locally.
-- **Fridge Card & Read-Aloud**: Print-friendly emergency fridge card with key numbers (911, 211, Poison Control) and an offline QR code generated client-side using vendored `qrcode-generator` v1.4.4 (`static/js/vendor/qrcode.min.js`, MIT license), plus Web Speech API read-aloud on My Storm Plan and Cold Clock.
+- **US Weather News & Alerts**: Fetches real US weather articles from verified RSS feeds with SSRF-protected `og:image` extraction; images are **hotlinked directly from the publishers**, never copied or stored locally.
+- **Fridge Card & Read-Aloud**: Print-friendly emergency fridge card with key numbers (911, 211, Poison Control) and an offline QR code generated client-side using vendored `qrcode-generator` v1.4.4 (`static/js/vendor/qrcode.min.js`, MIT license), plus Web Speech API read-aloud on My Storm Plan.
 
 ### Tools, Libraries & Authorship
 - **Stack & Libraries**: Django 6.1, Django REST Framework, pandas, NumPy, scikit-learn, XGBoost, LightGBM, joblib, requests, feedparser, Chart.js, Leaflet, `qrcode-generator` v1.4.4 (MIT), Open-Meteo Forecast & Archive APIs, and NOAA/NWS Active Alerts API.
-- **What we wrote**: All Django apps (`cold_clock`, `storm_plan`, `news`, `ml_engine`, `geospatial`, `climate_events`, `dashboard`), the Newton cooling physics simulation and interactive JS toggles, Ghost Storm precomputation & backtest charts, SSRF-guarded RSS/image pipeline, USA-only map wrapper, offline PWA service worker, and Fridge Card print layout.
+- **What we wrote**: All Django apps (`storm_plan`, `news`, `ml_engine`, `geospatial`, `climate_events`, `dashboard`), SSRF-guarded RSS/image pipeline, USA-only map wrapper, offline PWA service worker, and Fridge Card print layout.
 
 ### Limitations
-- **Simplified cooling model**: Cold Clock uses a lumped-capacitance Newton's law of cooling model with assumed insulation time constants (`poor=6h`, `average=12h`, `good=24h`), not a physical measurement of a specific building.
-- **Backtest uses observed inputs**: Ghost Storm replays observed daily conditions ("with accurate forecasts"), not historical forecast runs, and models were trained through 2016 and validated through 2021-05.
 - **Class imbalance**: Heavy-snowfall days are rare, so the snowfall prediction engine has high ROC-AUC (~0.97) but low precision (~0.11); all risk scores are indicators, not guarantees. Official guidance always comes from the National Weather Service and local emergency services (call 911 in an emergency).

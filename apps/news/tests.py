@@ -10,6 +10,8 @@ from apps.news.services import (
     filter_and_dedupe_articles,
     is_html_article_url,
     is_safe_public_url,
+    is_us_relevant,
+    is_weather_topic,
 )
 
 
@@ -40,6 +42,10 @@ class NewsSSRFGuardTests(TestCase):
         json_resp = MagicMock(status_code=200, url="https://example.com/feed.json", headers={"Content-Type": "application/geo+json"})
         mock_head.return_value = json_resp
         self.assertFalse(is_html_article_url("https://example.com/feed.json"))
+
+        xml_resp = MagicMock(status_code=200, url="https://example.com/feed.xml", headers={"Content-Type": "application/xml"})
+        mock_head.return_value = xml_resp
+        self.assertFalse(is_html_article_url("https://example.com/feed.xml"))
 
         html_resp = MagicMock(status_code=200, url="https://example.com/story", headers={"Content-Type": "text/html; charset=utf-8"})
         mock_head.return_value = html_resp
@@ -76,34 +82,67 @@ class NewsImageExtractionTests(TestCase):
 
 
 class NewsFilterAndDedupeTests(TestCase):
+    def test_weather_topic_filter(self):
+        self.assertTrue(is_weather_topic("Blizzard hits Buffalo with heavy snow"))
+        self.assertTrue(is_weather_topic("Power outage after ice storm in Texas"))
+        self.assertTrue(is_weather_topic("Wildfire evacuation ordered in California"))
+        self.assertFalse(is_weather_topic("Mild forecast for the weekend"))
+        self.assertFalse(is_weather_topic("Senate debates new tax bill in Washington"))
+        self.assertFalse(is_weather_topic("Opinion: Why I love winter hiking"))
+
+    def test_usa_relevance_filter(self):
+        self.assertTrue(is_us_relevant("Heavy snowfall hits Ohio and Pennsylvania"))
+        self.assertTrue(is_us_relevant("Storm moving inland", is_us_weather_section=True))
+        self.assertFalse(is_us_relevant("Severe blizzard disrupts trains across UK and Scotland"))
+        self.assertFalse(is_us_relevant("Cyclone warning issued for northern Australia"))
+        self.assertFalse(is_us_relevant("Heavy snow in Toronto, Canada"))
+        self.assertTrue(is_us_relevant("Storm sweeps across US Midwest near Canada border"))
+
     def test_filters_winter_and_dedupes_url_and_title(self):
+        # 2026-12-19 reference timestamp
+        now = 1_797_696_000.0
+        day = 86400.0
         entries = [
             {
                 "title": "Major winter storm brings heavy snow to Midwest",
-                "description": "Blizzard warnings issued.",
+                "description": "Blizzard warnings issued in Minnesota.",
                 "url": "https://npr.org/story-1",
-                "_ts": 200.0,
+                "_ts": now - 5 * day,
             },
             {
                 "title": "Major winter storm brings heavy snow to Midwest",
                 "description": "Duplicate title different URL.",
                 "url": "https://cbs.com/story-1-copy",
-                "_ts": 190.0,
+                "_ts": now - 6 * day,
             },
             {
                 "title": "Celebrity awards show recap",
-                "description": "Red carpet fashion.",
+                "description": "Red carpet fashion in Los Angeles.",
                 "url": "https://npr.org/entertainment",
-                "_ts": 300.0,
+                "_ts": now - 1 * day,
             },
             {
-                "title": "Extreme cold wave triggers power outage risk",
-                "description": "Warming centers open.",
-                "url": "https://guardian.com/cold",
-                "_ts": 250.0,
+                "title": "Heavy snow traps drivers in UK and England",
+                "description": "Storm hits London airports.",
+                "url": "https://example.com/uk-snow",
+                "_ts": now - 2 * day,
+            },
+            {
+                "title": "Severe drought and wildfire smoke hit California",
+                "description": "Environmental emergency declared.",
+                "url": "https://cbsnews.com/ca-smoke",
+                "_ts": now - 60 * day,
+            },
+            {
+                "title": "Hurricane devastates Florida coast",
+                "description": "Major flooding reported in 2025.",
+                "url": "https://cbsnews.com/old-hurricane",
+                "_ts": now - 400 * day,
             },
         ]
-        out = filter_and_dedupe_articles(entries, category="snowfall")
-        self.assertEqual(len(out), 2)
-        self.assertEqual(out[0]["url"], "https://guardian.com/cold")
-        self.assertEqual(out[1]["url"], "https://npr.org/story-1")
+        out = filter_and_dedupe_articles(entries, category="snowfall", now_ts=now)
+        self.assertEqual(len(out), 3)
+        self.assertEqual(out[0]["url"], "https://npr.org/story-1")
+        self.assertEqual(out[1]["url"], "https://cbsnews.com/ca-smoke")
+        # Falls back to older US environmental article when fewer than 6 recent match
+        self.assertEqual(out[2]["url"], "https://cbsnews.com/old-hurricane")

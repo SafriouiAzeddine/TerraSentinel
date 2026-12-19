@@ -13,7 +13,6 @@ urlpatterns = [
     path("api/news/", include("apps.news.urls")),
     path("api/alerts/winter/", winter_alerts_view, name="winter-alerts"),
     path("api/plan/", include("apps.storm_plan.urls")),
-    path("api/cold-clock/", include("apps.cold_clock.urls")),
     path("api/predictions/", include("apps.ml_engine.urls")),
     path("api/historical/", include("apps.historical_analysis.urls")),
 ]

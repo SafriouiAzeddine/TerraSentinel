@@ -1229,72 +1229,6 @@ body.show-other-hazards .cg-cat-pill.other-hazard { display: inline-flex; }
   align-items: center;
 }
 
-/* Ghost Storm grid */
-.cg-gs-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1.1rem;
-}
-
-/* Cold Clock */
-.cg-cc-hero {
-  background: var(--cg-card-alt);
-  border: 1px solid var(--cg-border);
-  border-left: 5px solid #B45309;
-  border-radius: var(--cg-radius-sm);
-  padding: 1rem 1.1rem;
-  margin-bottom: 0.9rem;
-}
-.cg-cc-headline {
-  font-size: 2.35rem;
-  font-weight: 800;
-  color: var(--cg-text);
-  line-height: 1.1;
-}
-.cg-cc-sub {
-  font-size: 0.84rem;
-  color: var(--cg-text-muted);
-  margin-top: 0.35rem;
-}
-.cg-cc-thresholds {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.65rem;
-}
-.cg-cc-thresh-card {
-  background: var(--cg-card-alt);
-  border: 1px solid var(--cg-border);
-  border-radius: var(--cg-radius-sm);
-  padding: 0.65rem 0.75rem;
-}
-.cg-cc-thresh-temp {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--cg-text-muted);
-}
-.cg-cc-thresh-time {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--cg-text);
-  margin: 0.15rem 0;
-}
-.cg-cc-thresh-label {
-  font-size: 0.74rem;
-  color: var(--cg-text-muted);
-  line-height: 1.25;
-}
-.cg-cc-delta {
-  margin-left: auto;
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--cg-green, #174D36);
-}
-@media (max-width: 640px) {
-  .cg-cc-thresholds {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* Fridge Card */
 .cg-fridge-card {
   display: none;
@@ -1322,7 +1256,34 @@ body.show-other-hazards .cg-cat-pill.other-hazard { display: inline-flex; }
   margin-top: 0.5rem;
 }
 
-/* Elderly-friendly large targets & readable details */
+/* Elderly-friendly large targets, readable base font, and visible focus */
+html {
+  font-size: 18px;
+}
+.cg-winter-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.cg-winter-banner-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.cg-winter-banner-text {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.cg-btn-sm {
+  min-height: 44px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.88rem;
+}
+:focus-visible {
+  outline: 3px solid var(--cg-forest, #174D36);
+  outline-offset: 2px;
+}
 .cg-btn,
 .cg-select,
 .cg-input {
