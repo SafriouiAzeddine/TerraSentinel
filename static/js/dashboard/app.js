@@ -529,10 +529,19 @@
     document.getElementById('btn-sidebar-toggle').addEventListener('click', () => {
       sidebar.classList.toggle('open');
       backdrop.classList.toggle('open');
+      if (leafletMap) setTimeout(() => leafletMap.invalidateSize(), 260);
     });
     backdrop.addEventListener('click', () => {
       sidebar.classList.remove('open');
       backdrop.classList.remove('open');
+      if (leafletMap) setTimeout(() => leafletMap.invalidateSize(), 260);
+    });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (!leafletMap) return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => leafletMap.invalidateSize(), 150);
     });
 
     // Map category pills sync with Global Filter Bar

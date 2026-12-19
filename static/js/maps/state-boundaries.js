@@ -19,30 +19,59 @@ window.ClimaGuardStateLayer = (function () {
     const mode = window.ClimaGuardState.mapMode;
     const isSelected = window.ClimaGuardState.state === abbr;
 
-    let fillColor = '#cbd5e1';
+    let fillColor = 'rgba(203, 213, 225, 0.25)';
+    let score = null;
+    let hasData = false;
     if (mode === 'predicted') {
       const p = predByAbbr[abbr];
-      fillColor = p ? getColorForScore(p.peak_risk_score, 'predicted') : '#cbd5e1';
+      if (p) {
+        score = p.peak_risk_score;
+        fillColor = getColorForScore(score, 'predicted');
+        hasData = score !== null && score !== undefined;
+      }
     } else if (mode === 'risk') {
       const s = statsByAbbr[abbr];
-      fillColor = s ? getColorForScore(s.high_risk_rate, 'risk') : '#e2e8f0';
+      if (s) {
+        score = s.high_risk_rate;
+        fillColor = getColorForScore(score, 'risk');
+        hasData = true;
+      }
     } else {
       const s = statsByAbbr[abbr];
-      fillColor = s ? getColorForScore(s.avg_severity, 'observed') : '#e2e8f0';
+      if (s) {
+        score = s.avg_severity;
+        fillColor = getColorForScore(score, 'observed');
+        hasData = true;
+      }
     }
 
-    // States under an active NWS winter alert get a red/amber outline,
-    // whatever the fill mode is.
+    // Keep satellite terrain visible beneath semi-transparent risk overlays.
+    const isHighOrCritical = score !== null && score >= 0.40;
+    const fillOpacity = !hasData
+      ? 0.14
+      : isSelected
+        ? 0.58
+        : isHighOrCritical
+          ? 0.48
+          : 0.36;
+
+    // Active NWS winter alert states get a crisp warning border.
     const winterAlert = winterAlertsByAbbr[abbr];
+    const borderColor = winterAlert
+      ? (winterAlert.level === 'red' ? '#FF4D4F' : '#FFA940')
+      : isSelected
+        ? '#FFFFFF'
+        : (score !== null && score >= 0.65)
+          ? '#E0F2FE'
+          : 'rgba(255, 255, 255, 0.82)';
+
     return {
       fillColor,
-      weight: winterAlert ? 3.2 : (isSelected ? 2.8 : 1.1),
-      opacity: 1,
-      color: winterAlert
-        ? (winterAlert.level === 'red' ? '#D83A32' : '#EF8B28')
-        : (isSelected ? '#0f172a' : '#ffffff'),
-      dashArray: mode === 'predicted' ? '4 2' : null,
-      fillOpacity: isSelected ? 0.8 : 0.68,
+      weight: winterAlert ? 2.8 : (isSelected ? 2.6 : 1.15),
+      opacity: 0.95,
+      color: borderColor,
+      dashArray: mode === 'predicted' ? '4 3' : null,
+      fillOpacity,
     };
   }
 
@@ -69,18 +98,19 @@ window.ClimaGuardStateLayer = (function () {
 
         featureLayer.on({
           mouseover: (e) => {
-            e.target.setStyle({ weight: 2.5, color: '#0f172a', fillOpacity: 0.85 });
+            e.target.setStyle({ weight: 2.4, color: '#FFFFFF', fillOpacity: 0.62 });
           },
           mouseout: (e) => {
-            layer.resetStyle(e.target);
+            if (e.target.feature) e.target.setStyle(styleFeature(e.target.feature));
           },
           click: () => {
-            map.fitBounds(featureLayer.getBounds(), { padding: [20, 20], maxZoom: 7 });
+            map.fitBounds(featureLayer.getBounds(), { padding: [24, 24], maxZoom: 7 });
             if (onStateClick) onStateClick(abbr, name);
           },
         });
 
         featureLayer.bindTooltip(() => buildTooltipHtml(abbr, name), { sticky: true });
+        featureLayer.bindPopup(() => `<div class="cg-map-popup">${buildTooltipHtml(abbr, name)}</div>`);
       },
     }).addTo(map);
   }

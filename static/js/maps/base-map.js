@@ -1,12 +1,16 @@
 /**
- * ClimaGuard USA — Base Leaflet Map (USA-Only Vector Canvas)
+ * ClimaGuard USA — Base Leaflet Map (Esri World Imagery Satellite + Labels)
  *
- * Uses US Census / ClimaGuard state, county, and city polygons on a plain
- * dashboard-palette background with no world tile layer, so no other country
- * is ever visible and offline mode works with cached state shapes.
+ * Uses Esri World Imagery for realistic satellite terrain across the entire
+ * United States (CONUS, Alaska, Hawaii) paired with Esri World Boundaries and
+ * Places labels rendered above the semi-transparent risk choropleth.
+ * Falls back gracefully to US Census GeoJSON polygons when offline.
  */
 window.ClimaGuardBaseMap = (function () {
   let map = null;
+  let satelliteLayer = null;
+  let labelsLayer = null;
+  let tileErrorCount = 0;
 
   const CONUS_BOUNDS = [
     [24.4, -125.0],
@@ -25,9 +29,67 @@ window.ClimaGuardBaseMap = (function () {
     [73.0, -64.0],
   ];
 
+  const ESRI_SATELLITE_URL =
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  const ESRI_LABELS_URL =
+    'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
+  const ESRI_ATTRIBUTION =
+    'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, GIS User Community';
+
   function fitBoundsSafe(bounds) {
     if (!map) return;
-    map.fitBounds(bounds, { padding: [12, 12], animate: true });
+    map.fitBounds(bounds, { padding: [16, 16], animate: true });
+  }
+
+  function showTileError() {
+    const banner = document.getElementById('map-tile-error-banner');
+    if (banner) banner.style.display = 'flex';
+  }
+
+  function hideTileError() {
+    const banner = document.getElementById('map-tile-error-banner');
+    if (banner) banner.style.display = 'none';
+  }
+
+  function addTileLayers() {
+    if (!map) return;
+    if (satelliteLayer && map.hasLayer(satelliteLayer)) map.removeLayer(satelliteLayer);
+    if (labelsLayer && map.hasLayer(labelsLayer)) map.removeLayer(labelsLayer);
+    tileErrorCount = 0;
+
+    satelliteLayer = L.tileLayer(ESRI_SATELLITE_URL, {
+      attribution: ESRI_ATTRIBUTION,
+      maxZoom: 18,
+      minZoom: 3,
+      crossOrigin: true,
+    });
+
+    satelliteLayer.on('tileerror', () => {
+      tileErrorCount += 1;
+      if (tileErrorCount >= 4) showTileError();
+    });
+    satelliteLayer.on('tileload', () => {
+      if (tileErrorCount > 0) {
+        tileErrorCount = 0;
+        hideTileError();
+      }
+    });
+
+    satelliteLayer.addTo(map);
+
+    if (!map.getPane('labelsPane')) {
+      const pane = map.createPane('labelsPane');
+      pane.style.zIndex = 450;
+      pane.style.pointerEvents = 'none';
+    }
+
+    labelsLayer = L.tileLayer(ESRI_LABELS_URL, {
+      pane: 'labelsPane',
+      maxZoom: 18,
+      minZoom: 3,
+      opacity: 0.9,
+      crossOrigin: true,
+    }).addTo(map);
   }
 
   function init() {
@@ -37,12 +99,10 @@ window.ClimaGuardBaseMap = (function () {
     if (!container || !window.L) return null;
     if (container._leaflet_id) return null;
 
-    // Ensure any legacy tile error banner stays hidden (no external tiles used).
-    const banner = document.getElementById('map-tile-error-banner');
-    if (banner) banner.style.display = 'none';
+    hideTileError();
 
     map = L.map(container, {
-      center: [38.8, -96.5],
+      center: [39.5, -98.35],
       zoom: 4,
       minZoom: 3,
       maxZoom: 18,
@@ -57,12 +117,20 @@ window.ClimaGuardBaseMap = (function () {
       map.attributionControl.setPrefix('US Census TIGER / ClimaGuard USA');
     }
 
+    addTileLayers();
     fitBoundsSafe(CONUS_BOUNDS);
 
     const akBtn = document.getElementById('btn-map-fit-ak');
     const hiBtn = document.getElementById('btn-map-fit-hi');
+    const retryBtn = document.getElementById('btn-retry-map-tiles');
     if (akBtn) akBtn.addEventListener('click', () => fitBoundsSafe(ALASKA_BOUNDS));
     if (hiBtn) hiBtn.addEventListener('click', () => fitBoundsSafe(HAWAII_BOUNDS));
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => {
+        hideTileError();
+        addTileLayers();
+      });
+    }
 
     return map;
   }
@@ -70,10 +138,13 @@ window.ClimaGuardBaseMap = (function () {
   return {
     init,
     getMap: () => map,
-    getActiveProvider: () => 'US Vector Polygons (No World Tiles)',
+    getActiveProvider: () => 'Esri World Imagery + Reference Labels',
     resetView: () => fitBoundsSafe(CONUS_BOUNDS),
     fitAlaska: () => fitBoundsSafe(ALASKA_BOUNDS),
     fitHawaii: () => fitBoundsSafe(HAWAII_BOUNDS),
-    retry: () => {},
+    retry: () => {
+      hideTileError();
+      addTileLayers();
+    },
   };
 })();

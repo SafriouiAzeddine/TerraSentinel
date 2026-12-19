@@ -23,17 +23,27 @@ window.ClimaGuardCountyLayer = (function () {
     layer = L.geoJSON(geo, {
       style: {
         fillColor: palette.moderate,
-        weight: 1.2,
-        color: palette.critical,
-        fillOpacity: 0.24,
+        weight: 0.9,
+        opacity: 0.85,
+        color: 'rgba(255, 255, 255, 0.72)',
+        fillOpacity: 0.16,
       },
       onEachFeature: (feature, featureLayer) => {
         const p = feature.properties || {};
         const name = p.NAME || p.county_fips || 'County';
-        featureLayer.bindTooltip(`<strong>${name} County</strong> (${p.state_abbr || stateAbbr})`, { sticky: true });
+        const st = p.state_abbr || stateAbbr;
+        const cat = window.ClimaGuardState.category || 'snowfall';
+        featureLayer.bindTooltip(`<strong>${name} County</strong> (${st})`, { sticky: true });
+        featureLayer.bindPopup(
+          `<div class="cg-map-popup">` +
+          `<strong>${name} County (${st})</strong>` +
+          `<div>Layer: County Boundary</div>` +
+          `<div>Phenomenon: ${cat}</div>` +
+          `</div>`
+        );
         featureLayer.on('click', () => {
-          map.fitBounds(featureLayer.getBounds(), { padding: [20, 20], maxZoom: 10 });
-          if (onCountyClick) onCountyClick(name, p.state_abbr || stateAbbr);
+          map.fitBounds(featureLayer.getBounds(), { padding: [24, 24], maxZoom: 10 });
+          if (onCountyClick) onCountyClick(name, st);
         });
       },
     }).addTo(map);

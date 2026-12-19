@@ -12,7 +12,7 @@
  *   stale as if they were current; the UI falls back to the saved plan
  *   and says so.
  */
-const CACHE_NAME = 'climaguard-winter-v8';
+const CACHE_NAME = 'climaguard-winter-v10';
 
 const APP_SHELL = [
   '/',

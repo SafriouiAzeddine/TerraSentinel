@@ -33,17 +33,25 @@ window.ClimaGuardCityLayer = (function () {
     layer = L.geoJSON(data, {
       style: {
         fillColor: palette.high,
-        weight: 1.8,
-        color: palette.critical,
-        fillOpacity: 0.28,
+        weight: 1.5,
+        opacity: 0.9,
+        dashArray: '4 3',
+        color: '#E6F7FF',
+        fillOpacity: 0.18,
       },
       onEachFeature: (feature, featureLayer) => {
         const p = feature.properties || {};
         const cityName = p.city_name || p.NAME || 'Municipality';
         const stAbbr = p.state_abbr || stateAbbr || '';
         featureLayer.bindTooltip(`<strong>${cityName}</strong> (${stAbbr})<br>Municipal Boundary`, { sticky: true });
+        featureLayer.bindPopup(
+          `<div class="cg-map-popup">` +
+          `<strong>${cityName} (${stAbbr})</strong>` +
+          `<div>Municipal Boundary (US Census TIGERweb)</div>` +
+          `</div>`
+        );
         featureLayer.on('click', () => {
-          map.fitBounds(featureLayer.getBounds(), { padding: [20, 20], maxZoom: 12 });
+          map.fitBounds(featureLayer.getBounds(), { padding: [24, 24], maxZoom: 12 });
           if (onCityClick) onCityClick(cityName, stAbbr);
         });
       },
