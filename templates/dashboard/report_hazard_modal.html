@@ -1,0 +1,92 @@
+<!-- Report a Hazard Modal -->
+<div id="report-hazard-modal" class="cg-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rh-modal-title" style="display:none;">
+  <div class="cg-modal-dialog">
+    <div class="cg-modal-header">
+      <div>
+        <h2 id="rh-modal-title" style="margin:0;color:var(--cg-forest);font-size:1.15rem;">Report a Hazard</h2>
+        <div style="font-size:0.78rem;color:var(--cg-text-muted);">Share a real-time weather or environmental hazard with the community.</div>
+      </div>
+      <button type="button" id="rh-close-btn" class="cg-icon-btn" aria-label="Close report dialog">&times;</button>
+    </div>
+
+    <form id="rh-form" class="cg-modal-body" enctype="multipart/form-data">
+      <div class="cg-field" style="margin-bottom:0.85rem;">
+        <label>1. Hazard Type</label>
+        <div class="cg-rh-type-grid" id="rh-type-grid" role="radiogroup" aria-label="Hazard type">
+          <button type="button" class="cg-rh-type-btn active" data-type="flood">💧 Flood</button>
+          <button type="button" class="cg-rh-type-btn" data-type="storm">⛈ Storm</button>
+          <button type="button" class="cg-rh-type-btn" data-type="heavy_rainfall">🌧 Heavy Rain</button>
+          <button type="button" class="cg-rh-type-btn" data-type="heavy_snowfall">❄ Heavy Snow</button>
+          <button type="button" class="cg-rh-type-btn" data-type="earthquake">🌎 Earthquake</button>
+          <button type="button" class="cg-rh-type-btn" data-type="other">⚠ Other Hazard</button>
+        </div>
+        <input type="hidden" id="rh-hazard-type" value="flood">
+      </div>
+
+      <div class="cg-field" style="margin-bottom:0.85rem;">
+        <label>2. User-Reported Severity</label>
+        <div class="cg-rh-sev-grid" role="radiogroup" aria-label="Danger severity">
+          <button type="button" class="cg-rh-sev-btn cg-sev-low" data-sev="low">
+            <strong>Low</strong>
+            <span>Minor local impact</span>
+          </button>
+          <button type="button" class="cg-rh-sev-btn cg-sev-moderate active" data-sev="moderate">
+            <strong>Moderate</strong>
+            <span>Caution recommended</span>
+          </button>
+          <button type="button" class="cg-rh-sev-btn cg-sev-high" data-sev="high">
+            <strong>High</strong>
+            <span>Severe / avoid area</span>
+          </button>
+        </div>
+        <input type="hidden" id="rh-severity" value="moderate">
+      </div>
+
+      <div class="cg-field" style="margin-bottom:0.85rem;">
+        <label>3. Exact Location</label>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.45rem;">
+          <button type="button" id="rh-use-gps" class="cg-btn cg-btn-sm">📍 Use My Current Location</button>
+          <input type="text" id="rh-loc-search" class="cg-input" placeholder="Search street, city, or ZIP code..." style="flex:1 1 200px;">
+          <button type="button" id="rh-btn-search" class="cg-btn cg-btn-sm">Search</button>
+        </div>
+        <div id="rh-picker-map" style="height:210px;border-radius:8px;border:1px solid var(--cg-border);background:#1B3144;"></div>
+        <div id="rh-loc-status" style="font-size:0.76rem;color:var(--cg-text-muted);margin-top:0.35rem;">
+          Click on the map, search a place, or use GPS to set the exact hazard location.
+        </div>
+        <input type="hidden" id="rh-lat">
+        <input type="hidden" id="rh-lon">
+        <input type="hidden" id="rh-address">
+        <input type="hidden" id="rh-city">
+        <input type="hidden" id="rh-county">
+        <input type="hidden" id="rh-state">
+        <input type="hidden" id="rh-zip">
+      </div>
+
+      <div class="cg-field" style="margin-bottom:0.85rem;">
+        <label for="rh-description">4. Description (optional)</label>
+        <textarea id="rh-description" class="cg-input" rows="2" maxlength="1000" style="height:auto;padding:0.5rem 0.7rem;" placeholder="e.g., Water covering the road, downed trees, icy bridge..."></textarea>
+      </div>
+
+      <div class="cg-field" style="margin-bottom:0.85rem;">
+        <label for="rh-media-input">5. Photo or Video Evidence (optional, up to 4 files)</label>
+        <input type="file" id="rh-media-input" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,.mov" multiple class="cg-input" style="padding:0.4rem;">
+        <div id="rh-media-preview" class="cg-rh-preview-row"></div>
+      </div>
+
+      <div id="rh-progress-wrap" style="display:none;margin-bottom:0.75rem;">
+        <div class="cg-progress-track"><div id="rh-progress-bar" class="cg-progress-fill" style="width:0%;"></div></div>
+      </div>
+
+      <div id="rh-feedback" style="font-size:0.82rem;margin-bottom:0.75rem;"></div>
+
+      <div style="font-size:0.72rem;color:var(--cg-text-muted);margin-bottom:0.75rem;">
+        Community reports are user-submitted observations and do not replace official emergency warnings. In an emergency, call 911.
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+        <button type="button" id="rh-cancel-btn" class="cg-btn">Cancel</button>
+        <button type="submit" id="rh-submit-btn" class="cg-btn cg-btn-primary">Submit Report</button>
+      </div>
+    </form>
+  </div>
+</div>

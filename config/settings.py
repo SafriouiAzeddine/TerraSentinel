@@ -79,6 +79,7 @@ INSTALLED_APPS = [
     'apps.historical_analysis',
     'apps.news',
     'apps.storm_plan',
+    'apps.community_alerts',
     'apps.dashboard',
 ]
 
@@ -163,6 +164,8 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
     'staticfiles': {

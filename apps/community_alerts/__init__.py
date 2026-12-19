@@ -1,0 +1,1 @@
+"""ClimaGuard Community Alerts app."""

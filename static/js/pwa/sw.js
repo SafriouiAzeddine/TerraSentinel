@@ -12,7 +12,7 @@
  *   stale as if they were current; the UI falls back to the saved plan
  *   and says so.
  */
-const CACHE_NAME = 'climaguard-winter-v10';
+const CACHE_NAME = 'climaguard-winter-v12';
 
 const APP_SHELL = [
   '/',
@@ -36,6 +36,7 @@ const APP_SHELL = [
   '/static/js/alerts/winter-alerts.js',
   '/static/js/vendor/qrcode.min.js',
   '/static/js/storm-plan/storm-plan.js',
+  '/static/js/community-alerts/community-alerts.js',
   '/static/js/pwa/register.js',
 ];
 

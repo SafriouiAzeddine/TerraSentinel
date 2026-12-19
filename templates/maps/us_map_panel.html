@@ -1,22 +1,20 @@
 <section class="cg-card" id="map-section">
-  <div class="cg-card-header">
-    <div>
-      <h2 class="cg-card-title">United States Environmental Intelligence Map</h2>
-      <div class="cg-breadcrumb" id="geo-breadcrumb">
-        <button type="button" data-level="us">United States</button>
-      </div>
+  <div class="cg-map-toolbar" style="border-bottom: 1px solid var(--cg-border); background: var(--cg-card-alt);">
+    <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center;" role="group" aria-label="Data source filter">
+      <span style="font-size: 0.72rem; font-weight: 700; color: var(--cg-text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-right: 0.25rem;">Source:</span>
+      <button type="button" class="cg-mode-btn cg-source-btn" data-source-mode="official">Official Climate Data</button>
+      <button type="button" class="cg-mode-btn cg-source-btn" data-source-mode="community">Community Reports</button>
+      <button type="button" class="cg-mode-btn cg-source-btn active" data-source-mode="combined">Combined View</button>
     </div>
-    <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;" role="group" aria-label="Map layer mode">
-      <button type="button" class="cg-mode-btn active" data-map-mode="observed">Historical Observations</button>
-      <button type="button" class="cg-mode-btn" data-map-mode="risk">Historical Risk</button>
-      <button type="button" class="cg-mode-btn" data-map-mode="predicted">Next 7 Days</button>
+    <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+      <button type="button" class="cg-btn cg-btn-primary cg-btn-sm" data-open-report-modal>+ Report a Hazard</button>
     </div>
   </div>
 
   <div class="cg-map-toolbar">
     <div class="cg-cat-pills" id="map-category-pills" role="group" aria-label="Environmental category layers">
       {% for slug, cat in categories.items %}
-      <button type="button" class="cg-cat-pill {% if forloop.first %}active{% endif %}{% if slug in other_slugs %} other-hazard{% endif %}" data-cat="{{ slug }}">{{ cat.name }}</button>
+      <button type="button" class="cg-cat-pill {% if forloop.first %}active{% endif %}" data-cat="{{ slug }}">{{ cat.name }}</button>
       {% endfor %}
     </div>
     <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
@@ -40,6 +38,20 @@
         <span><span class="cg-legend-dot" id="legend-dot-high" style="background: #EF8B28;"></span>High</span>
         <span><span class="cg-legend-dot" id="legend-dot-critical" style="background: #D83A32;"></span>Critical</span>
       </div>
+    </div>
+  </div>
+
+  <div class="cg-card-header" style="border-top: 1px solid var(--cg-border); border-bottom: 1px solid var(--cg-border);">
+    <div>
+      <h2 class="cg-card-title">United States Environmental Intelligence Map</h2>
+      <div class="cg-breadcrumb" id="geo-breadcrumb">
+        <button type="button" data-level="us">United States</button>
+      </div>
+    </div>
+    <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;" role="group" aria-label="Map layer mode">
+      <button type="button" class="cg-mode-btn active" data-map-mode="observed">Historical Observations</button>
+      <button type="button" class="cg-mode-btn" data-map-mode="risk">Historical Risk</button>
+      <button type="button" class="cg-mode-btn" data-map-mode="predicted">Next 7 Days</button>
     </div>
   </div>
 

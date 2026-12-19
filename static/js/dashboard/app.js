@@ -10,9 +10,8 @@
     map: 'Intelligence Map Explorer',
     historical: 'Historical Climate Analysis',
     predictions: 'Predictions & 7-Day Forecasts',
-    risk: 'National Risk Assessment',
     news: 'Weather News & Alerts',
-    reports: 'Reports & Model Governance',
+    community: 'Community Alerts',
     settings: 'Platform Settings & Preferences',
   };
 
@@ -157,7 +156,6 @@
 
     renderEventsTable(data.recent_events || []);
     renderPriorityRiskAreas(data.map_states || [], data.category_meta);
-    renderRiskLeaderboard(data.map_states || []);
     renderAIIntelligencePanel();
   }
 
@@ -232,28 +230,6 @@
             <div style="font-size: 0.71rem; color: var(--cg-text-muted); margin-top: 2px;" class="tabular-nums">${(s.high_risk_rate * 100).toFixed(1)}% rate</div>
           </div>
         </div>
-      `)
-      .join('');
-  }
-
-  function renderRiskLeaderboard(mapStates) {
-    const tbody = document.getElementById('risk-leaderboard-body');
-    if (!mapStates || !mapStates.length) {
-      tbody.innerHTML = '<tr><td colspan="6" class="cg-empty-state">No state risk records for selected filter.</td></tr>';
-      return;
-    }
-    const cat = window.ClimaGuardState.category;
-    const sorted = [...mapStates].sort((a, b) => b.high_risk_rate - a.high_risk_rate);
-    tbody.innerHTML = sorted
-      .map((s) => `
-        <tr>
-          <td><strong>${s.state_name}</strong> (${s.state_abbr})</td>
-          <td class="tabular-nums">${fmtNum(s.total_records)}</td>
-          <td class="tabular-nums">${fmtNum(s.high_risk_events)}</td>
-          <td class="tabular-nums">${(s.high_risk_rate * 100).toFixed(2)}%</td>
-          <td class="tabular-nums">${s.avg_severity.toFixed(3)}</td>
-          <td>${riskBadgeFromScore(cat, s.high_risk_rate)}</td>
-        </tr>
       `)
       .join('');
   }
@@ -453,69 +429,6 @@
       .join('');
   }
 
-  async function loadGovernanceTables() {
-    const [qResp, mResp] = await Promise.all([
-      fetch('/api/historical/quality-reports/'),
-      fetch('/api/predictions/models/'),
-    ]);
-    const qData = await qResp.json();
-    const mData = await mResp.json();
-
-    const qBody = document.getElementById('quality-reports-body');
-    const reports = Object.values(qData.reports || {});
-    qBody.innerHTML = reports
-      .map((r) => {
-        const minBadge = r.meets_100k_minimum
-          ? '<span class="cg-badge badge-low">PASS (&ge;100k)</span>'
-          : '<span class="cg-badge badge-neutral">Pending</span>';
-        const range = r.date_range && r.date_range.min_date ? `${r.date_range.min_date} .. ${r.date_range.max_date}` : '—';
-        return `
-          <tr>
-            <td><strong>${r.category}</strong></td>
-            <td class="tabular-nums">${fmtNum(r.cleaned_record_count)}</td>
-            <td class="tabular-nums">${range}</td>
-            <td>${minBadge}</td>
-          </tr>
-        `;
-      })
-      .join('');
-
-    const mBody = document.getElementById('prediction-status-body');
-    const models = mData.models || {};
-    mBody.innerHTML = Object.entries(models)
-      .map(([cat, info]) => {
-        const statusBadge = info.trained
-          ? '<span class="cg-badge badge-low">Ready</span>'
-          : '<span class="cg-badge badge-moderate">Unavailable</span>';
-        const metricText = info.trained ? `${info.primary_metric}=${info.primary_metric_value}` : '—';
-        return `
-          <tr>
-            <td><strong>${cat}</strong></td>
-            <td>${info.version || '—'}</td>
-            <td class="tabular-nums">${metricText}</td>
-            <td>${statusBadge}</td>
-          </tr>
-        `;
-      })
-      .join('');
-  }
-
-  function exportFilteredCsv() {
-    const events = (lastDashboardData && lastDashboardData.recent_events) || [];
-    if (!events.length) return;
-    const headers = ['date', 'state_abbr', 'state_name', 'city_name', 'event_type', 'risk_label', 'severity_score', 'primary_metric'];
-    const lines = [headers.join(',')].concat(
-      events.map((e) => headers.map((h) => `"${String(e[h] ?? '').replace(/"/g, '""')}"`).join(','))
-    );
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `climaguard_${window.ClimaGuardState.category}_events.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
   function bindNavigationAndChrome() {
     document.querySelectorAll('#sidebar-nav .cg-nav-item, [data-jump-view]').forEach((el) => {
       el.addEventListener('click', () => {
@@ -586,19 +499,7 @@
       profDrop.classList.remove('open');
     });
 
-    // "Other hazards" toggle: winter categories are shown by default,
-    // drought/floods/heatwaves/precipitation stay behind this toggle.
-    const otherToggle = document.getElementById('toggle-other-hazards');
-    if (otherToggle) {
-      otherToggle.addEventListener('click', () => {
-        const show = document.body.classList.toggle('show-other-hazards');
-        otherToggle.setAttribute('aria-expanded', String(show));
-        otherToggle.textContent = show ? 'Hide other hazards' : 'Show other hazards';
-      });
-    }
-
-    // Export CSV & Settings
-    document.getElementById('btn-export-csv').addEventListener('click', exportFilteredCsv);
+    // Settings
     const savedDefault = localStorage.getItem('cg_default_category');
     if (savedDefault) {
       document.getElementById('setting-default-cat').value = savedDefault;
@@ -665,7 +566,6 @@
     }
 
     await window.ClimaGuardFilters.init();
-    await Promise.allSettled([loadGovernanceTables()]);
   });
 
   window.ClimaGuardApp = { switchView };

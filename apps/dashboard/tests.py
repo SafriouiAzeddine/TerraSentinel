@@ -21,6 +21,8 @@ class ClimaGuardPlatformTests(TestCase):
         self.assertNotIn("cold-clock", nav_views)
         self.assertNotIn("ghost-storm", nav_views)
         self.assertNotIn("categories", nav_views)
+        self.assertNotIn("risk", nav_views)
+        self.assertNotIn("reports", nav_views)
         for view_id in nav_views:
             self.assertIn(f'id="view-{view_id}"', html)
 

@@ -158,15 +158,6 @@
           <span>Predictions &amp; Forecasts</span>
         </button>
 
-        <button type="button" class="cg-nav-item" data-view="risk">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-            <line x1="12" y1="9" x2="12" y2="13"/>
-            <line x1="12" y1="17" x2="12.01" y2="17"/>
-          </svg>
-          <span>Risk Assessment</span>
-        </button>
-
         <button type="button" class="cg-nav-item" data-view="responder">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -185,14 +176,12 @@
           <span>Weather News</span>
         </button>
 
-        <button type="button" class="cg-nav-item" data-view="reports">
+        <button type="button" class="cg-nav-item" data-view="community">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <circle cx="12" cy="11" r="3"/>
           </svg>
-          <span>Reports &amp; Analytics</span>
+          <span>Community Alerts</span>
         </button>
 
         <button type="button" class="cg-nav-item" data-view="settings">
@@ -289,33 +278,48 @@
         </div>
 
 
-        <!-- User Profile -->
+        <!-- User Account -->
 
         <div class="cg-dropdown-wrap">
-
-          <button type="button" class="cg-profile-pill" id="btn-profile-toggle" aria-label="User profile menu">
-
-            <span class="cg-avatar">EA</span>
-            <span>Analyst</span>
-
+          {% if request.user.is_authenticated %}
+          <button type="button" class="cg-profile-pill" id="btn-profile-toggle" aria-label="User account menu">
+            <span class="cg-avatar">{{ request.user.username|slice:":2"|upper }}</span>
+            <span>{{ request.user.username }}</span>
           </button>
 
           <div class="cg-dropdown-menu" id="profile-dropdown" style="width:210px;">
-
-            <div style="font-weight:700;font-size:0.82rem;color:var(--cg-forest);">
-              Environmental Analyst
+            <div style="font-weight:700;font-size:0.84rem;color:var(--cg-forest);">
+              {{ request.user.username }}
             </div>
-
             <div style="font-size:0.74rem;color:var(--cg-text-muted);margin-bottom:0.6rem;">
-              ClimaGuard USA Operations
+              ClimaGuard Community Member
             </div>
-
-            <button type="button" class="cg-btn" style="width:100%;height:32px;font-size:0.78rem;" data-jump-view="settings">
-              Platform Settings
-            </button>
-
+            <a href="{% url 'my-reports' %}" class="cg-btn cg-btn-primary" style="width:100%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:0.4rem;">
+              My Reports
+            </a>
+            <form method="post" action="{% url 'logout' %}" style="margin:0;">
+              {% csrf_token %}
+              <button type="submit" class="cg-btn" style="width:100%;">Logout</button>
+            </form>
           </div>
+          {% else %}
+          <button type="button" class="cg-profile-pill" id="btn-profile-toggle" aria-label="Account menu">
+            <span class="cg-avatar">CG</span>
+            <span>Account</span>
+          </button>
 
+          <div class="cg-dropdown-menu" id="profile-dropdown" style="width:210px;">
+            <div style="font-size:0.76rem;color:var(--cg-text-muted);margin-bottom:0.6rem;">
+              Sign in to report hazards and confirm alerts.
+            </div>
+            <a href="{% url 'login' %}" class="cg-btn cg-btn-primary" style="width:100%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:0.4rem;">
+              Login
+            </a>
+            <a href="{% url 'register' %}" class="cg-btn" style="width:100%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
+              Create Account
+            </a>
+          </div>
+          {% endif %}
         </div>
 
       </div>
@@ -388,12 +392,6 @@
           </select>
         </div>
 
-
-        <div class="cg-field">
-          <label for="toggle-other-hazards">Other hazards</label>
-          <button type="button" id="toggle-other-hazards" class="cg-btn" style="width:100%;"
-                  aria-expanded="false">Show other hazards</button>
-        </div>
 
         <div class="cg-field">
           <button type="button" id="btn-reset-filters" class="cg-btn" style="width:100%;">
@@ -933,75 +931,6 @@
 
 
       <!-- ==========================================
-           VIEW 6: RISK ASSESSMENT
-      =========================================== -->
-
-      <div id="view-risk" class="cg-view-section">
-
-        <div class="cg-page-header">
-
-          <div>
-
-            <h1 class="cg-page-title">
-              National Risk Assessment
-            </h1>
-
-            <p class="cg-page-subtitle">
-              State-by-state environmental risk ranking, severity distribution, and high-risk concentration.
-            </p>
-
-          </div>
-
-        </div>
-
-
-        <div class="cg-card">
-
-          <div class="cg-card-header">
-
-            <h2 class="cg-card-title">
-              State Risk Leaderboard (Filtered)
-            </h2>
-
-          </div>
-
-
-          <div class="cg-card-body cg-table-wrap">
-
-            <table class="cg-table">
-
-              <thead>
-                <tr>
-                  <th>State</th>
-                  <th>Total Records</th>
-                  <th>High-Risk Events</th>
-                  <th>High-Risk Rate</th>
-                  <th>Avg Severity</th>
-                  <th>Risk Tier</th>
-                </tr>
-              </thead>
-
-
-              <tbody id="risk-leaderboard-body">
-
-                <tr>
-                  <td colspan="6" class="cg-empty-state">
-                    Loading risk assessment...
-                  </td>
-                </tr>
-
-              </tbody>
-
-            </table>
-
-          </div>
-
-        </div>
-
-      </div>
-
-
-      <!-- ==========================================
            VIEW 7: ENVIRONMENTAL NEWS
       =========================================== -->
 
@@ -1034,128 +963,6 @@
 
 
       <!-- ==========================================
-           VIEW 8: REPORTS & ANALYTICS
-      =========================================== -->
-
-      <div id="view-reports" class="cg-view-section">
-
-        <div class="cg-page-header">
-
-          <div>
-
-            <h1 class="cg-page-title">
-              Reports &amp; Prediction Status
-            </h1>
-
-            <p class="cg-page-subtitle">
-              Data quality checks and prediction status by hazard.
-            </p>
-
-          </div>
-
-          <button type="button" id="btn-export-csv" class="cg-btn cg-btn-primary">
-            Export Filtered Events (CSV)
-          </button>
-
-        </div>
-
-
-        <div class="cg-two-col">
-
-
-          <!-- DATASET QUALITY -->
-
-          <div class="cg-card">
-
-            <div class="cg-card-header">
-
-              <h2 class="cg-card-title">
-                Dataset Quality &amp; 100k Verification
-              </h2>
-
-            </div>
-
-
-            <div class="cg-card-body cg-table-wrap">
-
-              <table class="cg-table">
-
-                <thead>
-                  <tr>
-                    <th>Category</th>
-                    <th>Cleaned Records</th>
-                    <th>Date Range</th>
-                    <th>100k Min</th>
-                  </tr>
-                </thead>
-
-
-                <tbody id="quality-reports-body">
-
-                  <tr>
-                    <td colspan="4" class="cg-empty-state">
-                      Loading data quality reports...
-                    </td>
-                  </tr>
-
-                </tbody>
-
-              </table>
-
-            </div>
-
-          </div>
-
-
-          <!-- PREDICTION STATUS -->
-
-          <div class="cg-card">
-
-            <div class="cg-card-header">
-
-              <h2 class="cg-card-title">
-                Prediction status
-              </h2>
-
-            </div>
-
-
-            <div class="cg-card-body cg-table-wrap">
-
-              <table class="cg-table">
-
-                <thead>
-                  <tr>
-                    <th>Category</th>
-                    <th>Version</th>
-                    <th>Quality Metric</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-
-
-                <tbody id="prediction-status-body">
-
-                  <tr>
-                    <td colspan="4" class="cg-empty-state">
-                      Checking prediction status...
-                    </td>
-                  </tr>
-
-                </tbody>
-
-              </table>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-
-
-      <!-- ==========================================
            VIEW: MY STORM PLAN
       =========================================== -->
 
@@ -1175,6 +982,22 @@
 
         {% include "dashboard/storm_plan_panel.html" %}
 
+      </div>
+
+
+      <!-- ==========================================
+           VIEW: COMMUNITY ALERTS
+      =========================================== -->
+
+      <div id="view-community" class="cg-view-section">
+        <div class="cg-page-header">
+          <div>
+            <h1 class="cg-page-title">Community Alerts</h1>
+            <p class="cg-page-subtitle">Real-time user-reported hazards with community confirmations.</p>
+          </div>
+          <button type="button" class="cg-btn cg-btn-primary" data-open-report-modal>+ Report a Hazard</button>
+        </div>
+        {% include "dashboard/community_alerts_panel.html" %}
       </div>
 
 
@@ -1390,7 +1213,19 @@
 
 <script src="{% static 'js/vendor/qrcode.min.js' %}"></script>
 
+{% include "dashboard/report_hazard_modal.html" %}
+
+<script>
+  window.CLIMAGUARD_AUTH = {
+    isAuthenticated: {% if request.user.is_authenticated %}true{% else %}false{% endif %},
+    username: "{{ request.user.username|default:''|escapejs }}",
+    loginUrl: "{% url 'login' %}",
+  };
+</script>
+
 <script src="{% static 'js/storm-plan/storm-plan.js' %}"></script>
+
+<script src="{% static 'js/community-alerts/community-alerts.js' %}"></script>
 
 <script src="{% static 'js/pwa/register.js' %}"></script>
 

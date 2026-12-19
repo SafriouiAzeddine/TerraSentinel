@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — ClimaGuard USA</title>
+  <link rel="icon" href="{% static 'icons/icon-192.png' %}">
+  <link rel="stylesheet" href="{% static 'css/climaguard.css' %}">
+</head>
+<body class="cg-auth-page">
+  <main class="cg-auth-card">
+    <a href="/" class="cg-auth-brand">ClimaGuard USA</a>
+    <h1 class="cg-auth-title">Create Account</h1>
+    <p class="cg-auth-sub">Join ClimaGuard to report real-time natural hazards.</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="cg-auth-error">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+
+      <div class="cg-field" style="margin-bottom:0.8rem;">
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}<div class="cg-auth-field-err">{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="cg-field" style="margin-bottom:0.8rem;">
+        <label for="{{ form.email.id_for_label }}">Email Address</label>
+        {{ form.email }}
+        {% if form.email.errors %}<div class="cg-auth-field-err">{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="cg-field" style="margin-bottom:0.8rem;">
+        <label for="{{ form.password1.id_for_label }}">Password</label>
+        {{ form.password1 }}
+        {% if form.password1.errors %}<div class="cg-auth-field-err">{{ form.password1.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="cg-field" style="margin-bottom:1rem;">
+        <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}<div class="cg-auth-field-err">{{ form.password2.errors.0 }}</div>{% endif %}
+      </div>
+
+      <button type="submit" class="cg-btn cg-btn-primary" style="width:100%;">Create Account</button>
+    </form>
+
+    <div class="cg-auth-foot">
+      Already have an account? <a href="{% url 'login' %}">Sign In</a><br>
+      <a href="/">&larr; Back to ClimaGuard Map</a>
+    </div>
+  </main>
+</body>
+</html>

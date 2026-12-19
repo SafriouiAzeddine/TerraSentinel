@@ -3,16 +3,29 @@
 from django.contrib import admin
 from django.urls import include, path
 
+from apps.community_alerts.auth_views import (
+    delete_my_report_view,
+    login_view,
+    logout_view,
+    my_reports_view,
+    register_view,
+)
 from apps.news.views import winter_alerts_view
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("login/", login_view, name="login"),
+    path("register/", register_view, name="register"),
+    path("logout/", logout_view, name="logout"),
+    path("my-reports/", my_reports_view, name="my-reports"),
+    path("my-reports/<int:report_id>/delete/", delete_my_report_view, name="delete-my-report"),
     path("", include("apps.dashboard.urls")),
     path("api/geospatial/", include("apps.geospatial.urls")),
     path("api/climate/", include("apps.climate_events.urls")),
     path("api/news/", include("apps.news.urls")),
     path("api/alerts/winter/", winter_alerts_view, name="winter-alerts"),
     path("api/plan/", include("apps.storm_plan.urls")),
+    path("api/community-reports/", include("apps.community_alerts.urls")),
     path("api/predictions/", include("apps.ml_engine.urls")),
     path("api/historical/", include("apps.historical_analysis.urls")),
 ]

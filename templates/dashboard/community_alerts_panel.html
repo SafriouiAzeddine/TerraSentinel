@@ -1,0 +1,83 @@
+<!-- Community Alerts: Waze-style user-submitted hazard reporting dashboard -->
+<div class="cg-notice" style="margin-bottom:1rem;border-left:4px solid #F59E0B;">
+  <strong>Community Data Notice:</strong> Community reports are user-submitted observations and may not be independently verified.
+  They do not replace official emergency warnings or instructions from local authorities.
+  In an emergency, contact the appropriate emergency services.
+</div>
+
+<section class="cg-kpi-grid" aria-label="Community report statistics" style="margin-bottom:1rem;">
+  <div class="cg-kpi-card">
+    <div>
+      <div class="cg-kpi-label">Total Active Reports</div>
+      <div class="cg-kpi-value tabular-nums" id="ca-kpi-active">0</div>
+    </div>
+  </div>
+  <div class="cg-kpi-card">
+    <div>
+      <div class="cg-kpi-label">High-Severity Reports</div>
+      <div class="cg-kpi-value tabular-nums" id="ca-kpi-high" style="color:#B91C1C;">0</div>
+    </div>
+  </div>
+  <div class="cg-kpi-card">
+    <div>
+      <div class="cg-kpi-label">Reports Today</div>
+      <div class="cg-kpi-value tabular-nums" id="ca-kpi-today">0</div>
+    </div>
+  </div>
+  <div class="cg-kpi-card">
+    <div>
+      <div class="cg-kpi-label">Community Confirmed</div>
+      <div class="cg-kpi-value tabular-nums" id="ca-kpi-confirmed" style="color:#174D36;">0</div>
+    </div>
+  </div>
+</section>
+
+<section class="cg-filter-bar" aria-label="Filter community alerts" style="margin-bottom:1rem;">
+  <div class="cg-field">
+    <label for="ca-filter-type">Hazard Type</label>
+    <select id="ca-filter-type" class="cg-select">
+      <option value="all">All Hazards</option>
+      <option value="earthquake">Earthquake</option>
+      <option value="flood">Flood</option>
+      <option value="storm">Storm</option>
+      <option value="heavy_rainfall">Heavy Rainfall</option>
+      <option value="heavy_snowfall">Heavy Snowfall</option>
+      <option value="other">Other Natural Hazard</option>
+    </select>
+  </div>
+  <div class="cg-field">
+    <label for="ca-filter-severity">Severity</label>
+    <select id="ca-filter-severity" class="cg-select">
+      <option value="all">All Severities</option>
+      <option value="high">High (Red)</option>
+      <option value="moderate">Moderate (Orange)</option>
+      <option value="low">Low (Yellow)</option>
+    </select>
+  </div>
+  <div class="cg-field">
+    <label for="ca-filter-status">Status</label>
+    <select id="ca-filter-status" class="cg-select">
+      <option value="all">All (incl. History)</option>
+      <option value="active_only">Active Only</option>
+      <option value="confirmed">Community Confirmed</option>
+      <option value="under_review">Under Review</option>
+      <option value="resolved">Resolved</option>
+      <option value="expired">Expired</option>
+    </select>
+  </div>
+  <div class="cg-field">
+    <label for="ca-filter-search">City / State / Search</label>
+    <input type="text" id="ca-filter-search" class="cg-input" placeholder="e.g. Buffalo, NY">
+  </div>
+  <div class="cg-field">
+    <label for="ca-filter-date-from">From Date</label>
+    <input type="date" id="ca-filter-date-from" class="cg-input">
+  </div>
+  <div class="cg-field">
+    <button type="button" id="ca-btn-reset" class="cg-btn" style="width:100%;">Reset</button>
+  </div>
+</section>
+
+<div id="ca-reports-grid" class="cg-ca-grid">
+  <div class="cg-empty-state">Loading community hazard reports...</div>
+</div>

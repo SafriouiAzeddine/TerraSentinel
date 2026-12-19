@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Reports — ClimaGuard USA</title>
+  <link rel="icon" href="{% static 'icons/icon-192.png' %}">
+  <link rel="stylesheet" href="{% static 'css/climaguard.css' %}">
+</head>
+<body style="background:var(--cg-bg);min-height:100vh;">
+  <header class="cg-topbar" style="position:sticky;top:0;">
+    <div class="cg-topbar-left">
+      <a href="/" style="font-weight:800;color:var(--cg-forest);text-decoration:none;">&larr; ClimaGuard USA</a>
+      <span class="cg-topbar-title">My Reports</span>
+    </div>
+    <div class="cg-topbar-controls">
+      <span style="font-size:0.84rem;color:var(--cg-text-muted);">Signed in as <strong>{{ request.user.username }}</strong></span>
+      <form method="post" action="{% url 'logout' %}" style="margin:0;">
+        {% csrf_token %}
+        <button type="submit" class="cg-btn cg-btn-sm">Logout</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="cg-content">
+    <div class="cg-page-header">
+      <div>
+        <h1 class="cg-page-title">My Hazard Reports</h1>
+        <p class="cg-page-subtitle">Manage reports submitted from your account ({{ request.user.username }}).</p>
+      </div>
+      <a href="/#map" class="cg-btn cg-btn-primary">Back to Map</a>
+    </div>
+
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="cg-notice" style="margin-bottom:1rem;">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+
+    {% if reports %}
+      <div class="cg-ca-grid">
+        {% for r in reports %}
+          <article class="cg-card cg-ca-card">
+            {% with first_media=r.media.first %}
+              {% if first_media and first_media.media_type == 'image' %}
+                <img src="{{ first_media.file.url }}" alt="{{ r.get_hazard_type_display }}" class="cg-ca-card-thumb">
+              {% endif %}
+            {% endwith %}
+            <div class="cg-card-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.35rem;">
+                <strong style="color:var(--cg-forest);">{{ r.get_hazard_type_display }}</strong>
+                <span class="cg-ca-sev-badge" style="background:{% if r.severity == 'high' %}#DC2626{% elif r.severity == 'moderate' %}#F97316{% else %}#EAB308{% endif %};">
+                  {{ r.get_severity_display }}
+                </span>
+              </div>
+              <div style="font-size:0.8rem;color:var(--cg-text-muted);margin-bottom:0.25rem;">
+                {{ r.city|default:"" }}{% if r.city and r.state %}, {% endif %}{{ r.state|default:r.address }}
+                {% if not r.city and not r.state and not r.address %}{{ r.latitude|floatformat:4 }}, {{ r.longitude|floatformat:4 }}{% endif %}
+              </div>
+              {% if r.description %}
+                <p style="font-size:0.82rem;margin:0 0 0.45rem;">{{ r.description }}</p>
+              {% endif %}
+              <div style="font-size:0.74rem;color:var(--cg-text-muted);margin-bottom:0.65rem;">
+                Status: <strong>{{ r.get_status_display }}</strong> · {{ r.created_at|date:"Y-m-d H:i" }}
+              </div>
+              <form method="post" action="{% url 'delete-my-report' r.id %}" onsubmit="return confirm('Delete this report?');" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="cg-btn cg-btn-sm" style="width:100%;color:#B91C1C;border-color:#FECACA;">Delete Report</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="cg-card">
+        <div class="cg-card-body cg-empty-state">
+          You haven't submitted any hazard reports yet. Go back to the <a href="/#map">interactive map</a> to report a hazard.
+        </div>
+      </div>
+    {% endif %}
+  </main>
+</body>
+</html>

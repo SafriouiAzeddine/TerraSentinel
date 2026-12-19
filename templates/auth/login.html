@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — ClimaGuard USA</title>
+  <link rel="icon" href="{% static 'icons/icon-192.png' %}">
+  <link rel="stylesheet" href="{% static 'css/climaguard.css' %}">
+</head>
+<body class="cg-auth-page">
+  <main class="cg-auth-card">
+    <a href="/" class="cg-auth-brand">ClimaGuard USA</a>
+    <h1 class="cg-auth-title">Sign In</h1>
+    <p class="cg-auth-sub">Log in to report hazards and confirm community alerts.</p>
+
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="cg-notice" style="margin-bottom:0.85rem;">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+    {% if request.GET.next %}
+      <div class="cg-notice" style="margin-bottom:0.85rem;">Please sign in or create an account to continue.</div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% if form.non_field_errors %}
+        <div class="cg-auth-error">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+
+      <div class="cg-field" style="margin-bottom:0.85rem;">
+        <label for="{{ form.identifier.id_for_label }}">Username or Email</label>
+        {{ form.identifier }}
+        {% if form.identifier.errors %}<div class="cg-auth-field-err">{{ form.identifier.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="cg-field" style="margin-bottom:1rem;">
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+        {% if form.password.errors %}<div class="cg-auth-field-err">{{ form.password.errors.0 }}</div>{% endif %}
+      </div>
+
+      <button type="submit" class="cg-btn cg-btn-primary" style="width:100%;">Log In</button>
+    </form>
+
+    <div class="cg-auth-foot">
+      Don't have an account? <a href="{% url 'register' %}?next={{ next|urlencode }}">Create Account</a><br>
+      <a href="/">&larr; Back to ClimaGuard Map</a>
+    </div>
+  </main>
+</body>
+</html>
