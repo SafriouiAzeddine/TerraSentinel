@@ -1,0 +1,17 @@
+* [33m5e1d788[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m Fix formatting in team credits section of README
+* [33mdd86dfb[m Update team members in README.md
+[31m|[m * [33m6213314[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m redesign AI intelligence panel and introduce multi-hazard planning
+[31m|[m[31m/[m  
+* [33m078da5e[m docs: rewrite README with architecture, EDA/ML figures and setup guide
+* [33m746ae4a[m fix: deploy, media, redirect, map and notification bugs
+* [33m61e33d8[m Added new features and account feature
+* [33m8d89457[m Fix global responsive scaling at 100% zoom and satellite map
+* [33m01b5ef3[m Optimize dependencies and configure Vercel deployment
+* [33mc63e5cc[m Revise README for improved project documentation
+* [33m6da1db7[m improving the front end - ClimaGuard
+* [33m4da781f[m Second version
+* [33m8686ec0[m Initial commit - ClimaGuard
+*   [33me1c2ebb[m First version of the project
+[33m|[m[34m\[m  
+[33m|[m * [33m2d26152[m Initial commit
+* [33m6f74a8b[m First version of the project

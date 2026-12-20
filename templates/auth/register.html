@@ -4,15 +4,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create Account — ClimaGuard USA</title>
+  <title>Create Account — TerraSentinel</title>
   <link rel="icon" href="{% static 'icons/icon-192.png' %}">
   <link rel="stylesheet" href="{% static 'css/climaguard.css' %}">
 </head>
 <body class="cg-auth-page">
   <main class="cg-auth-card">
-    <a href="/" class="cg-auth-brand">ClimaGuard USA</a>
+    <a href="/" class="cg-auth-brand">TerraSentinel</a>
     <h1 class="cg-auth-title">Create Account</h1>
-    <p class="cg-auth-sub">Join ClimaGuard to report real-time natural hazards.</p>
+    <p class="cg-auth-sub">Join TerraSentinel to report real-time natural hazards.</p>
 
     <form method="post" novalidate>
       {% csrf_token %}
@@ -50,7 +50,7 @@
 
     <div class="cg-auth-foot">
       Already have an account? <a href="{% url 'login' %}?next={{ next|urlencode }}">Sign In</a><br>
-      <a href="/">&larr; Back to ClimaGuard Map</a>
+      <a href="/">&larr; Back to TerraSentinel</a>
     </div>
   </main>
 </body>

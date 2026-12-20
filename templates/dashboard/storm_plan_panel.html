@@ -26,22 +26,15 @@
               <span>Flood and heavy rain</span>
             </label>
             <label class="cg-hazard-tile">
-              <input type="radio" name="hazard" value="heat" required>
-              <span class="cg-hazard-icon" aria-hidden="true">☀</span>
-              <span>Heatwave</span>
-            </label>
-            <label class="cg-hazard-tile">
-              <input type="radio" name="hazard" value="drought" required>
-              <span class="cg-hazard-icon" aria-hidden="true">💧</span>
-              <span>Drought and water shortage</span>
-            </label>
-            <label class="cg-hazard-tile">
               <input type="radio" name="hazard" value="earthquake" required>
               <span class="cg-hazard-icon" aria-hidden="true">⌁</span>
               <span>Earthquake</span>
             </label>
           </div>
         </fieldset>
+
+        <input type="radio" name="hazard" value="heat" hidden aria-hidden="true">
+        <input type="radio" name="hazard" value="drought" hidden aria-hidden="true">
 
         <div class="cg-plan-location-grid">
           <div class="cg-field">
@@ -59,21 +52,23 @@
             <input id="plan-city" class="cg-input" type="text"
                    placeholder="e.g. Buffalo" autocomplete="address-level2">
           </div>
-        </div>
-
-        <details class="cg-plan-coordinates">
-          <summary>Use exact coordinates instead</summary>
-          <div class="cg-plan-location-grid">
-            <div class="cg-field">
-              <label for="plan-lat">Latitude</label>
-              <input id="plan-lat" class="cg-input" type="number" step="any" min="18" max="72" placeholder="42.89">
-            </div>
-            <div class="cg-field">
-              <label for="plan-lon">Longitude</label>
-              <input id="plan-lon" class="cg-input" type="number" step="any" min="-180" max="-60" placeholder="-78.88">
-            </div>
+          <div class="cg-field cg-plan-coordinate-field">
+            <span class="cg-plan-field-label">Coordinates</span>
+            <details class="cg-plan-coordinates">
+              <summary>Use exact coordinates</summary>
+              <div class="cg-plan-coordinate-fields">
+                <div class="cg-field">
+                  <label for="plan-lat">Latitude</label>
+                  <input id="plan-lat" class="cg-input" type="number" step="any" min="18" max="72" placeholder="42.89">
+                </div>
+                <div class="cg-field">
+                  <label for="plan-lon">Longitude</label>
+                  <input id="plan-lon" class="cg-input" type="number" step="any" min="-180" max="-60" placeholder="-78.88">
+                </div>
+              </div>
+            </details>
           </div>
-        </details>
+        </div>
 
         <fieldset class="cg-household-fieldset">
           <legend>Household needs</legend>
@@ -90,8 +85,8 @@
         </fieldset>
 
         <div class="cg-plan-submit-wrap">
-          <button type="submit" class="cg-btn cg-btn-primary" id="btn-build-plan">
-            Make my plan
+          <button type="submit" class="cg-btn cg-btn-primary" id="btn-build-plan" aria-live="polite">
+            Make My Plan
           </button>
           <p>Saved on this device. Your last plan is available offline.</p>
         </div>

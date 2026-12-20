@@ -1,5 +1,5 @@
 /**
- * ClimaGuard USA service worker (served from /sw.js, root scope).
+ * TerraSentinel service worker (served from /sw.js, root scope).
  *
  * Strategy, kept deliberately simple:
  * - App shell (page, CSS, JS, icons, offline checklist): cached on install,
@@ -12,7 +12,7 @@
  *   stale as if they were current; the UI falls back to the saved plan
  *   and says so.
  */
-const CACHE_NAME = 'climaguard-winter-v13';
+const CACHE_NAME = 'terrasentinel-v14';
 
 const APP_SHELL = [
   '/',

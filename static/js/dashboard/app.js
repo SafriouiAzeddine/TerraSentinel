@@ -1,10 +1,10 @@
 /**
- * ClimaGuard USA — Redesigned Frontend Orchestrator (Forest Green & Warm Cream UI).
+ * TerraSentinel — Environmental Intelligence and Climate Risk Monitoring Platform.
  * Preserves all existing backend API contracts without modifying backend logic.
  */
 (function () {
   const VIEW_TITLES = {
-    overview: 'Winter Emergency Services',
+    overview: 'TerraSentinel',
     plan: 'My Next Plan',
     responder: 'First-Responder Briefing',
     map: 'Intelligence Map Explorer',
@@ -101,7 +101,7 @@
       btn.setAttribute('aria-current', active ? 'page' : 'false');
     });
     const labelEl = document.getElementById('topbar-section-label');
-    if (labelEl) labelEl.textContent = VIEW_TITLES[target] || 'ClimaGuard USA';
+    if (labelEl) labelEl.textContent = VIEW_TITLES[target] || 'TerraSentinel';
 
     // Move shared interactive map container cleanly between Overview and Intelligence Map views
     const mapEl = document.getElementById('map-section');
@@ -322,6 +322,9 @@
     const rate = k.high_risk_pct !== undefined ? k.high_risk_pct : 0;
     const palette = window.ClimaGuardColors.getPalette(st.category);
     const tierBadge = window.ClimaGuardColors.renderRiskBadge(st.category, rate / 100.0);
+    const riskLevel = window.ClimaGuardColors.levelFromScore(rate / 100.0);
+    const primaryMetricLabel =
+      k.primary_metric_label || catMeta.primary_metric_label || evidenceLabels[0] || 'Primary indicator';
 
     const geoBreakdownHtml = lastGeoSummary && lastGeoSummary.categories
       ? `<div class="cg-ai-geo-breakdown">
@@ -336,42 +339,50 @@
       : '';
 
     bodyEl.innerHTML = `
-      <div class="cg-ai-meta">
-        <span><strong>Category</strong>${escHtml(catMeta.name || st.category)}</span>
-        <span><strong>Area</strong>${escHtml(areaLabel)}</span>
-      </div>
+      <section class="cg-ai-meta" aria-label="Environmental context">
+        <div class="cg-ai-context-item">
+          <span class="cg-ai-context-icon" aria-hidden="true">⌁</span>
+          <div><span>Selected hazard</span><strong>${escHtml(catMeta.name || st.category)}</strong></div>
+        </div>
+        <div class="cg-ai-context-item">
+          <span class="cg-ai-context-icon" aria-hidden="true">◎</span>
+          <div><span>Geographic area</span><strong>${escHtml(areaLabel)}</strong></div>
+        </div>
+      </section>
 
-      <div class="cg-ai-box" style="border-left: 3px solid ${palette.high};">
+      <section class="cg-ai-box" style="border-left-color: ${palette.high};">
         <strong class="cg-ai-summary-label">AI-Synthesized Environmental Summary</strong>
         <div class="cg-ai-summary-copy">
           ${data.has_data
-            ? `Across <strong>${escHtml(areaLabel)}</strong>, ${fmtNum(k.total_records)} verified records were analyzed for <strong>${escHtml(catMeta.name)}</strong>. High-risk conditions occur in <strong>${escHtml(rate)}%</strong> of observations, with an average severity index of <strong>${Number(k.avg_severity || 0).toFixed(3)}</strong>.`
+            ? `Across <strong>${escHtml(areaLabel)}</strong>, <strong>${fmtNum(k.total_records)}</strong> verified observations were analyzed for <strong>${escHtml(catMeta.name)}</strong>. High-risk conditions occur in <strong>${escHtml(rate)}%</strong> of observations, with an average severity index of <strong>${Number(k.avg_severity || 0).toFixed(3)}</strong>.`
             : 'No verified observations match the current filter period.'}
         </div>
-      </div>
+      </section>
 
-      <section class="cg-ai-evidence">
+      <section class="cg-ai-evidence" aria-label="Supporting evidence and measurements">
         <h3>Verified Supporting Evidence &amp; Measurements</h3>
         <ul class="cg-evidence-list">
           <li class="cg-evidence-item">
-            <span>${escHtml(evidenceLabels[0] || 'Primary Indicator')}</span>
-            <strong class="tabular-nums">${escHtml(k.avg_primary_metric !== undefined ? k.avg_primary_metric : '—')}</strong>
+            <span class="cg-ai-metric-label">${escHtml(primaryMetricLabel)}</span>
+            <strong>${k.avg_primary_metric === undefined ? '—' : fmtNum(k.avg_primary_metric)}<small>${escHtml(catMeta.unit || '')}</small></strong>
           </li>
           <li class="cg-evidence-item">
-            <span>${escHtml(evidenceLabels[1] || 'High-Risk Event Count')}</span>
-            <strong class="tabular-nums">${fmtNum(k.high_risk_events)}</strong>
+            <span class="cg-ai-metric-label">High-risk events</span>
+            <strong>${fmtNum(k.high_risk_events)}<small>events</small></strong>
           </li>
           <li class="cg-evidence-item">
-            <span>${escHtml(evidenceLabels[2] || 'Geographic Coverage')}</span>
-            <strong class="tabular-nums">${fmtNum(k.states_covered)} states</strong>
+            <span class="cg-ai-metric-label">Geographic coverage</span>
+            <strong>${fmtNum(k.states_covered)}<small>states covered</small></strong>
           </li>
         </ul>
       </section>
 
-      <div class="cg-ai-risk">
-        <span>Current risk level</span>
-        ${tierBadge}
-      </div>
+      <section class="cg-ai-risk" style="--cg-ai-risk-color: ${palette[riskLevel]};" aria-label="Current risk level">
+        <div class="cg-ai-risk-heading"><span class="cg-ai-risk-indicator" aria-hidden="true">●</span>Current risk level</div>
+        <div class="cg-ai-risk-badge">${tierBadge}</div>
+        <strong class="cg-ai-risk-value">${escHtml(rate)}%</strong>
+        <p class="cg-ai-risk-copy">of observations in the high-risk band</p>
+      </section>
 
       ${geoBreakdownHtml}
 

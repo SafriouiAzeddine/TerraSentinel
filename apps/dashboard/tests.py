@@ -11,8 +11,22 @@ class ClimaGuardPlatformTests(TestCase):
     def test_dashboard_page_renders(self):
         resp = self.client.get("/")
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "ClimaGuard USA")
+        self.assertContains(resp, "TerraSentinel")
+        self.assertNotContains(resp, "ClimaGuard USA")
         self.assertContains(resp, "Next 7 Days")
+
+    def test_plan_form_only_exposes_supported_hazards(self):
+        response = self.client.get("/")
+        html = response.content.decode("utf-8")
+        hazard_fieldset = re.search(
+            r'<fieldset class="cg-hazard-fieldset">(.*?)</fieldset>', html, re.S
+        ).group(1)
+        hazards = re.findall(
+            r'<input type="radio" name="hazard" value="([^"]+)" required>',
+            hazard_fieldset,
+        )
+        self.assertEqual(hazards, ["winter", "storm", "flood", "earthquake"])
+        self.assertLess(html.index("cg-plan-form-card"), html.index("cg-plan-result-card"))
 
     def test_every_sidebar_view_has_matching_container_and_title(self):
         resp = self.client.get("/")

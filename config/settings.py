@@ -56,9 +56,9 @@ if _render_host:
 if _vercel_url:
     CSRF_TRUSTED_ORIGINS.append(f"https://{_vercel_url}")
 
-# Identifies ClimaGuard to the National Weather Service API, as NWS requires.
+# Identifies TerraSentinel to the National Weather Service API, as NWS requires.
 NWS_USER_AGENT = os.environ.get(
-    "NWS_USER_AGENT", "ClimaGuardUSA/1.0 (Hackstead Winterfest winter emergency services)"
+    "NWS_USER_AGENT", "TerraSentinel/1.0 (environmental intelligence platform)"
 )
 
 

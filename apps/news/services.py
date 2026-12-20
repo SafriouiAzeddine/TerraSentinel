@@ -29,7 +29,7 @@ MIN_NEWS_ITEMS = 6
 MAX_NEWS_AGE_DAYS = 180
 OG_FETCH_TIMEOUT_SECONDS = 5
 OG_FETCH_MAX_BYTES = 262_144
-NEWS_USER_AGENT = "ClimaGuardUSA/1.0 (+https://github.com/climaguard; winter emergency services)"
+NEWS_USER_AGENT = "TerraSentinel/1.0 (environmental intelligence platform)"
 
 # Verified direct US weather/news RSS feeds (no aggregator redirect links).
 PUBLISHER_FEEDS: list[dict[str, Any]] = [
@@ -147,7 +147,7 @@ def _nws_headers() -> dict[str, str]:
     # NWS requires a User-Agent identifying the application.
     return {
         "User-Agent": getattr(
-            settings, "NWS_USER_AGENT", "ClimaGuardUSA/1.0 (winter emergency services)"
+            settings, "NWS_USER_AGENT", "TerraSentinel/1.0 (environmental intelligence platform)"
         ),
         "Accept": "application/geo+json",
     }

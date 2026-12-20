@@ -1,5 +1,5 @@
 /**
- * ClimaGuard USA — Base Leaflet Map (Esri World Imagery Satellite + Labels)
+ * TerraSentinel — Base Leaflet Map (Esri World Imagery Satellite + Labels)
  *
  * Uses Esri World Imagery for realistic satellite terrain across the entire
  * United States (CONUS, Alaska, Hawaii) paired with Esri World Boundaries and
@@ -114,7 +114,7 @@ window.ClimaGuardBaseMap = (function () {
     });
 
     if (map.attributionControl) {
-      map.attributionControl.setPrefix('US Census TIGER / ClimaGuard USA');
+      map.attributionControl.setPrefix('US Census TIGER / TerraSentinel');
     }
 
     addTileLayers();

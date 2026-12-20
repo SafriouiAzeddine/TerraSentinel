@@ -19,7 +19,7 @@ REPORT_RATE_LIMIT_COUNT = 5
 REPORT_RATE_LIMIT_WINDOW_SECONDS = 300  # 5 reports per 5 minutes per client
 
 NOMINATIM_REVERSE_URL = "https://nominatim.openstreetmap.org/reverse"
-GEOCODE_USER_AGENT = "ClimaGuardUSA/1.0 (community hazard alerts)"
+GEOCODE_USER_AGENT = "TerraSentinel/1.0 (community hazard alerts)"
 
 
 def client_fingerprint(request) -> str:

@@ -1,10 +1,10 @@
 <div align="center">
 
-# ❄️ ClimaGuard USA
+# TerraSentinel
 
-### Winter Emergency Services — *prepare, respond, check on your neighbors*
+### TerraSentinel — Environmental Intelligence and Climate Risk Monitoring Platform.
 
-A personalized, offline-capable winter-storm action plan for households, backed by live National Weather Service alerts, a 7-day forecast, machine-learning risk scoring and a community hazard map.
+An environmental intelligence platform combining verified climate data, live National Weather Service alerts, hazard-specific preparedness plans, machine-learning risk scoring and a community hazard map.
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-6.1-092E20?logo=django&logoColor=white)
@@ -12,16 +12,14 @@ A personalized, offline-capable winter-storm action plan for households, backed 
 ![XGBoost](https://img.shields.io/badge/XGBoost-3.4-EC6C00)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.10-F7931E?logo=scikitlearn&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-offline--first-5A0FC8?logo=pwa&logoColor=white)
-![Hackathon](https://img.shields.io/badge/Hackstead-Winterfest-174D36)
+![Hackathon](https://img.shields.io/badge-Hackstead-Winterfest-174D36)
 
-**🔗 Live demo:** https://climaguardv02.vercel.app/ &nbsp;•&nbsp; **🎥 Demo video:** _add link_
+**🔗 Live demo:** https://terrasentinel.vercel.app/ &nbsp;•&nbsp; **🎥 Demo video:** _add link_
 
 </div>
 
-<!-- The plan screenshot below shows the original winter-only layout; replace it with a capture of the responsive My Next Plan when refreshed screenshots are available. -->
-
 <p align="center">
-  <img src="docs/images/01-overview.png" alt="ClimaGuard USA dashboard overview" width="100%">
+  <img src="docs/images/01-overview.png" alt="TerraSentinel dashboard overview" width="100%">
 </p>
 
 ---
@@ -68,42 +66,51 @@ Official winter warnings say **what weather is coming**, but households still ne
 The app is a single-page dashboard served at `/`. The sidebar switches between nine views; a few standalone pages handle accounts and offline use.
 
 ### 1. Overview
+
 Landing view: a global filter bar (hazard category, year, month, state), four KPI cards (total events, high-risk areas, states monitored, active alerts), the full-width interactive map with its AI Environmental Intelligence panel directly below, trend charts, priority risk areas and recent events. The plan button selects a matching hazard from the current dashboard category.
 
 ### 2. My Next Plan
+
 Choose one of six hazards: winter storm/heavy snow, severe storm and wind, flood/heavy rain, heatwave, drought/water shortage, or earthquake. Add a state and optional city or coordinates, then select household needs. Forecast-driven plans show the relevant seven-day metric and matching active NWS alerts; earthquake plans are preparedness-only. Every plan has a level-coded headline, an interactive checklist timeline with saved progress, official guidance links, and **Print, Fridge Card, Read aloud, Copy link,** and neighbor check-in actions. The selected hazard is included in shared links and remembered on the device.
 
-<p align="center"><img src="docs/images/02-storm-plan.png" alt="My Next Plan (legacy winter-only screenshot; refresh recommended)" width="100%"></p>
+<p align="center"><img src="docs/images/02-storm-plan.png" alt="My Next Plan" width="100%"></p>
 
 ### 3. Intelligence Map
+
 Leaflet map with zoom-adaptive boundaries (state ≤ zoom 6, county 7–9, city ≥ 10), category chips, and a source switch: *Official Climate Data / Community Reports / Combined View*. Active NWS winter-alert states are outlined.
 
 <p align="center"><img src="docs/images/03-intelligence-map.png" alt="Intelligence map" width="100%"></p>
 
 ### 4. Historical Analysis
+
 Multi-year comparison chart and a filtered event log (top 30 records) built from precomputed aggregates of the 1995–2025 datasets, so it works on hosts that cannot hold the raw data.
 
 <p align="center"><img src="docs/images/04-historical-analysis.png" alt="Historical analysis" width="100%"></p>
 
 ### 5. Predictions & Forecasts
+
 Seven day cards, a table (risk level, score, temperature, precipitation/snow, gusts) and a line chart of the predicted risk score, from the Open-Meteo forecast scored by the category's trained model.
 
 <p align="center"><img src="docs/images/05-predictions.png" alt="7-day predictions" width="100%"></p>
 
 ### 6. Responder Briefing
+
 A printable one-page table of the top-risk states for the next 7 days: peak snowfall risk score, 7-day snow, peak gusts, active NWS alerts, plus a one-line summary per state and the "why this risk" explanation.
 
 <p align="center"><img src="docs/images/07-responder-briefing.png" alt="Responder briefing" width="100%"></p>
 
 ### 7. Weather News
+
 Live NWS alerts for the selected category and state, plus category news from verified US weather RSS feeds (filtered for US/weather relevance, de-duplicated, with cached Open Graph images).
 
 ### 8. Community Alerts
+
 Browse, filter and report hazards (earthquake, flood, storm, heavy rainfall, heavy snowfall, other). Anyone can read; **logging in is required to report, confirm, resolve or flag**. Reports carry a severity, exact coordinates (reverse-geocoded via OpenStreetMap Nominatim), optional media (up to 4 files, images ≤ 5 MB, videos ≤ 25 MB), a credibility score, and expire automatically (storm/rain 12 h, snow 24 h, flood 48 h, earthquake 72 h). Votes are *Still happening / No longer happening / Not accurate*, one per user per report; reports are rate-limited to 5 per 5 minutes.
 
 <p align="center"><img src="docs/images/06-community-alerts.png" alt="Community alerts" width="100%"></p>
 
 ### 9. Settings
+
 Display preferences and a read-only view of the geospatial zoom thresholds.
 
 ### Standalone pages
@@ -119,6 +126,8 @@ Display preferences and a read-only view of the geospatial zoom thresholds.
   <img src="docs/images/10-offline-checklist.png" alt="Offline checklist" width="48%">
   <img src="docs/images/11-login.png" alt="Login page" width="48%">
 </p>
+
+---
 
 ## 🏗️ Architecture
 
@@ -243,6 +252,8 @@ erDiagram
     string confirmation_type
   }
 ```
+
+---
 
 ## 🧮 How My Next Plan works
 
@@ -372,8 +383,8 @@ ROC-AUC **0.972**, recall 0.394, precision 0.114 (176 true positives vs 1,370 fa
 
 ## 📁 Project structure
 
-```
-climaguardv02/
+```text
+TerraSentinel/
 ├── config/                  # settings (env-based), root URLs, WSGI/ASGI
 ├── apps/
 │   ├── storm_plan/          # rules.py (checklist), services.py (forecast, plan, briefing)
@@ -398,19 +409,21 @@ climaguardv02/
 ## 🚀 Getting started
 
 ### Prerequisites
+
 - Python **3.12** and `git`
 - Internet access for live data (the app degrades gracefully without it)
 
 ### 1. Clone
 
 ```bash
-git clone https://github.com/SafriouiAzeddine/climaguardv02.git
-cd climaguardv02
+git clone https://github.com/SafriouiAzeddine/terrasentinel.git
+cd terrasentinel
 ```
 
 ### 2. Create a virtual environment and install
 
 **Windows (PowerShell)**
+
 ```powershell
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -418,6 +431,7 @@ pip install -r requirements-dev.txt
 ```
 
 **macOS / Linux**
+
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -433,7 +447,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Open **http://127.0.0.1:8000/**. You should see the dashboard with the "Winter Emergency Services" header, the filter bar and the KPI cards.
+Open **http://127.0.0.1:8000/**. You should see the TerraSentinel dashboard with its filter bar and KPI cards.
 
 ### 4. (Optional) Create an admin user
 
@@ -478,12 +492,14 @@ The suite covers plan rules, wind chill, the storm-plan API, NWS alert parsing, 
 ## ☁️ Deployment
 
 **Render** (configured in `render.yaml`)
+
 1. Add `gunicorn` to `requirements.txt` (it is only in `requirements-dev.txt` today), or point the build at the dev file.
 2. Render → **New → Blueprint** → select the repo. The blueprint sets build/start commands, `DJANGO_DEBUG=False`, a generated secret key and the Python version; the Render hostname is trusted automatically.
 3. Check `/`, `/offline/`, `/sw.js`, `/api/alerts/winter/` and build one plan.
 4. Free-tier services sleep when idle, so open the site a few minutes before a demo.
 
 Manual equivalent:
+
 ```bash
 pip install -r requirements.txt gunicorn
 python manage.py collectstatic --noinput
@@ -509,4 +525,4 @@ gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
 
 **AI assistance:** an AI coding assistant helped implement the winter-emergency layer, the offline PWA, the neighbor check-in and deployment configuration; the team reviewed and tested the result.
 
-> **Disclaimer:** ClimaGuard provides general preparedness guidance, not an official warning. Official guidance comes from the National Weather Service and local emergency services. **In an emergency, call 911.**
+> **Disclaimer:** TerraSentinel provides general preparedness guidance, not an official warning. Official guidance comes from the National Weather Service and local emergency services. **In an emergency, call 911.**

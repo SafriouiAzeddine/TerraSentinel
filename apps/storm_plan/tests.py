@@ -356,7 +356,7 @@ class WinterAlertsTests(TestCase):
         self.assertEqual(data["by_state"]["WI"]["level"], "amber")
         # Proper User-Agent is sent to NWS.
         headers = mock_get.call_args.kwargs["headers"]
-        self.assertIn("ClimaGuard", headers["User-Agent"])
+        self.assertIn("TerraSentinel", headers["User-Agent"])
 
     @patch("apps.news.services.requests.get", side_effect=Exception("down"))
     def test_nws_failure_is_friendly_not_500(self, _mock_get):
@@ -442,13 +442,18 @@ class MissingDataTests(TestCase):
         resp = self.client.get("/manifest.webmanifest")
         self.assertEqual(resp.status_code, 200)
         self.assertIn("manifest", resp["Content-Type"])
+        self.assertContains(resp, "TerraSentinel")
         resp = self.client.get("/offline/")
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "911")
+        self.assertContains(resp, "TerraSentinel")
 
     def test_dashboard_is_winter_first(self):
         resp = self.client.get("/")
-        self.assertContains(resp, "Winter Emergency Services: prepare, respond")
+        self.assertContains(
+            resp,
+            "TerraSentinel — Environmental Intelligence and Climate Risk Monitoring Platform.",
+        )
         self.assertContains(resp, "My Next Plan")
         self.assertContains(resp, "Other hazards")
 

@@ -335,7 +335,7 @@
     const place = plan.place || {};
     sheet.innerHTML = `
       <div class="cg-fridge-head">
-        <div><strong>ClimaGuard USA — ${esc(plan.hazard_label || 'Preparedness')} Plan</strong><br>
+        <div><strong>TerraSentinel — ${esc(plan.hazard_label || 'Preparedness')} Plan</strong><br>
           <span>${esc(place.place_name || '')}, ${esc(place.state_name || '')} · <strong>${esc(plan.level)}</strong></span></div>
         <div class="cg-fridge-qr">${qrHtml}<div>Scan to open plan</div></div>
       </div>
@@ -424,7 +424,7 @@
       }
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Make my plan';
+      btn.textContent = 'Make My Plan';
     }
   }
 

@@ -702,5 +702,5 @@ def build_responder_briefing(top_n: int = 8) -> dict[str, Any]:
         "alerts_available": alerts_payload.get("available", False),
         "alerts_count": alerts_payload.get("count", 0),
         "disclaimer": DISCLAIMER,
-        "sources": "Open-Meteo 7-day forecast + ClimaGuard snowfall model + NWS active alerts",
+        "sources": "Open-Meteo 7-day forecast + TerraSentinel snowfall model + NWS active alerts",
     }
