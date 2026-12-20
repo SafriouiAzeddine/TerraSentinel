@@ -159,17 +159,6 @@
     const data = await resp.json();
     lastDashboardData = data;
 
-    const emptyBanner = document.getElementById('global-empty-banner');
-    if (!data.has_data) {
-      emptyBanner.style.display = 'block';
-      emptyBanner.textContent = data.empty_message || 'No data available for the selected period.';
-    } else if (data.summary_note) {
-      emptyBanner.style.display = 'block';
-      emptyBanner.textContent = data.summary_note;
-    } else {
-      emptyBanner.style.display = 'none';
-    }
-
     const k = data.kpis || {};
     document.getElementById('kpi-total-records').textContent = fmtNum(k.total_records);
     document.getElementById('kpi-metric-summary').textContent =

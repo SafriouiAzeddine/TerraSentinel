@@ -31,7 +31,6 @@ window.ClimaGuardFilters = (function () {
     window.ClimaGuardState.filterOptions = data;
     populateYearSelect(data);
     populateMonthSelect(data, window.ClimaGuardState.year);
-    updateCoverageBanner(data);
     return data;
   }
 
@@ -83,28 +82,8 @@ window.ClimaGuardFilters = (function () {
     }
   }
 
-  function updateCoverageBanner(data) {
-    const el = document.getElementById('dataset-coverage-text');
-    if (!data.has_dataset) {
-      if (data.data_source === 'precomputed_summary') {
-        el.textContent = `Historical summary: ${(data.total_records || 0).toLocaleString()} records, ` +
-          `${data.min_date} to ${data.max_date} (precomputed; raw data is not deployed).`;
-      } else {
-        el.textContent = `Historical dataset for '${data.category}' is not deployed here. ` +
-          'Live winter alerts, the 7-day outlook and My Next Plan still work.';
-      }
-      return;
-    }
-    el.textContent = `Dataset Coverage: ${data.min_date} to ${data.max_date} • ${(data.total_records || 0).toLocaleString()} cleaned records`;
-  }
-
   function notifyChange(source) {
-    const summaryEl = document.getElementById('active-filter-summary');
     const st = window.ClimaGuardState;
-    const monthText = st.month === 'all' ? 'All Months' : MONTH_NAMES[Number(st.month) - 1];
-    const yearText = st.year === 'all' ? 'All Years' : st.year;
-    const stateText = st.state === 'all' ? 'United States' : st.state;
-    summaryEl.textContent = `Active: ${st.category.toUpperCase()} | ${monthText} ${yearText} | ${stateText}`;
 
     window.dispatchEvent(new CustomEvent('climaguard:filtersChanged', { detail: { source, state: { ...st } } }));
   }

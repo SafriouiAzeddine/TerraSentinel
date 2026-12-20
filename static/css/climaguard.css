@@ -449,17 +449,6 @@ html, body {
   background: var(--cg-green);
 }
 
-.cg-dataset-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  font-size: 0.78rem;
-  color: var(--cg-text-muted);
-  margin-bottom: 1.1rem;
-}
-
 /* KPI Cards */
 .cg-kpi-grid {
   display: grid;
@@ -1843,8 +1832,8 @@ table.cg-table td {
 
 /* Print: only the active view (plan, fridge card, or briefing), no chrome */
 @media print {
-  .cg-sidebar, .cg-topbar, .cg-filter-bar, .cg-dataset-meta,
-  #winter-alerts-banner, #global-empty-banner, .cg-sidebar-backdrop,
+  .cg-sidebar, .cg-topbar, .cg-filter-bar,
+  #winter-alerts-banner, .cg-sidebar-backdrop,
   #plan-actions, #btn-print-briefing, #storm-plan-form {
     display: none !important;
   }
