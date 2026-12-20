@@ -2,6 +2,10 @@
 # model training, and Gunicorn-based hosts (e.g., Render).
 Django==6.1.4
 djangorestframework==3.18.3
+dj-database-url==3.0.1
+psycopg[binary]==3.2.13
+django-storages==1.14.6
+boto3==1.42.30
 pandas==3.1.2
 numpy==2.5.5
 pyarrow==26.0.1

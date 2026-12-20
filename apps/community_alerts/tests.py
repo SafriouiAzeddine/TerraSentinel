@@ -1,13 +1,18 @@
 """Tests for ClimaGuard authentication, Community Alerts API, shared visibility, and My Reports."""
 
 from urllib.parse import urlsplit
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 
-from apps.community_alerts.models import HazardMedia, HazardReport
+from apps.community_alerts.models import (
+    HazardMedia,
+    HazardReport,
+    hazard_media_upload_path,
+)
 
 User = get_user_model()
 
@@ -143,27 +148,124 @@ class CommunityAlertsTests(TestCase):
         self.assertEqual(len(bob_client.get("/api/community-reports/map/").json()["reports"]), 1)
 
     def test_uploaded_media_is_saved_and_returns_media_url(self):
+        public_domain = "project-ref.supabase.co/storage/v1/object/public/hazard-media"
+        s3_options = {
+            "bucket_name": "hazard-media",
+            "access_key": "placeholder-access-key",
+            "secret_key": "placeholder-secret-key",
+            "endpoint_url": "https://project-ref.storage.supabase.co/storage/v1/s3",
+            "region_name": "us-east-1",
+            "addressing_style": "path",
+            "signature_version": "s3v4",
+            "querystring_auth": False,
+            "file_overwrite": False,
+            "default_acl": None,
+            "custom_domain": public_domain,
+        }
+        def fake_save(storage, name, content):
+            return name
+
+        self.client.force_login(self.user_a)
+        with override_settings(STORAGES={
+            "default": {
+                "BACKEND": "storages.backends.s3.S3Storage",
+                "OPTIONS": s3_options,
+            },
+            "staticfiles": {
+                "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+            },
+        }), patch(
+            "storages.backends.s3.S3Storage._save",
+            autospec=True,
+            side_effect=fake_save,
+        ), patch(
+            "storages.backends.s3.S3Storage.exists",
+            autospec=True,
+            side_effect=[False, True],
+        ):
+            response = self.client.post("/api/community-reports/", data={
+                "hazard_type": "flood",
+                "severity": "high",
+                "description": "Water covering Main St.",
+                "latitude": 42.8864,
+                "longitude": -78.8784,
+                "city": "Buffalo",
+                "state": "New York",
+                "media": SimpleUploadedFile(
+                    "flood.jpg",
+                    b"\xff\xd8\xff\xe0\x00\x10JFIF\x00",
+                    content_type="image/jpeg",
+                ),
+            })
+            media = HazardMedia.objects.get(report_id=response.json()["id"])
+            self.assertTrue(media.file.storage.exists(media.file.name))
+
+        self.assertEqual(response.status_code, 201)
+        media_url = response.json()["media"][0]["url"]
+        self.assertEqual(
+            urlsplit(media_url).netloc,
+            "project-ref.supabase.co",
+        )
+        self.assertTrue(
+            urlsplit(media_url).path.startswith(
+                "/storage/v1/object/public/hazard-media/hazard_media/"
+            )
+        )
+        path_parts = media.file.name.split("/")
+        self.assertEqual(path_parts[0], "hazard_media")
+        self.assertEqual(path_parts[2], "flood.jpg")
+
+    def test_hazard_media_upload_paths_are_unique(self):
+        first = hazard_media_upload_path(None, "flood.jpg")
+        second = hazard_media_upload_path(None, "flood.jpg")
+
+        self.assertNotEqual(first, second)
+        self.assertEqual(first.split("/")[0], "hazard_media")
+        self.assertEqual(first.split("/")[2], "flood.jpg")
+
+    def test_oversized_and_invalid_uploads_return_clear_errors(self):
+        self.client.force_login(self.user_a)
+        with override_settings(MAX_IMAGE_MB=1):
+            response = self.client.post("/api/community-reports/", data={
+                "hazard_type": "flood",
+                "severity": "high",
+                "latitude": 42.8864,
+                "longitude": -78.8784,
+                "media": SimpleUploadedFile(
+                    "large.jpg",
+                    b"\xff\xd8\xff" + b"x" * (1024 * 1024),
+                    content_type="image/jpeg",
+                ),
+            })
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("exceeds 1 MB limit", response.json()["error"])
+
+        invalid_response = self.client.post("/api/community-reports/", data={
+            "hazard_type": "flood",
+            "severity": "high",
+            "latitude": 42.8864,
+            "longitude": -78.8784,
+            "media": SimpleUploadedFile("fake.png", b"not an image", content_type="image/png"),
+        })
+        self.assertEqual(invalid_response.status_code, 400)
+        self.assertIn("does not contain valid image data", invalid_response.json()["error"])
+
+    @override_settings(VERCEL=True, VIDEO_UPLOADS_ENABLED=False)
+    def test_video_upload_is_rejected_with_vercel_message(self):
         self.client.force_login(self.user_a)
         response = self.client.post("/api/community-reports/", data={
             "hazard_type": "flood",
             "severity": "high",
-            "description": "Water covering Main St.",
             "latitude": 42.8864,
             "longitude": -78.8784,
-            "city": "Buffalo",
-            "state": "New York",
-            "media": SimpleUploadedFile("flood.jpg", b"test-image", content_type="image/jpeg"),
+            "media": SimpleUploadedFile(
+                "clip.mp4",
+                b"\x00\x00\x00\x18ftypisom",
+                content_type="video/mp4",
+            ),
         })
-
-        self.assertEqual(response.status_code, 201)
-        media = HazardMedia.objects.get(report_id=response.json()["id"])
-        try:
-            self.assertTrue(media.file.storage.exists(media.file.name))
-            media_url = response.json()["media"][0]["url"]
-            self.assertIn("/media/", media_url)
-            self.assertTrue(urlsplit(media_url).path.startswith("/media/"))
-        finally:
-            media.file.delete(save=False)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Video uploads are disabled on Vercel", response.json()["error"])
 
     def test_my_reports_owner_isolation(self):
         self.client.force_login(self.user_a)

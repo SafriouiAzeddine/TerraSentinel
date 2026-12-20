@@ -105,7 +105,7 @@ Live NWS alerts for the selected category and state, plus category news from ver
 
 ### 8. Community Alerts
 
-Browse, filter and report hazards (earthquake, flood, storm, heavy rainfall, heavy snowfall, other). Anyone can read; **logging in is required to report, confirm, resolve or flag**. Reports carry a severity, exact coordinates (reverse-geocoded via OpenStreetMap Nominatim), optional media (up to 4 files, images ≤ 5 MB, videos ≤ 25 MB), a credibility score, and expire automatically (storm/rain 12 h, snow 24 h, flood 48 h, earthquake 72 h). Votes are *Still happening / No longer happening / Not accurate*, one per user per report; reports are rate-limited to 5 per 5 minutes.
+Browse, filter and report hazards (earthquake, flood, storm, heavy rainfall, heavy snowfall, other). Anyone can read; **logging in is required to report, confirm, resolve or flag**. Reports carry a severity, exact coordinates (reverse-geocoded via OpenStreetMap Nominatim), optional media (up to 4 files; local defaults are images ≤ 5 MB and videos ≤ 25 MB; Vercel accepts images up to 4 MB total and disables video uploads), a credibility score, and expire automatically (storm/rain 12 h, snow 24 h, flood 48 h, earthquake 72 h). Votes are *Still happening / No longer happening / Not accurate*, one per user per report; reports are rate-limited to 5 per 5 minutes.
 
 <p align="center"><img src="docs/images/06-community-alerts.png" alt="Community alerts" width="100%"></p>
 
@@ -457,12 +457,14 @@ python manage.py createsuperuser   # then visit /admin/
 
 ### Environment variables
 
-Local development needs **no `.env`**. For deployment set:
+Local development defaults to SQLite, filesystem media, and a local-only development secret. To use environment settings locally, copy `.env.example` to `.env` and replace its placeholders; Django reads `.env` automatically, while variables already set in the shell take precedence. `.env.example` is a template and is not loaded directly.
+
+For deployment set:
 
 | Variable | Purpose |
 |---|---|
 | `DJANGO_SECRET_KEY` | Required in production |
-| `DJANGO_DEBUG` | `False` in production (default `True` locally) |
+| `DJANGO_DEBUG` | `False` in production and by default |
 | `DJANGO_ALLOWED_HOSTS` | Comma-separated hosts |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | Optional, e.g. `https://your-app.onrender.com` |
 | `NWS_USER_AGENT` | Optional, identifies you to the NWS API |
@@ -507,14 +509,47 @@ python manage.py migrate --noinput
 gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
 ```
 
-**Vercel** (`vercel.json`) uses the slim `requirements.txt` (`xgboost-cpu`, no PyArrow). Note that SQLite is not persistent on serverless, so accounts and community reports will not survive; use a managed database for that.
+**Vercel** (`vercel.json`) uses the slim `requirements.txt` (`xgboost-cpu`, no PyArrow).
+
+### Deploying on Vercel with Supabase
+
+1. Create a Supabase project and choose a database password. In **Project Settings → Database**, copy the transaction-pooler connection string (port `6543`) for `DATABASE_URL`; keep its username, project reference, region, and password unchanged. The application requires SSL and disables server-side cursors for this pooler.
+2. In **Storage**, create a bucket for hazard media and make it public. In the bucket's S3 settings, create an access key and secret key. Keep these credentials private. Note the project's S3 endpoint and region, and the public bucket URL.
+3. In Vercel → **Project Settings → Environment Variables**, set the following for each environment where the application should run:
+
+   | Variable | Value |
+   |---|---|
+   | `DATABASE_URL` | Supabase transaction-pooler URL on port `6543` |
+   | `DJANGO_SECRET_KEY` | A unique, randomly generated Django secret |
+   | `DJANGO_DEBUG` | `False` |
+   | `DJANGO_CSRF_TRUSTED_ORIGINS` | Comma-separated HTTPS origins for any custom domains; `https://*.vercel.app` is trusted automatically |
+   | `S3_BUCKET_NAME` | The public Supabase Storage bucket name |
+   | `S3_ACCESS_KEY_ID` | Supabase Storage S3 access key |
+   | `S3_SECRET_ACCESS_KEY` | Supabase Storage S3 secret key |
+   | `S3_ENDPOINT_URL` | `https://<project_ref>.storage.supabase.co/storage/v1/s3` |
+   | `S3_REGION_NAME` | The region shown for the Supabase project |
+   | `SUPABASE_PUBLIC_MEDIA_DOMAIN` | `<project_ref>.supabase.co/storage/v1/object/public/<bucket>` (no scheme) |
+
+   Do not commit these values or put production credentials in `.env.example`. Vercel sets `VERCEL` automatically; Django limits each image and combined media uploads to 4 MB and rejects videos with a clear message.
+4. Apply migrations against the Supabase database before deployment. From PowerShell, set the connection string in the current shell (do not paste it into source control), then run:
+
+   ```powershell
+   $env:DATABASE_URL = "<Supabase transaction-pooler URL>"
+   $env:DJANGO_SECRET_KEY = "<local-only key>"
+   $env:DJANGO_DEBUG = "True"
+   python manage.py migrate
+   ```
+
+5. Add or confirm the environment variables for the Vercel deployment, then redeploy. Verify registration/login, report creation, and public image URLs after deployment.
+
+Local development without `DATABASE_URL` continues to use SQLite and the local filesystem for media. Static files remain served through WhiteNoise.
 
 ## ⚠️ Known limitations
 
 - The snowfall model has low precision (0.11) and is only a secondary signal.
 - Some training variables are derived or imputed (ET₀/radiation via Hargreaves, missing wind).
 - Year/month filtering on the historical views needs the full dataset; the deployed site uses precomputed aggregates (state filtering works).
-- Media uploads and SQLite need persistent storage in production.
+- Vercel deployments require Supabase PostgreSQL and public Supabase Storage; the serverless filesystem is not persistent.
 - Community reports are user-submitted and not independently verified.
 
 ## 👥 Team, credits & disclaimer

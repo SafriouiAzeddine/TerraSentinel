@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from pathlib import PurePosixPath
+from uuid import uuid4
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -68,6 +70,11 @@ def default_expiry_for(hazard_type: str, created_at=None):
     base = created_at or timezone.now()
     hours = HAZARD_EXPIRY_HOURS.get(hazard_type, 24)
     return base + timedelta(hours=hours)
+
+
+def hazard_media_upload_path(instance, filename: str) -> str:
+    safe_filename = PurePosixPath(filename.replace("\\", "/")).name
+    return f"hazard_media/{uuid4()}/{safe_filename}"
 
 
 class HazardReport(models.Model):
@@ -221,7 +228,7 @@ class HazardMedia(models.Model):
     """Photo or video attachment for a community hazard report."""
 
     report = models.ForeignKey(HazardReport, on_delete=models.CASCADE, related_name="media")
-    file = models.FileField(upload_to="community_alerts/%Y/%m/")
+    file = models.FileField(upload_to=hazard_media_upload_path)
     media_type = models.CharField(max_length=16, choices=MEDIA_TYPE_CHOICES)
     uploaded_at = models.DateTimeField(auto_now_add=True)
 

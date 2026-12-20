@@ -11,7 +11,10 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -24,19 +27,76 @@ def _env_bool(name: str, default: bool) -> bool:
     return raw.strip().lower() in ("1", "true", "yes", "on")
 
 
-# Deployment settings come from environment variables (see .env.example and
-# render.yaml). The defaults below are only for local development: a deployed
-# host must set DJANGO_SECRET_KEY, DJANGO_DEBUG=False and DJANGO_ALLOWED_HOSTS.
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-local-dev-only-change-me-in-production",
-)
-DEBUG = _env_bool("DJANGO_DEBUG", True)
+def _read_env_file(path: Path) -> dict[str, str]:
+    if not path.is_file():
+        return {}
+
+    values = {}
+    for line_number, raw_line in enumerate(
+        path.read_text(encoding="utf-8-sig").splitlines(),
+        start=1,
+    ):
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[len("export "):].lstrip()
+
+        name, separator, value = line.partition("=")
+        name = name.strip()
+        if not separator or not name:
+            raise ImproperlyConfigured(
+                f"Invalid environment entry in {path.name} on line {line_number}."
+            )
+
+        value = value.strip()
+        if value[:1] in ("'", '"'):
+            if len(value) < 2 or value[-1] != value[0]:
+                raise ImproperlyConfigured(
+                    f"Unclosed quote in {path.name} on line {line_number}."
+                )
+            value = value[1:-1]
+        values[name] = value
+    return values
+
+
+for _name, _value in _read_env_file(BASE_DIR / ".env").items():
+    os.environ.setdefault(_name, _value)
+
+
+def _secret_key(environ: Mapping[str, str]) -> str:
+    secret_key = environ.get("DJANGO_SECRET_KEY")
+    if secret_key:
+        return secret_key
+
+    deployed = any(
+        environ.get(name)
+        for name in (
+            "VERCEL",
+            "VERCEL_ENV",
+            "RENDER",
+            "RENDER_EXTERNAL_HOSTNAME",
+        )
+    ) or environ.get("DJANGO_ENV", "").lower() == "production"
+    if deployed:
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must be set in deployed environments."
+        )
+    return "django-insecure-local-development-only"
+
+
+# Deployment settings come from environment variables (see .env.example).
+DEBUG = _env_bool("DJANGO_DEBUG", False)
+SECRET_KEY = _secret_key(os.environ)
+
+VERCEL = bool(os.environ.get("VERCEL"))
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
     if host.strip()
 ]
+if ".vercel.app" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(".vercel.app")
 # Render / Vercel inject the public hostname; trust it without hard-coding a domain.
 _render_host = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
 if _render_host and _render_host not in ALLOWED_HOSTS:
@@ -47,10 +107,12 @@ if _vercel_url and _vercel_url not in ALLOWED_HOSTS:
 if os.environ.get("VERCEL") and ".vercel.app" not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(".vercel.app")
 CSRF_TRUSTED_ORIGINS = [
-    origin.strip()
+    origin.strip().rstrip("/")
     for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
-    if origin.strip()
+    if origin.strip().rstrip("/")
 ]
+if "https://*.vercel.app" not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append("https://*.vercel.app")
 if _render_host:
     CSRF_TRUSTED_ORIGINS.append(f"https://{_render_host}")
 if _vercel_url:
@@ -117,24 +179,26 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 
 # Database: SQLite locally, external PostgreSQL when DATABASE_URL is set.
-DATABASE_URL = os.environ.get("DATABASE_URL")
-if DATABASE_URL:
+def _database_settings(database_url: str | None) -> dict:
     import dj_database_url
 
-    DATABASES = {
-        "default": dj_database_url.config(
-            default=DATABASE_URL,
-            conn_max_age=600,
-            conn_health_checks=True,
+    if database_url:
+        database = dj_database_url.parse(
+            database_url,
+            conn_max_age=0,
+            ssl_require=True,
         )
-    }
-else:
-    DATABASES = {
-        'default': {
+    else:
+        database = {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': BASE_DIR / 'db.sqlite3',
         }
-    }
+    database["DISABLE_SERVER_SIDE_CURSORS"] = True
+    return {"default": database}
+
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
+DATABASES = _database_settings(DATABASE_URL)
 
 
 # Password validation
@@ -174,36 +238,71 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
-STORAGES = {
-    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
-    'staticfiles': {
-        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
-    },
-}
+
+
+def _storage_settings(environ: Mapping[str, str]) -> tuple[dict, str]:
+    storage_backends = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        },
+    }
+    bucket_name = environ.get("S3_BUCKET_NAME")
+    if not bucket_name:
+        return storage_backends, "/media/"
+
+    required = (
+        "S3_ACCESS_KEY_ID",
+        "S3_SECRET_ACCESS_KEY",
+        "S3_ENDPOINT_URL",
+        "S3_REGION_NAME",
+        "SUPABASE_PUBLIC_MEDIA_DOMAIN",
+    )
+    missing = [name for name in required if not environ.get(name)]
+    if missing:
+        raise ImproperlyConfigured(
+            "S3_BUCKET_NAME is set, but these storage settings are missing: "
+            + ", ".join(missing)
+        )
+
+    storage_backends["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": bucket_name,
+            "access_key": environ["S3_ACCESS_KEY_ID"],
+            "secret_key": environ["S3_SECRET_ACCESS_KEY"],
+            "endpoint_url": environ["S3_ENDPOINT_URL"],
+            "region_name": environ["S3_REGION_NAME"],
+            "addressing_style": "path",
+            "signature_version": "s3v4",
+            "querystring_auth": False,
+            "file_overwrite": False,
+            "default_acl": None,
+            "custom_domain": environ["SUPABASE_PUBLIC_MEDIA_DOMAIN"].strip("/"),
+        },
+    }
+    media_url = (
+        f"https://{environ['SUPABASE_PUBLIC_MEDIA_DOMAIN'].strip('/')}/"
+    )
+    return storage_backends, media_url
+
+
+def _upload_settings(environ: Mapping[str, str]) -> tuple[int, int, bool]:
+    vercel = bool(environ.get("VERCEL"))
+    max_image_mb = int(environ.get("MAX_IMAGE_MB", "4" if vercel else "5"))
+    if vercel:
+        max_image_mb = min(max_image_mb, 4)
+    max_video_mb = int(environ.get("MAX_VIDEO_MB", "25"))
+    return max_image_mb, max_video_mb, not vercel and max_video_mb > 0
+
 
 S3_BUCKET_NAME = os.environ.get("S3_BUCKET_NAME")
-S3_ACCESS_KEY_ID = os.environ.get("S3_ACCESS_KEY_ID")
-S3_SECRET_ACCESS_KEY = os.environ.get("S3_SECRET_ACCESS_KEY")
-if S3_BUCKET_NAME and S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY:
+STORAGES, MEDIA_URL = _storage_settings(os.environ)
+if S3_BUCKET_NAME:
     INSTALLED_APPS.append("storages")
-    s3_options = {
-        "bucket_name": S3_BUCKET_NAME,
-        "access_key": S3_ACCESS_KEY_ID,
-        "secret_key": S3_SECRET_ACCESS_KEY,
-        "region_name": os.environ.get(
-            "S3_REGION_NAME", "auto" if os.environ.get("S3_ENDPOINT_URL") else "us-east-1"
-        ),
-        "endpoint_url": os.environ.get("S3_ENDPOINT_URL") or None,
-        "querystring_auth": _env_bool("S3_QUERYSTRING_AUTH", True),
-    }
-    if os.environ.get("S3_CUSTOM_DOMAIN"):
-        s3_options["custom_domain"] = os.environ["S3_CUSTOM_DOMAIN"]
-    STORAGES["default"] = {
-        "BACKEND": "storages.backends.s3.S3Storage",
-        "OPTIONS": s3_options,
-    }
+
+MAX_IMAGE_MB, MAX_VIDEO_MB, VIDEO_UPLOADS_ENABLED = _upload_settings(os.environ)
 
 REDIS_URL = os.environ.get("REDIS_URL")
 if REDIS_URL:
@@ -239,10 +338,9 @@ MAP_ZOOM_THRESHOLDS = {
 
 # The app sends no email, so Django's default mailer settings are fine.
 
-# Production hardening (active whenever DEBUG is off, e.g. on Render, which
-# terminates TLS and forwards the original scheme in a header).
+# Production hardening (active whenever DEBUG is off).
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 if not DEBUG:
-    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SECURE_SSL_REDIRECT = _env_bool('DJANGO_SECURE_SSL_REDIRECT', True)
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

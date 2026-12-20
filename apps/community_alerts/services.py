@@ -3,16 +3,15 @@
 from __future__ import annotations
 
 import hashlib
-from pathlib import Path
+from pathlib import PurePosixPath
 from typing import Any
 
 import requests
+from django.conf import settings
 from django.core.cache import cache
 
 ALLOWED_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 ALLOWED_VIDEO_EXTS = {".mp4", ".webm", ".mov"}
-MAX_IMAGE_BYTES = 5 * 1024 * 1024   # 5 MB
-MAX_VIDEO_BYTES = 25 * 1024 * 1024  # 25 MB
 MAX_ATTACHMENTS_PER_REPORT = 4
 
 REPORT_RATE_LIMIT_COUNT = 5
@@ -50,17 +49,39 @@ def check_report_rate_limit(fingerprint: str) -> bool:
 
 
 def validate_uploaded_media(uploaded_file) -> tuple[str | None, str | None]:
-    """Validate uploaded attachment extension and size. Returns (media_type, error)."""
-    ext = Path(uploaded_file.name or "").suffix.lower()
+    """Validate uploaded attachment type and size. Returns (media_type, error)."""
+    filename = uploaded_file.name or ""
+    ext = PurePosixPath(filename.replace("\\", "/")).suffix.lower()
     size = int(getattr(uploaded_file, "size", 0) or 0)
 
     if ext in ALLOWED_IMAGE_EXTS:
-        if size > MAX_IMAGE_BYTES:
-            return None, f"Image '{uploaded_file.name}' exceeds 5 MB limit."
+        if size > settings.MAX_IMAGE_MB * 1024 * 1024:
+            return None, f"Image '{filename}' exceeds {settings.MAX_IMAGE_MB} MB limit."
+        signature = uploaded_file.read(12)
+        uploaded_file.seek(0)
+        valid_signature = (
+            (ext in {".jpg", ".jpeg"} and signature.startswith(b"\xff\xd8\xff"))
+            or (ext == ".png" and signature.startswith(b"\x89PNG\r\n\x1a\n"))
+            or (ext == ".webp" and signature[:4] == b"RIFF" and signature[8:12] == b"WEBP")
+        )
+        if not valid_signature:
+            return None, f"File '{filename}' does not contain valid image data."
         return "image", None
     if ext in ALLOWED_VIDEO_EXTS:
-        if size > MAX_VIDEO_BYTES:
-            return None, f"Video '{uploaded_file.name}' exceeds 25 MB limit."
+        if not settings.VIDEO_UPLOADS_ENABLED:
+            if settings.VERCEL:
+                return None, "Video uploads are disabled on Vercel. Please upload an image instead."
+            return None, "Video uploads are disabled by server configuration."
+        if size > settings.MAX_VIDEO_MB * 1024 * 1024:
+            return None, f"Video '{filename}' exceeds {settings.MAX_VIDEO_MB} MB limit."
+        signature = uploaded_file.read(12)
+        uploaded_file.seek(0)
+        valid_signature = (
+            (ext in {".mp4", ".mov"} and len(signature) >= 12 and signature[4:8] == b"ftyp")
+            or (ext == ".webm" and signature.startswith(b"\x1a\x45\xdf\xa3"))
+        )
+        if not valid_signature:
+            return None, f"File '{filename}' does not contain valid video data."
         return "video", None
     allowed = ", ".join(sorted(ALLOWED_IMAGE_EXTS | ALLOWED_VIDEO_EXTS))
     return None, f"Unsupported file type '{ext}'. Allowed: {allowed}."

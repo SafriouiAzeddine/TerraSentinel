@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -158,6 +159,15 @@ def community_reports_collection_view(request):
     if len(files) > MAX_ATTACHMENTS_PER_REPORT:
         return Response(
             {"error": f"Maximum {MAX_ATTACHMENTS_PER_REPORT} attachments per report."},
+            status=400,
+        )
+    if settings.VERCEL and sum(f.size for f in files) > settings.MAX_IMAGE_MB * 1024 * 1024:
+        return Response(
+            {
+                "error": (
+                    f"Combined media uploads must not exceed {settings.MAX_IMAGE_MB} MB on Vercel."
+                )
+            },
             status=400,
         )
     validated_files: list[tuple[object, str]] = []
