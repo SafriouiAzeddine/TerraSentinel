@@ -14,7 +14,7 @@ An environmental intelligence platform combining verified climate data, live Nat
 ![PWA](https://img.shields.io/badge/PWA-offline--first-5A0FC8?logo=pwa&logoColor=white)
 ![Hackathon](https://img.shields.io/badge-Hackstead-Winterfest-174D36)
 
-**🔗 Live demo:** https://terrasentinel.vercel.app/ &nbsp;•&nbsp; **🎥 Demo video:** _add link_
+**🔗 Live demo:** https://terrasentinel-omega.vercel.app/ &nbsp;•&nbsp; **🎥 Demo video:** _add link_
 
 </div>
 
