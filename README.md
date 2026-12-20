@@ -502,7 +502,7 @@ gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
 
 ## 👥 Team, credits & disclaimer
 
-**Team:** _add names and GitHub handles_ (repository owner: [@SafriouiAzeddine](https://github.com/SafriouiAzeddine))
+**Team:** [@SafriouiAzeddine](https://github.com/SafriouiAzeddine)), [@HidaKhalid](https://github.com/khalidh005))
 
 **Data & guidance:** [NOAA NCEI](https://www.ncei.noaa.gov/) (GHCN-Daily, Storm Events) · [National Weather Service](https://www.weather.gov/safety/winter) · [Open-Meteo](https://open-meteo.com/) · [American Red Cross](https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/winter-storm.html) · [CDC](https://www.cdc.gov/winter-weather/) · OpenStreetMap · [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT)
 
