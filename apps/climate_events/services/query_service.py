@@ -256,7 +256,7 @@ def get_filtered_dashboard_data(
             "empty_message": (
                 f"Historical dataset for '{CATEGORIES[category]['name']}' is not "
                 "deployed with this site. Live winter alerts, the 7-day outlook "
-                "and My Storm Plan still work."
+                "and My Next Plan still work."
             ),
             "kpis": {},
             "map_states": [],

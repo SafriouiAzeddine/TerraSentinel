@@ -8,7 +8,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
   <title>ClimaGuard USA — Winter Emergency Services</title>
-  <meta name="description" content="Winter Emergency Services: prepare, respond, check on your neighbors. Live NWS winter alerts, a personalized storm plan that works offline, and 7-day snowfall risk.">
+  <meta name="description" content="Winter Emergency Services: prepare, respond, and check on your neighbors. Live NWS alerts, six hazard-specific preparedness plans, and a 7-day risk outlook.">
   <meta name="theme-color" content="#174D36">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="{% static 'icons/icon-192.png' %}">
@@ -131,7 +131,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-2 3M12 2l2 3M12 22l-2-3M12 22l2-3"/>
           </svg>
-          <span>My Storm Plan</span>
+          <span>My Next Plan</span>
         </button>
 
         <button type="button" class="cg-nav-item" data-view="map">
@@ -431,14 +431,14 @@
             </h1>
 
             <p class="cg-page-subtitle">
-              Live US winter alerts, storm plan, 7-day risk.
+              Live US winter alerts, hazard-specific plans, 7-day risk.
             </p>
 
           </div>
 
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
             <button type="button" class="cg-btn cg-btn-primary" data-jump-view="plan">
-              Build My Storm Plan
+              Build My Next Plan
             </button>
             <button type="button" class="cg-btn" data-jump-view="predictions">
               View 7-Day Risk Outlook
@@ -567,33 +567,18 @@
             </div>
 
           </div>
-
-
-          <!-- AI INTELLIGENCE PANEL -->
-
-          <aside class="cg-card cg-ai-panel" id="ai-intelligence-panel">
-
-            <div class="cg-card-header">
-
-              <h2 class="cg-card-title">
-                AI Environmental Intelligence
-              </h2>
-
-              <span class="cg-ai-badge">
-                Verified + AI Synthesis
-              </span>
-
-            </div>
-
-            <div class="cg-card-body" id="ai-intelligence-body">
-              <div class="cg-empty-state">
-                Loading environmental intelligence...
-              </div>
-            </div>
-
-          </aside>
-
         </div>
+
+        <!-- Full-width intelligence panel directly below the map -->
+        <aside class="cg-card cg-ai-panel" id="ai-intelligence-panel">
+          <div class="cg-card-header">
+            <h2 class="cg-card-title">AI Environmental Intelligence</h2>
+            <span class="cg-ai-badge">Verified + AI Synthesis</span>
+          </div>
+          <div class="cg-card-body" id="ai-intelligence-body">
+            <div class="cg-empty-state">Loading environmental intelligence...</div>
+          </div>
+        </aside>
 
 
         <!-- LOWER DASHBOARD: ROW 1 (Trends 2/3 + Priority Risk Areas 1/3) -->
@@ -963,19 +948,18 @@
 
 
       <!-- ==========================================
-           VIEW: MY STORM PLAN
+           VIEW: MY NEXT PLAN
       =========================================== -->
 
       <div id="view-plan" class="cg-view-section">
 
         <div class="cg-page-header">
           <div>
-            <h1 class="cg-page-title">My Storm Plan</h1>
+            <h1 class="cg-page-title">My Next Plan</h1>
             <p class="cg-page-subtitle">
-              A personalized, time-ordered winter action plan for your
-              household - driven by the live forecast, the snowfall model
-              and official NWS alerts. Saved on your device, printable,
-              and shareable by link.
+              A tailored preparedness plan for the hazard you choose, with
+              live forecasts and official guidance where available. Saved
+              on your device, printable, and shareable by link.
             </p>
           </div>
         </div>

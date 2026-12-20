@@ -5,7 +5,7 @@
 (function () {
   const VIEW_TITLES = {
     overview: 'Winter Emergency Services',
-    plan: 'My Storm Plan',
+    plan: 'My Next Plan',
     responder: 'First-Responder Briefing',
     map: 'Intelligence Map Explorer',
     historical: 'Historical Climate Analysis',
@@ -324,11 +324,11 @@
     const tierBadge = window.ClimaGuardColors.renderRiskBadge(st.category, rate / 100.0);
 
     const geoBreakdownHtml = lastGeoSummary && lastGeoSummary.categories
-      ? `<div style="margin-top: 0.75rem; border-top: 1px solid var(--cg-border); padding-top: 0.65rem;">
-          <div style="font-size: 0.73rem; font-weight: 700; color: var(--cg-forest); margin-bottom: 0.35rem;">Cross-Category Profile (${areaLabel})</div>
+      ? `<div class="cg-ai-geo-breakdown">
+          <div>Cross-Category Profile (${escHtml(areaLabel)})</div>
           ${Object.values(lastGeoSummary.categories).map((c) => `
-            <div style="display:flex; justify-content:space-between; font-size:0.76rem; padding: 2px 0;">
-              <span>${c.name}</span>
+            <div>
+              <span>${escHtml(c.name)}</span>
               <span class="tabular-nums"><strong>${fmtNum(c.high_risk_events)}</strong> / ${fmtNum(c.records)}</span>
             </div>
           `).join('')}
@@ -336,47 +336,47 @@
       : '';
 
     bodyEl.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.65rem; font-size: 0.78rem;">
-        <span><strong>Category:</strong> ${catMeta.name || st.category}</span>
-        <span><strong>Area:</strong> ${areaLabel}</span>
+      <div class="cg-ai-meta">
+        <span><strong>Category</strong>${escHtml(catMeta.name || st.category)}</span>
+        <span><strong>Area</strong>${escHtml(areaLabel)}</span>
       </div>
 
       <div class="cg-ai-box" style="border-left: 3px solid ${palette.high};">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.25rem;">
-          <span style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: ${palette.critical};">
-            AI-Synthesized Environmental Summary
-          </span>
-          ${tierBadge}
-        </div>
-        <div style="color: var(--cg-text);">
+        <strong class="cg-ai-summary-label">AI-Synthesized Environmental Summary</strong>
+        <div class="cg-ai-summary-copy">
           ${data.has_data
-            ? `Across <strong>${areaLabel}</strong>, ${fmtNum(k.total_records)} verified records were analyzed for <strong>${catMeta.name}</strong>. High-risk conditions occur in <strong>${rate}%</strong> of observations, with an average severity index of <strong>${Number(k.avg_severity || 0).toFixed(3)}</strong>.`
+            ? `Across <strong>${escHtml(areaLabel)}</strong>, ${fmtNum(k.total_records)} verified records were analyzed for <strong>${escHtml(catMeta.name)}</strong>. High-risk conditions occur in <strong>${escHtml(rate)}%</strong> of observations, with an average severity index of <strong>${Number(k.avg_severity || 0).toFixed(3)}</strong>.`
             : 'No verified observations match the current filter period.'}
         </div>
       </div>
 
-      <div style="font-size: 0.73rem; font-weight: 700; color: var(--cg-forest); margin-bottom: 0.4rem;">
-        Verified Supporting Evidence &amp; Measurements
+      <section class="cg-ai-evidence">
+        <h3>Verified Supporting Evidence &amp; Measurements</h3>
+        <ul class="cg-evidence-list">
+          <li class="cg-evidence-item">
+            <span>${escHtml(evidenceLabels[0] || 'Primary Indicator')}</span>
+            <strong class="tabular-nums">${escHtml(k.avg_primary_metric !== undefined ? k.avg_primary_metric : '—')}</strong>
+          </li>
+          <li class="cg-evidence-item">
+            <span>${escHtml(evidenceLabels[1] || 'High-Risk Event Count')}</span>
+            <strong class="tabular-nums">${fmtNum(k.high_risk_events)}</strong>
+          </li>
+          <li class="cg-evidence-item">
+            <span>${escHtml(evidenceLabels[2] || 'Geographic Coverage')}</span>
+            <strong class="tabular-nums">${fmtNum(k.states_covered)} states</strong>
+          </li>
+        </ul>
+      </section>
+
+      <div class="cg-ai-risk">
+        <span>Current risk level</span>
+        ${tierBadge}
       </div>
-      <ul class="cg-evidence-list">
-        <li class="cg-evidence-item">
-          <span>${evidenceLabels[0] || 'Primary Indicator'}</span>
-          <strong class="tabular-nums">${k.avg_primary_metric !== undefined ? k.avg_primary_metric : '—'}</strong>
-        </li>
-        <li class="cg-evidence-item">
-          <span>${evidenceLabels[1] || 'High-Risk Event Count'}</span>
-          <strong class="tabular-nums">${fmtNum(k.high_risk_events)}</strong>
-        </li>
-        <li class="cg-evidence-item">
-          <span>${evidenceLabels[2] || 'Geographic Coverage'}</span>
-          <strong class="tabular-nums">${k.states_covered || 0} states</strong>
-        </li>
-      </ul>
 
       ${geoBreakdownHtml}
 
-      <div style="margin-top: 0.85rem; font-size: 0.71rem; color: var(--cg-text-muted); border-top: 1px solid var(--cg-border); padding-top: 0.55rem;">
-        <strong>Data Sources:</strong> ${(catMeta.data_sources || []).join(' · ')}
+      <div class="cg-ai-sources">
+        <strong>Data Sources:</strong> ${escHtml((catMeta.data_sources || []).join(' · '))}
       </div>
     `;
   }

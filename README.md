@@ -18,7 +18,7 @@ A personalized, offline-capable winter-storm action plan for households, backed 
 
 </div>
 
-<!-- Screenshots in docs/images were captured with stand-in forecast/alert data; replace them with captures from your deployed site. -->
+<!-- The plan screenshot below shows the original winter-only layout; replace it with a capture of the responsive My Next Plan when refreshed screenshots are available. -->
 
 <p align="center">
   <img src="docs/images/01-overview.png" alt="ClimaGuard USA dashboard overview" width="100%">
@@ -32,7 +32,7 @@ A personalized, offline-capable winter-storm action plan for households, backed 
 2. [What it does](#-what-it-does)
 3. [Website tour](#-website-tour-page-by-page)
 4. [Architecture](#-architecture)
-5. [How the storm plan works](#-how-the-storm-plan-works)
+5. [How My Next Plan works](#-how-my-next-plan-works)
 6. [Data collection & EDA](#-data-collection--eda)
 7. [Machine learning](#-machine-learning)
 8. [Tech stack](#-tech-stack)
@@ -54,7 +54,7 @@ Official winter warnings say **what weather is coming**, but households still ne
 
 | Feature | Description |
 |---|---|
-| **My Storm Plan** | Pick a state (and optionally a city), tick who is in your household, and get a time-ordered checklist in four phases: *Next 24 hours → Before → During → After*. Printable, shareable by link, saved on-device, readable aloud. |
+| **My Next Plan** | Choose winter, storm, flood, heat, drought, or earthquake; add a location and household needs for a tailored, time-ordered checklist. Forecast-driven hazards use live Open-Meteo data; earthquakes use preparedness guidance only. Printable, shareable by hazard-aware link, saved on-device, and readable aloud. |
 | **Live NWS winter alerts** | Active Winter Storm / Blizzard / Ice Storm / Wind Chill / Lake Effect alerts, shown in a banner and inside your plan. If the NWS API is unreachable the UI says so instead of failing. |
 | **Offline-first PWA** | Installable; a service worker caches the app shell and an emergency checklist page (`/offline/`); your last plan lives in `localStorage`. A printable **fridge card** carries key actions, emergency numbers and a QR code. |
 | **Check on your neighbors** | Generates a ready-to-send check-in message and a short neighbor checklist, tailored to the neighbor type. Nothing is stored. |
@@ -68,12 +68,12 @@ Official winter warnings say **what weather is coming**, but households still ne
 The app is a single-page dashboard served at `/`. The sidebar switches between nine views; a few standalone pages handle accounts and offline use.
 
 ### 1. Overview
-Landing view: a global filter bar (hazard category, year, month, state), four KPI cards (total events, high-risk areas, states monitored, active alerts), the interactive map, an "environmental intelligence" summary, trend charts, priority risk areas and recent events. Two call-to-action buttons jump straight to **Build My Storm Plan** and **7-Day Risk Outlook**.
+Landing view: a global filter bar (hazard category, year, month, state), four KPI cards (total events, high-risk areas, states monitored, active alerts), the full-width interactive map with its AI Environmental Intelligence panel directly below, trend charts, priority risk areas and recent events. The plan button selects a matching hazard from the current dashboard category.
 
-### 2. My Storm Plan
-The core feature. The form takes a state, optional city (geocoded via Open-Meteo) or exact coordinates, and eight household flags: elderly person, young children, pets, medical equipment needing electricity, no car, electric-only heating, lives alone, rural/remote. The result shows an **"Act now"** headline with a countdown to the first dangerous hour, active NWS alerts, a 7-day table (snow, low, wind chill, gusts, snow-risk score), the four-phase checklist, a "why this risk?" explanation, and actions: **Print, Fridge Card, Read aloud, Copy link**.
+### 2. My Next Plan
+Choose one of six hazards: winter storm/heavy snow, severe storm and wind, flood/heavy rain, heatwave, drought/water shortage, or earthquake. Add a state and optional city or coordinates, then select household needs. Forecast-driven plans show the relevant seven-day metric and matching active NWS alerts; earthquake plans are preparedness-only. Every plan has a level-coded headline, an interactive checklist timeline with saved progress, official guidance links, and **Print, Fridge Card, Read aloud, Copy link,** and neighbor check-in actions. The selected hazard is included in shared links and remembered on the device.
 
-<p align="center"><img src="docs/images/02-storm-plan.png" alt="My Storm Plan" width="100%"></p>
+<p align="center"><img src="docs/images/02-storm-plan.png" alt="My Next Plan (legacy winter-only screenshot; refresh recommended)" width="100%"></p>
 
 ### 3. Intelligence Map
 Leaflet map with zoom-adaptive boundaries (state ≤ zoom 6, county 7–9, city ≥ 10), category chips, and a source switch: *Official Climate Data / Community Reports / Combined View*. Active NWS winter-alert states are outlined.
@@ -244,19 +244,20 @@ erDiagram
   }
 ```
 
-## 🧮 How the storm plan works
+## 🧮 How My Next Plan works
 
-1. You enter a location (state, optional city or coordinates).
-2. The backend fetches the **Open-Meteo 7-day forecast** (hourly + daily) for that place.
-3. A forecast day is **dangerous** if any of these hold:
-   - snowfall ≥ **5 cm**/day
-   - wind chill ≤ **−18 °C** (0 °F)
-   - wind gusts ≥ **70 km/h**
-   - combo rule: snowfall ≥ 2.5 cm **and** gusts ≥ 50 km/h
-4. Wind chill uses the NWS formula, with a frostbite-time band.
-5. Active **NWS winter alerts** for the state are added; an official alert overrides the plan.
-6. A readable rules table (`apps/storm_plan/rules.py`, pure functions, unit-tested) turns the forecast and household answers into the four-phase checklist. Advice follows NWS, American Red Cross and CDC winter-safety guidance.
-7. The **ML snowfall score is a secondary signal** only: shown as a score, not a probability, and it never drives the plan.
+The API accepts `hazard=winter|storm|flood|heat|drought|earthquake` (omitted means `winter` for existing clients). Each forecast-backed hazard uses the Open-Meteo seven-day daily and hourly forecast and a plain rules table in `apps/storm_plan/rules.py`. Planning thresholds are deliberately simple and are not official warning criteria:
+
+| Hazard | Planning trigger |
+|---|---|
+| Winter | Snow ≥ 5 cm/day, wind chill ≤ −18 °C, gusts ≥ 70 km/h, or snow ≥ 2.5 cm with gusts ≥ 50 km/h |
+| Storm | Gusts ≥ 70 km/h (severe at 90 km/h), or heavy rain (≥ 20 mm/day) with gusts ≥ 50 km/h |
+| Flood | Rain ≥ 35 mm/day or ≥ 90 mm over seven forecast days |
+| Heat | Maximum temperature ≥ 35 °C or apparent temperature ≥ 38 °C; follow heat-index guidance |
+| Drought | Seven-day rain ≤ 10 mm with ET0 ≥ 20 mm, or a negative water balance of at least 20 mm; this is a slow-moving signal |
+| Earthquake | No forecast is possible; the checklist is general preparedness guidance |
+
+Household flags tailor advice by hazard. If forecasts or alerts are unavailable, the API reports that limitation and still returns a general preparedness checklist. Matching NWS alerts reuse the event mappings in `apps/data_engineering/dataset_metadata/categories.py`; the snowfall ML score is shown only as a secondary signal for winter plans. Advice links point to official NWS, Ready.gov, American Red Cross, CDC, EPA, or USGS guidance. The plan is not an official warning; call 911 in an emergency.
 
 ## 📊 Data collection & EDA
 
@@ -355,7 +356,7 @@ ROC-AUC **0.972**, recall 0.394, precision 0.114 (176 true positives vs 1,370 fa
 
 | Endpoint | Method | Description |
 |---|---|---|
-| `/api/plan/` | GET/POST | Storm plan. Params: `state` (required), `city`, `lat`, `lon`, household flags |
+| `/api/plan/` | GET/POST | Hazard plan. Params: `state` (required), `hazard` (winter default; winter, storm, flood, heat, drought, earthquake), `city`, `lat`, `lon`, household flags |
 | `/api/plan/responder-briefing/` | GET | Top-risk states, next 7 days |
 | `/api/alerts/winter/?state=MN` | GET | Active NWS winter alerts |
 | `/api/news/?category=snowfall&state=MN` | GET | Alerts + RSS news |

@@ -1,103 +1,131 @@
-<!-- My Storm Plan: personalized winter action plan (Hackstead Winterfest).
-     Form -> POST /api/plan/ -> time-ordered checklist. The last plan is
-     saved to localStorage so it still opens with no internet. -->
-<div class="cg-two-col" style="align-items:start;">
-
-  <section class="cg-card" aria-labelledby="plan-form-title">
+<!-- My Next Plan: hazard-aware preparedness, saved on this device. -->
+<div class="cg-plan-layout">
+  <section class="cg-card cg-plan-form-card" aria-labelledby="plan-form-title">
     <div class="cg-card-header">
-      <h2 class="cg-card-title" id="plan-form-title">Build my plan</h2>
-      <span class="cg-badge badge-gov">Live forecast + NWS alerts</span>
+      <h2 class="cg-card-title" id="plan-form-title">Build your plan</h2>
+      <span class="cg-badge badge-gov">Forecast + official alerts</span>
     </div>
     <div class="cg-card-body">
       <form id="storm-plan-form">
-        <div class="cg-field" style="margin-bottom:0.9rem;">
-          <label for="plan-state">State</label>
-          <select id="plan-state" class="cg-select" required>
-            {% for st in states %}
-            <option value="{{ st.abbr }}"{% if st.abbr == "MN" %} selected{% endif %}>
-              {{ st.name }} ({{ st.abbr }})
-            </option>
-            {% endfor %}
-          </select>
+        <fieldset class="cg-hazard-fieldset">
+          <legend>What are you preparing for?</legend>
+          <div class="cg-hazard-grid">
+            <label class="cg-hazard-tile">
+              <input type="radio" name="hazard" value="winter" required>
+              <span class="cg-hazard-icon" aria-hidden="true">❄</span>
+              <span>Winter storm / heavy snow</span>
+            </label>
+            <label class="cg-hazard-tile">
+              <input type="radio" name="hazard" value="storm" required>
+              <span class="cg-hazard-icon" aria-hidden="true">⛈</span>
+              <span>Severe storm and wind</span>
+            </label>
+            <label class="cg-hazard-tile">
+              <input type="radio" name="hazard" value="flood" required>
+              <span class="cg-hazard-icon" aria-hidden="true">🌊</span>
+              <span>Flood and heavy rain</span>
+            </label>
+            <label class="cg-hazard-tile">
+              <input type="radio" name="hazard" value="heat" required>
+              <span class="cg-hazard-icon" aria-hidden="true">☀</span>
+              <span>Heatwave</span>
+            </label>
+            <label class="cg-hazard-tile">
+              <input type="radio" name="hazard" value="drought" required>
+              <span class="cg-hazard-icon" aria-hidden="true">💧</span>
+              <span>Drought and water shortage</span>
+            </label>
+            <label class="cg-hazard-tile">
+              <input type="radio" name="hazard" value="earthquake" required>
+              <span class="cg-hazard-icon" aria-hidden="true">⌁</span>
+              <span>Earthquake</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="cg-plan-location-grid">
+          <div class="cg-field">
+            <label for="plan-state">State</label>
+            <select id="plan-state" class="cg-select" required>
+              {% for st in states %}
+              <option value="{{ st.abbr }}"{% if st.abbr == "MN" %} selected{% endif %}>
+                {{ st.name }} ({{ st.abbr }})
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="cg-field">
+            <label for="plan-city">City <span class="cg-plan-optional">(optional)</span></label>
+            <input id="plan-city" class="cg-input" type="text"
+                   placeholder="e.g. Buffalo" autocomplete="address-level2">
+          </div>
         </div>
 
-        <div class="cg-field" style="margin-bottom:0.9rem;">
-          <label for="plan-city">City (optional)</label>
-          <input id="plan-city" class="cg-input" type="text"
-                 placeholder="e.g. Buffalo" autocomplete="address-level2">
-        </div>
-
-        <details style="margin-bottom:0.9rem;">
-          <summary style="cursor:pointer;font-size:0.85rem;">Use exact coordinates instead</summary>
-          <div style="display:flex;gap:0.6rem;margin-top:0.6rem;">
-            <div class="cg-field" style="flex:1;">
+        <details class="cg-plan-coordinates">
+          <summary>Use exact coordinates instead</summary>
+          <div class="cg-plan-location-grid">
+            <div class="cg-field">
               <label for="plan-lat">Latitude</label>
               <input id="plan-lat" class="cg-input" type="number" step="any" min="18" max="72" placeholder="42.89">
             </div>
-            <div class="cg-field" style="flex:1;">
+            <div class="cg-field">
               <label for="plan-lon">Longitude</label>
               <input id="plan-lon" class="cg-input" type="number" step="any" min="-180" max="-60" placeholder="-78.88">
             </div>
           </div>
         </details>
 
-        <fieldset class="cg-plan-fieldset">
-          <legend>Who is in your household?</legend>
-          <label class="cg-check"><input type="checkbox" name="household" value="elderly"> Elderly person</label>
-          <label class="cg-check"><input type="checkbox" name="household" value="young_children"> Young children</label>
-          <label class="cg-check"><input type="checkbox" name="household" value="pets"> Pets</label>
-          <label class="cg-check"><input type="checkbox" name="household" value="medical_electric"> Medical equipment that needs electricity</label>
-          <label class="cg-check"><input type="checkbox" name="household" value="no_car"> No car</label>
-          <label class="cg-check"><input type="checkbox" name="household" value="electric_heating"> Electric-only heating</label>
-          <label class="cg-check"><input type="checkbox" name="household" value="lives_alone"> Lives alone</label>
-          <label class="cg-check"><input type="checkbox" name="household" value="rural"> Rural / remote</label>
+        <fieldset class="cg-household-fieldset">
+          <legend>Household needs</legend>
+          <div class="cg-household-grid">
+            <label class="cg-household-chip"><input type="checkbox" name="household" value="elderly"><span>Elderly person</span></label>
+            <label class="cg-household-chip"><input type="checkbox" name="household" value="young_children"><span>Young children</span></label>
+            <label class="cg-household-chip"><input type="checkbox" name="household" value="pets"><span>Pets</span></label>
+            <label class="cg-household-chip"><input type="checkbox" name="household" value="medical_electric"><span>Powered medical equipment</span></label>
+            <label class="cg-household-chip"><input type="checkbox" name="household" value="no_car"><span>No car</span></label>
+            <label class="cg-household-chip"><input type="checkbox" name="household" value="electric_heating"><span>Electric-only heating</span></label>
+            <label class="cg-household-chip"><input type="checkbox" name="household" value="lives_alone"><span>Lives alone</span></label>
+            <label class="cg-household-chip"><input type="checkbox" name="household" value="rural"><span>Rural / remote</span></label>
+          </div>
         </fieldset>
 
-        <button type="submit" class="cg-btn cg-btn-primary" id="btn-build-plan" style="width:100%;">
-          Make my plan
-        </button>
-        <p style="font-size:0.82rem;color:var(--cg-text-muted);margin:0.6rem 0 0;">
-          Saved on this device. Works offline.
-        </p>
+        <div class="cg-plan-submit-wrap">
+          <button type="submit" class="cg-btn cg-btn-primary" id="btn-build-plan">
+            Make my plan
+          </button>
+          <p>Saved on this device. Your last plan is available offline.</p>
+        </div>
       </form>
     </div>
   </section>
 
-  <section class="cg-card" aria-labelledby="plan-result-title">
+  <section class="cg-card cg-plan-result-card" aria-labelledby="plan-result-title">
     <div class="cg-card-header">
-      <h2 class="cg-card-title" id="plan-result-title">Your plan</h2>
+      <h2 class="cg-card-title" id="plan-result-title">Your next plan</h2>
       <span class="cg-badge badge-neutral" id="plan-saved-badge" style="display:none;">Saved on this device</span>
     </div>
     <div class="cg-card-body">
-      <div id="plan-offline-note" class="cg-notice" style="display:none;"></div>
-      <div id="plan-result">
+      <div id="plan-offline-note" class="cg-notice" style="display:none;" role="status"></div>
+      <div id="plan-result" aria-live="polite" aria-atomic="true">
         <div class="cg-empty-state">
-          Choose your state and household, then generate your plan.
-          If you generated one before, it is saved on this device and
-          works offline.
+          Choose a hazard, state, and household needs to build your plan.
+          Previously generated plans are saved on this device for offline use.
         </div>
       </div>
-      <div id="plan-actions" style="display:none;gap:0.5rem;flex-wrap:wrap;margin-top:1rem;">
+      <div id="plan-actions" class="cg-plan-actions" style="display:none;">
         <button type="button" class="cg-btn" id="btn-print-plan">Print</button>
         <button type="button" class="cg-btn" id="btn-fridge-card">Fridge Card</button>
-        <button type="button" class="cg-btn" id="btn-read-plan" style="display:none;" aria-label="Read storm plan aloud">🔊 Read aloud</button>
+        <button type="button" class="cg-btn" id="btn-read-plan" style="display:none;" aria-label="Read plan aloud">🔊 Read aloud</button>
         <button type="button" class="cg-btn" id="btn-copy-plan-link">Copy link</button>
-        <span id="plan-copy-msg" style="font-size:0.85rem;color:var(--cg-green);display:none;">Copied!</span>
+        <button type="button" class="cg-btn" id="btn-neighbor-checkin">Copy neighbor check-in</button>
+        <span id="plan-copy-msg" role="status">Copied!</span>
       </div>
       <div id="fridge-card-sheet" class="cg-fridge-card" aria-label="Printable Fridge Card"></div>
     </div>
   </section>
 </div>
 
-<div class="cg-notice" role="note" style="margin-top:1rem;">
-  <strong>Guidance only. Call 911 in an emergency.</strong>
-  <details class="cg-more-info" style="margin-top:0.35rem;">
-    <summary>More info</summary>
-    <p style="margin:0.35rem 0 0;">
-      Official guidance:
-      <a href="https://www.weather.gov/safety/winter" target="_blank" rel="noopener noreferrer">NWS</a>,
-      <a href="https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/winter-storm.html" target="_blank" rel="noopener noreferrer">Red Cross</a>,
-      <a href="https://www.cdc.gov/winter-weather/" target="_blank" rel="noopener noreferrer">CDC</a>.
-    </p>
-  </details>
+<div class="cg-notice cg-plan-disclaimer" role="note">
+  <strong>General preparedness guidance, not an official warning. Call 911 in an emergency.</strong>
+  <div id="plan-guidance-sources"></div>
 </div>

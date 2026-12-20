@@ -3,7 +3,7 @@
  *
  * Strategy, kept deliberately simple:
  * - App shell (page, CSS, JS, icons, offline checklist): cached on install,
- *   so the dashboard and My Storm Plan open with no internet. The last
+ *   so the dashboard and My Next Plan open with no internet. The last
  *   generated plan itself lives in localStorage (see storm-plan.js).
  * - Page navigations: network first, fall back to the cached shell, then
  *   to the offline emergency checklist.
@@ -12,7 +12,7 @@
  *   stale as if they were current; the UI falls back to the saved plan
  *   and says so.
  */
-const CACHE_NAME = 'climaguard-winter-v12';
+const CACHE_NAME = 'climaguard-winter-v13';
 
 const APP_SHELL = [
   '/',

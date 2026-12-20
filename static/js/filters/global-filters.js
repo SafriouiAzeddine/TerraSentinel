@@ -91,7 +91,7 @@ window.ClimaGuardFilters = (function () {
           `${data.min_date} to ${data.max_date} (precomputed; raw data is not deployed).`;
       } else {
         el.textContent = `Historical dataset for '${data.category}' is not deployed here. ` +
-          'Live winter alerts, the 7-day outlook and My Storm Plan still work.';
+          'Live winter alerts, the 7-day outlook and My Next Plan still work.';
       }
       return;
     }

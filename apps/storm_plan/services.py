@@ -1,16 +1,4 @@
-"""My Storm Plan service.
-
-Combines three live sources - and nothing from the historical data/ folder:
-  1. Open-Meteo 7-day forecast (hourly + daily) for the chosen place.
-  2. The trained snowfall model, scored on that forecast through the
-     existing ml_engine predictor helpers.
-  3. Active NWS winter alerts for the state (apps.news.services).
-
-The storms model is deliberately NOT scored here: it was trained on NOAA
-Storm Events impact records and needs inputs a weather forecast cannot
-provide (see seven_day_predictor). Wind risk is reported from the forecast
-itself and labelled as such.
-"""
+"""Forecast-aware plans for weather hazards and preparedness-only earthquakes."""
 
 from __future__ import annotations
 
@@ -27,8 +15,9 @@ from apps.ml_engine.prediction.seven_day_predictor import (
     generate_seven_day_predictions,
     score_forecast_rows,
 )
-from apps.news.services import get_winter_alerts
+from apps.news.services import get_hazard_alerts, get_winter_alerts
 from apps.storm_plan.rules import (
+    HAZARD_LABELS,
     HOUSEHOLD_FLAGS,
     HOUSEHOLD_LABELS,
     build_plan_groups,
@@ -46,24 +35,60 @@ DISCLAIMER = (
     "local emergency services. In an emergency, call 911."
 )
 
-GUIDANCE_SOURCES = [
-    {"name": "NWS winter safety", "url": "https://www.weather.gov/safety/winter"},
-    {"name": "American Red Cross winter storm preparedness",
-     "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/winter-storm.html"},
-    {"name": "CDC winter weather", "url": "https://www.cdc.gov/winter-weather/"},
-]
-
-# A forecast day counts as dangerous when any of these hold. Thresholds are
-# deliberately simple so they can be explained in the demo.
+# Simple forecast thresholds; these are planning triggers, not official
+# warning criteria.
 DANGEROUS_SNOW_CM = 5.0        # about 2 inches in a day
 DANGEROUS_WIND_CHILL_C = -18.0  # 0 F
 DANGEROUS_GUST_KMH = 70.0
 DANGEROUS_COMBO_SNOW_CM = 2.5
 DANGEROUS_COMBO_GUST_KMH = 50.0
+STORM_SEVERE_GUST_KMH = 90.0
+STORM_HEAVY_RAIN_MM = 20.0
+STORM_HEAVY_RAIN_GUST_KMH = 50.0
+FLOOD_DAILY_RAIN_MM = 35.0
+FLOOD_SEVEN_DAY_RAIN_MM = 90.0
+HEAT_MAX_C = 35.0
+HEAT_APPARENT_C = 38.0
+DROUGHT_SEVEN_DAY_RAIN_MM = 10.0
+DROUGHT_SEVEN_DAY_ET0_MM = 20.0
+DROUGHT_WATER_DEFICIT_MM = 20.0
+
+GUIDANCE_SOURCES = {
+    "winter": [
+        {"name": "NWS winter safety", "url": "https://www.weather.gov/safety/winter"},
+        {"name": "American Red Cross winter storms", "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/winter-storm.html"},
+        {"name": "CDC winter weather", "url": "https://www.cdc.gov/winter-weather/"},
+    ],
+    "storm": [
+        {"name": "NWS severe weather safety", "url": "https://www.weather.gov/safety"},
+        {"name": "Ready.gov severe weather", "url": "https://www.ready.gov/severe-weather"},
+        {"name": "American Red Cross severe weather", "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/thunderstorm.html"},
+    ],
+    "flood": [
+        {"name": "NWS flood safety", "url": "https://www.weather.gov/safety/flood"},
+        {"name": "Ready.gov floods", "url": "https://www.ready.gov/floods"},
+        {"name": "American Red Cross floods", "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/flood.html"},
+    ],
+    "heat": [
+        {"name": "CDC extreme heat", "url": "https://www.cdc.gov/heat-health/"},
+        {"name": "NWS heat safety", "url": "https://www.weather.gov/safety/heat"},
+        {"name": "Ready.gov extreme heat", "url": "https://www.ready.gov/heat"},
+    ],
+    "drought": [
+        {"name": "Ready.gov drought", "url": "https://www.ready.gov/drought"},
+        {"name": "EPA drought and water conservation", "url": "https://www.epa.gov/water-research/drought-resources"},
+        {"name": "CDC water emergencies", "url": "https://www.cdc.gov/water-emergency/"},
+    ],
+    "earthquake": [
+        {"name": "USGS earthquake safety", "url": "https://www.usgs.gov/programs/earthquake-hazards/earthquake-safety"},
+        {"name": "Ready.gov earthquakes", "url": "https://www.ready.gov/earthquakes"},
+        {"name": "American Red Cross earthquakes", "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/earthquake.html"},
+    ],
+}
 
 
 class ForecastUnavailable(Exception):
-    """Raised when Open-Meteo cannot be reached; views turn it into a 503."""
+    """Raised when Open-Meteo cannot be reached or returns no usable days."""
 
 
 # ---------------------------------------------------------------------------
@@ -139,7 +164,10 @@ def fetch_place_forecast(lat: float, lon: float) -> dict[str, Any]:
         "latitude": lat,
         "longitude": lon,
         "daily": ",".join(FORECAST_DAILY_VARS),
-        "hourly": "temperature_2m,snowfall,wind_speed_10m,wind_gusts_10m",
+        "hourly": (
+            "temperature_2m,apparent_temperature,precipitation,snowfall,"
+            "wind_speed_10m,wind_gusts_10m"
+        ),
         "timezone": "auto",
         "forecast_days": 7,
     }
@@ -177,18 +205,38 @@ def _daily_rows(raw: dict[str, Any], location: dict[str, Any]) -> list[dict[str,
     return rows
 
 
-def _is_dangerous_day(row: dict[str, Any]) -> bool:
-    return (
-        row["snowfall_sum"] >= DANGEROUS_SNOW_CM
-        or row["wind_chill_min_c"] <= DANGEROUS_WIND_CHILL_C
-        or row["wind_gusts_10m_max"] >= DANGEROUS_GUST_KMH
-        or (row["snowfall_sum"] >= DANGEROUS_COMBO_SNOW_CM
-            and row["wind_gusts_10m_max"] >= DANGEROUS_COMBO_GUST_KMH)
-    )
+def _is_dangerous_day(row: dict[str, Any], hazard: str = "winter") -> bool:
+    """Apply the documented planning threshold for one forecast day."""
+    gust = row.get("wind_gusts_10m_max") or 0.0
+    rain = row.get("precipitation_sum") or 0.0
+    if hazard == "winter":
+        chill = row.get("wind_chill_min_c") or 0.0
+        snow = row.get("snowfall_sum") or 0.0
+        return (
+            snow >= DANGEROUS_SNOW_CM
+            or chill <= DANGEROUS_WIND_CHILL_C
+            or gust >= DANGEROUS_GUST_KMH
+            or (snow >= DANGEROUS_COMBO_SNOW_CM
+                and gust >= DANGEROUS_COMBO_GUST_KMH)
+        )
+    if hazard == "storm":
+        return gust >= DANGEROUS_GUST_KMH or (
+            rain >= STORM_HEAVY_RAIN_MM and gust >= STORM_HEAVY_RAIN_GUST_KMH
+        )
+    if hazard == "flood":
+        return rain >= FLOOD_DAILY_RAIN_MM
+    if hazard == "heat":
+        return (
+            (row.get("temperature_2m_max") or 0.0) >= HEAT_MAX_C
+            or (row.get("apparent_temperature_max") or 0.0) >= HEAT_APPARENT_C
+        )
+    return False
 
 
-def _first_dangerous_hour(raw: dict[str, Any]) -> datetime | None:
-    """First forecast hour with heavy snow, extreme cold or damaging gusts.
+def _first_dangerous_hour(
+    raw: dict[str, Any], hazard: str = "winter"
+) -> datetime | None:
+    """First forecast hour crossing an acute, hazard-specific threshold.
 
     Hourly times are local to the place; Open-Meteo reports the UTC offset,
     so they are converted to aware datetimes for an honest "in about X
@@ -203,9 +251,29 @@ def _first_dangerous_hour(raw: dict[str, Any]) -> datetime | None:
             vals = hourly.get(name, [])
             return float(vals[i]) if i < len(vals) and vals[i] is not None else 0.0
 
-        chill = wind_chill_c(val("temperature_2m"), val("wind_speed_10m"))
-        if val("snowfall") >= 1.0 or chill <= DANGEROUS_WIND_CHILL_C \
-                or val("wind_gusts_10m") >= DANGEROUS_GUST_KMH:
+        temp = val("temperature_2m")
+        apparent = val("apparent_temperature")
+        rain = val("precipitation")
+        gust = val("wind_gusts_10m")
+        chill = wind_chill_c(temp, val("wind_speed_10m"))
+        dangerous = (
+            hazard == "winter" and (
+                val("snowfall") >= 1.0
+                or chill <= DANGEROUS_WIND_CHILL_C
+                or gust >= DANGEROUS_GUST_KMH
+            )
+        ) or (
+            hazard == "storm" and (
+                gust >= DANGEROUS_GUST_KMH
+                or (rain >= 8.0 and gust >= STORM_HEAVY_RAIN_GUST_KMH)
+            )
+        ) or (
+            hazard == "flood" and rain >= 8.0
+        ) or (
+            hazard == "heat"
+            and (temp >= HEAT_MAX_C or apparent >= HEAT_APPARENT_C)
+        )
+        if dangerous:
             return datetime.fromisoformat(time_str).replace(tzinfo=tz)
     return None
 
@@ -285,66 +353,190 @@ def why_this_risk(rows: list[dict[str, Any]], scores: list[float] | None) -> dic
 # Plan assembly
 # ---------------------------------------------------------------------------
 
-def build_storm_plan(state: str, city: str | None = None,
-                     lat: float | None = None, lon: float | None = None,
-                     household: dict[str, bool] | None = None) -> dict[str, Any]:
+def build_storm_plan(
+    state: str,
+    city: str | None = None,
+    lat: float | None = None,
+    lon: float | None = None,
+    household: dict[str, bool] | None = None,
+    hazard: str = "winter",
+) -> dict[str, Any]:
+    """Build the existing winter plan contract or a tailored hazard plan."""
+    if hazard not in HAZARD_LABELS:
+        raise ValueError(f"Unknown hazard: {hazard}")
+
     location = resolve_location(state, city, lat, lon)
     st = location["state"]
     household = {flag: bool((household or {}).get(flag)) for flag in HOUSEHOLD_FLAGS}
 
-    raw = fetch_place_forecast(location["lat"], location["lon"])
-    rows = _daily_rows(raw, location)
-    if not rows:
-        raise ForecastUnavailable("The forecast service returned no data for this place.")
+    raw = None
+    rows = []
+    forecast_error = None
+    if hazard != "earthquake":
+        try:
+            raw = fetch_place_forecast(location["lat"], location["lon"])
+            rows = _daily_rows(raw, location)
+            if not rows:
+                forecast_error = "Open-Meteo returned no daily forecast data."
+        except ForecastUnavailable as exc:
+            forecast_error = str(exc)
+    forecast_available = bool(rows) if hazard != "earthquake" else False
 
-    scores, metadata = score_forecast_rows("snowfall", rows)
-    alerts_payload = get_winter_alerts(state=st["abbr"])
+    scores = None
+    if hazard == "winter" and rows:
+        scores, _metadata = score_forecast_rows("snowfall", rows)
 
-    dangerous_rows = [r for r in rows if _is_dangerous_day(r)]
-    first_dangerous = dangerous_rows[0] if dangerous_rows else None
-    worst_snow = max(rows, key=lambda r: r["snowfall_sum"])
-    coldest = min(rows, key=lambda r: r["wind_chill_min_c"])
-    windiest = max(rows, key=lambda r: r["wind_gusts_10m_max"])
+    if hazard == "winter":
+        alerts_payload = get_winter_alerts(state=st["abbr"])
+    elif hazard == "earthquake":
+        alerts_payload = {
+            "available": True, "alerts": [], "message": None,
+        }
+    else:
+        alerts_payload = get_hazard_alerts(hazard, state=st["abbr"])
+
+    rain_7d = sum(row["precipitation_sum"] for row in rows)
+    et0_7d = sum(row["et0_fao_evapotranspiration"] for row in rows)
+    water_balance_7d = rain_7d - et0_7d
+    max_gust = max((row["wind_gusts_10m_max"] for row in rows), default=0.0)
+    max_temp = max((row["temperature_2m_max"] for row in rows), default=0.0)
+    max_apparent = max((row["apparent_temperature_max"] for row in rows), default=0.0)
+    max_rain_day = max((row["precipitation_sum"] for row in rows), default=0.0)
+    max_snow = max((row["snowfall_sum"] for row in rows), default=0.0)
+    worst_snow = max(rows, key=lambda row: row["snowfall_sum"], default=None)
+    coldest_wind_chill = min(
+        (row["wind_chill_min_c"] for row in rows), default=0.0
+    )
+    drought_risk = (
+        rain_7d <= DROUGHT_SEVEN_DAY_RAIN_MM
+        and et0_7d >= DROUGHT_SEVEN_DAY_ET0_MM
+    ) or water_balance_7d <= -DROUGHT_WATER_DEFICIT_MM
+
+    dangerous_days = [
+        _is_dangerous_day(row, hazard) for row in rows
+    ]
+    if hazard == "flood" and rain_7d >= FLOOD_SEVEN_DAY_RAIN_MM and dangerous_days:
+        dangerous_days[0] = True
+    if hazard == "drought" and drought_risk:
+        dangerous_days = [True] + dangerous_days[1:]
+    first_dangerous = next(
+        (row for row, is_dangerous in zip(rows, dangerous_days) if is_dangerous),
+        None,
+    )
+
+    if hazard == "winter":
+        critical = (
+            max_snow >= 10.0 or coldest_wind_chill <= -28.0 or max_gust >= 90.0
+        )
+    elif hazard == "storm":
+        critical = max_gust >= STORM_SEVERE_GUST_KMH
+    elif hazard == "flood":
+        critical = max_rain_day >= 70.0 or rain_7d >= 120.0
+    elif hazard == "heat":
+        critical = max_temp >= 40.0 or max_apparent >= 43.0
+    elif hazard == "drought":
+        critical = water_balance_7d <= -40.0
+    else:
+        critical = False
+
+    watch = (
+        (hazard == "winter" and (
+            max_snow >= 2.0 or coldest_wind_chill <= -10.0 or max_gust >= 50.0
+        ))
+        or (hazard == "storm" and max_gust >= 50.0)
+        or (hazard == "flood" and (max_rain_day >= 20.0 or rain_7d >= 50.0))
+        or (hazard == "heat" and (max_temp >= 30.0 or max_apparent >= 33.0))
+        or (hazard == "drought" and water_balance_7d < 0)
+    )
 
     hours_until = None
-    first_hour = _first_dangerous_hour(raw)
+    first_hour = _first_dangerous_hour(raw, hazard) if raw else None
     if first_hour is not None:
         delta = first_hour - datetime.now(timezone.utc)
         hours_until = max(0, round(delta.total_seconds() / 3600))
-    elif first_dangerous is not None:
-        # Daily danger without a single dangerous hour: count to that date.
+    elif first_dangerous and hazard not in ("drought",):
         target = datetime.fromisoformat(first_dangerous["date"]).replace(
-            tzinfo=timezone.utc)
-        hours_until = max(0, round((target - datetime.now(timezone.utc)).total_seconds() / 3600))
+            tzinfo=timezone.utc
+        )
+        hours_until = max(
+            0, round((target - datetime.now(timezone.utc)).total_seconds() / 3600)
+        )
 
     context = {
         "household": household,
-        "dangerous": first_dangerous is not None,
-        "heavy_snow": worst_snow["snowfall_sum"] >= DANGEROUS_SNOW_CM,
-        "extreme_cold": coldest["wind_chill_min_c"] <= DANGEROUS_WIND_CHILL_C,
-        "high_wind": windiest["wind_gusts_10m_max"] >= DANGEROUS_GUST_KMH,
-        "ice_risk": any(r["rain_sum"] >= 2.0 and r["temperature_2m_min"] < 0 for r in rows),
-        "hours_until": hours_until,
+        "dangerous": bool(first_dangerous),
+        "critical": critical,
+        "watch": watch,
+        "forecast_unavailable": not forecast_available,
         "has_alerts": bool(alerts_payload.get("alerts")),
+        "heavy_snow": max_snow >= DANGEROUS_SNOW_CM,
+        "extreme_cold": coldest_wind_chill <= DANGEROUS_WIND_CHILL_C,
+        "high_wind": max_gust >= DANGEROUS_GUST_KMH,
+        "ice_risk": any(
+            row["rain_sum"] >= 2.0 and row["temperature_2m_min"] < 0
+            for row in rows
+        ),
+        "drought_risk": drought_risk,
+        "hours_until": hours_until,
     }
 
-    headline = _headline(context, first_dangerous, worst_snow, coldest, windiest,
-                         location, hours_until)
+    headline = _headline(hazard, context, location, {
+        "snow_cm": max_snow,
+        "wind_chill_c": coldest_wind_chill,
+        "gust_kmh": max_gust,
+        "rain_mm": max_rain_day,
+        "rain_7d_mm": rain_7d,
+        "max_temp_c": max_temp,
+        "apparent_temp_c": max_apparent,
+        "water_balance_mm": water_balance_7d,
+    }, first_dangerous)
 
+    metric_fields = {
+        "winter": ("Snow", "snowfall_sum", "cm", "snowfall_cm"),
+        "storm": ("Wind gusts", "wind_gusts_10m_max", "km/h", "wind_gusts_kmh"),
+        "flood": ("Rainfall", "precipitation_sum", "mm", "rainfall_mm"),
+        "heat": ("Apparent temperature", "apparent_temperature_max", "°C", "apparent_temperature_c"),
+        "drought": ("Daily water balance", "water_balance_mm", "mm", "water_balance_mm"),
+    }
+    metric_label, metric_key, metric_unit, _metric_alias = metric_fields.get(
+        hazard, ("Preparedness", "", "", "")
+    )
     daily = []
     for i, row in enumerate(rows):
+        metric_value = (
+            row[metric_key] if metric_key != "water_balance_mm"
+            else row["precipitation_sum"] - row["et0_fao_evapotranspiration"]
+        )
         daily.append({
             "date": row["date"],
+            "metric_label": metric_label,
+            "metric_value": round(metric_value, 1),
+            "metric_unit": metric_unit,
+            "dangerous": dangerous_days[i],
             "snowfall_cm": round(row["snowfall_sum"], 1),
             "temp_min_c": round(row["temperature_2m_min"], 1),
             "temp_max_c": round(row["temperature_2m_max"], 1),
             "wind_chill_min_c": row["wind_chill_min_c"],
             "wind_gusts_kmh": round(row["wind_gusts_10m_max"], 0),
-            "dangerous": _is_dangerous_day(row),
+            "rainfall_mm": round(row["precipitation_sum"], 1),
+            "apparent_temperature_c": round(row["apparent_temperature_max"], 1),
+            "water_balance_mm": round(
+                row["precipitation_sum"] - row["et0_fao_evapotranspiration"], 1
+            ),
             "snowfall_risk_score": scores[i] if scores else None,
         })
+    if hazard == "earthquake":
+        daily = []
+
+    alerts = alerts_payload.get("alerts", [])
+    groups_context = {
+        **context,
+        "has_alerts": bool(alerts),
+    }
 
     return {
+        "hazard": hazard,
+        "hazard_label": HAZARD_LABELS[hazard],
         "place": {
             "state_abbr": st["abbr"], "state_name": st["name"],
             "place_name": location["place_name"],
@@ -359,60 +551,99 @@ def build_storm_plan(state: str, city: str | None = None,
         "hours_until_danger": hours_until,
         "first_dangerous_date": first_dangerous["date"] if first_dangerous else None,
         "summary": {
-            "total_snowfall_7d_cm": round(sum(r["snowfall_sum"] for r in rows), 1),
-            "worst_snow_day": {"date": worst_snow["date"],
-                               "snowfall_cm": round(worst_snow["snowfall_sum"], 1)},
-            "coldest_wind_chill_c": coldest["wind_chill_min_c"],
-            "frostbite": frostbite_band(coldest["wind_chill_min_c"]),
-            "max_wind_gusts_kmh": round(windiest["wind_gusts_10m_max"], 0),
+            "total_snowfall_7d_cm": round(sum(row["snowfall_sum"] for row in rows), 1),
+            "worst_snow_day": ({
+                "date": worst_snow["date"],
+                "snowfall_cm": round(worst_snow["snowfall_sum"], 1),
+            } if worst_snow else None),
+            "rainfall_7d_mm": round(rain_7d, 1),
+            "et0_7d_mm": round(et0_7d, 1),
+            "water_balance_7d_mm": round(water_balance_7d, 1),
+            "max_temperature_c": round(max_temp, 1),
+            "max_apparent_temperature_c": round(max_apparent, 1),
+            "max_rainfall_day_mm": round(max_rain_day, 1),
+            "max_wind_gusts_kmh": round(max_gust, 0),
+            "coldest_wind_chill_c": coldest_wind_chill,
+            "frostbite": frostbite_band(coldest_wind_chill),
         },
+        "forecast_available": forecast_available,
+        "forecast_message": (
+            "Earthquakes cannot be forecast; this is general preparedness guidance."
+            if hazard == "earthquake"
+            else forecast_error
+        ),
         "daily_forecast": daily,
-        "model_risk": {
+        "model_risk": ({
             "category": "snowfall",
             "available": scores is not None,
+            "secondary_signal": True,
             "peak_score": max(scores) if scores else None,
             "note": None if scores else (
                 "Snowfall model unavailable; this plan uses the live "
                 "forecast and NWS alerts only."
             ),
-            "storms_note": (
-                "The storms model is trained on historical impact records "
-                "and cannot score a weather forecast, so wind risk above "
-                "comes from the forecast itself, not from that model."
-            ),
-        },
-        "why_this_risk": why_this_risk(rows, scores),
-        "alerts": alerts_payload.get("alerts", []),
+        } if hazard == "winter" else None),
+        "why_this_risk": why_this_risk(rows, scores) if hazard == "winter" else None,
+        "alerts": alerts,
         "alerts_available": alerts_payload.get("available", False),
         "alerts_message": alerts_payload.get("message"),
-        "groups": build_plan_groups(context),
+        "groups": build_plan_groups(groups_context, hazard),
         "disclaimer": DISCLAIMER,
-        "guidance_sources": GUIDANCE_SOURCES,
-        "forecast_source": "Open-Meteo 7-day forecast (live)",
+        "guidance_sources": GUIDANCE_SOURCES[hazard],
+        "forecast_source": (
+            "Open-Meteo 7-day forecast (live)" if forecast_available
+            else "No forecast available"
+        ),
     }
 
 
-def _headline(context, first_dangerous, worst_snow, coldest, windiest,
-              location, hours_until) -> str:
+def _headline(
+    hazard: str,
+    context: dict[str, Any],
+    location: dict[str, Any],
+    metrics: dict[str, float],
+    first_dangerous: dict[str, Any] | None,
+) -> str:
     place = location["place_name"]
-    if first_dangerous is None:
-        return (f"No dangerous winter weather forecast for {place} in the "
-                "next 7 days. A good week to check your emergency kit.")
-    when = (f"in about {hours_until} hours" if hours_until is not None
-            else f"on {first_dangerous['date']}")
-    if context["heavy_snow"]:
-        what = (f"Heavy snow expected {when} "
-                f"(up to {worst_snow['snowfall_sum']:.0f} cm on {worst_snow['date']})")
-    elif context["extreme_cold"]:
-        what = (f"Dangerous cold expected {when} "
-                f"(wind chill down to {coldest['wind_chill_min_c']:.0f} °C)")
-    elif context["high_wind"]:
-        what = (f"Damaging wind gusts expected {when} "
-                f"(up to {windiest['wind_gusts_10m_max']:.0f} km/h)")
+    if hazard == "earthquake":
+        return (
+            f"Earthquakes cannot be forecast for {place}; this is a general "
+            "preparedness plan."
+        )
+    if context["forecast_unavailable"]:
+        return (
+            f"The {HAZARD_LABELS[hazard].lower()} forecast is unavailable for "
+            f"{place}. Use this general checklist and check official alerts."
+        )
+    if hazard == "drought":
+        if context["dangerous"]:
+            return (
+                f"Slow-moving drought indicators show a 7-day water balance "
+                f"of {metrics['water_balance_mm']:.1f} mm near {place}. "
+                "Follow local water guidance."
+            )
+        return (
+            f"Drought is a slow-moving risk near {place}; no short-term "
+            "water-balance trigger was reached in this forecast."
+        )
+    if not context["dangerous"]:
+        return (
+            f"No {HAZARD_LABELS[hazard].lower()} planning threshold is forecast "
+            f"for {place} in the next 7 days. Keep the checklist ready."
+        )
+    when = first_dangerous["date"] if first_dangerous else "in the next 7 days"
+    if hazard == "winter":
+        what = f"Winter weather risk near {place} on {when}"
+    elif hazard == "storm":
+        what = f"Damaging storm winds near {place} on {when} (gusts up to {metrics['gust_kmh']:.0f} km/h)"
+    elif hazard == "flood":
+        what = f"Heavy rain near {place} on {when} ({metrics['rain_mm']:.1f} mm in the wettest day)"
     else:
-        what = f"Difficult winter weather expected {when}"
-    return (f"{what} near {place}: charge devices, stock up, prepare a "
-            "heat-free room, and check on a neighbor who lives alone.")
+        what = (
+            f"Extreme heat near {place} on {when} "
+            f"(apparent temperature up to {metrics['apparent_temp_c']:.1f} °C)"
+        )
+    return f"{what}. Follow official alerts and use the tailored checklist."
 
 
 # ---------------------------------------------------------------------------

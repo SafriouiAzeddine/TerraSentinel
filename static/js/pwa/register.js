@@ -1,7 +1,7 @@
 /**
  * PWA registration + offline indicator.
  *
- * Registers /sw.js (root scope) so the app shell, My Storm Plan and the
+ * Registers /sw.js (root scope) so the app shell, My Next Plan and the
  * emergency checklist page work with no internet, and shows the
  * "Offline — showing saved plan" badge whenever the connection drops.
  */

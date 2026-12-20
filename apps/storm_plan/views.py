@@ -1,9 +1,9 @@
-"""API views for My Storm Plan and the first-responder briefing."""
+"""API views for My Next Plan and the first-responder briefing."""
 
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from apps.storm_plan.rules import HOUSEHOLD_FLAGS
+from apps.storm_plan.rules import HAZARD_LABELS, HOUSEHOLD_FLAGS
 from apps.storm_plan.services import (
     ForecastUnavailable,
     build_responder_briefing,
@@ -42,10 +42,10 @@ def _household_from(params) -> dict[str, bool]:
 
 @api_view(["GET", "POST"])
 def storm_plan_view(request):
-    """GET/POST /api/plan/ — personalized winter storm action plan.
+    """GET/POST /api/plan/ — personalized hazard plan.
 
-    Parameters: state (required), city, lat, lon, and household flags
-    (elderly, young_children, pets, medical_electric, no_car,
+    Parameters: state (required), hazard, city, lat, lon, and household
+    flags (elderly, young_children, pets, medical_electric, no_car,
     electric_heating, lives_alone, rural).
     """
     params = request.data if request.method == "POST" else request.query_params
@@ -53,9 +53,16 @@ def storm_plan_view(request):
     if not state:
         return Response({"error": "Parameter 'state' is required (e.g. state=MN)."},
                         status=400)
+    hazard = params.get("hazard", "winter")
+    if hazard not in HAZARD_LABELS:
+        return Response(
+            {"error": "Unknown hazard. Choose one of: " + ", ".join(HAZARD_LABELS)},
+            status=400,
+        )
     try:
         plan = build_storm_plan(
             state=state,
+            hazard=hazard,
             city=(params.get("city") or None),
             lat=_parse_float(params.get("lat")),
             lon=_parse_float(params.get("lon")),

@@ -12,4 +12,4 @@ python manage.py export_data_samples
 ```
 
 Then commit `data_samples/summary.json` to git and redeploy. Live features
-(My Storm Plan, NWS winter alerts, 7-day outlook) never depend on this file.
+(My Next Plan, NWS winter alerts, 7-day outlook) never depend on this file.

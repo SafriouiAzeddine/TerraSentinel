@@ -636,8 +636,8 @@ def get_environmental_news(category: str, state: str | None = None) -> dict[str,
 # Live NWS winter alerts (Hackstead Winterfest).
 #
 # One cached call to the National Weather Service active-alerts API, filtered
-# to winter events only. The dashboard banner, the map state outlines and
-# My Storm Plan all read this. Any failure returns an explicit "unavailable"
+# to winter events only. The dashboard banner, map state outlines, and the
+# winter plan read this. Any failure returns an explicit "unavailable"
 # payload instead of raising, so the UI can say so honestly.
 # ---------------------------------------------------------------------------
 
@@ -699,6 +699,121 @@ def get_winter_alerts(state: str | None = None) -> dict[str, Any]:
         "count": len(alerts),
         "alerts": alerts,
         "by_state": {k: v for k, v in payload["by_state"].items() if k == state_abbr},
+    }
+
+
+HAZARD_ALERT_CATEGORIES = {
+    "winter": ("snowfall",),
+    "storm": ("storms",),
+    "flood": ("floods", "precipitation"),
+    "heat": ("heatwaves",),
+    "drought": ("drought",),
+}
+
+
+def get_hazard_alerts(hazard: str, state: str | None = None) -> dict[str, Any]:
+    """Fetch active NWS alerts using the event mapping for a plan hazard."""
+    category_slugs = HAZARD_ALERT_CATEGORIES.get(hazard)
+    if category_slugs is None:
+        raise ValueError(f"No NWS alert mapping for hazard: {hazard}")
+
+    st = normalize_state_name(state) if state else None
+    state_abbr = st["abbr"] if st else None
+    cache_key = f"nws_hazard_alerts_{hazard}"
+    payload = cache.get(cache_key)
+    if payload is None:
+        events = {
+            event
+            for category_slug in category_slugs
+            for event in CATEGORIES[category_slug]["nws_events"]
+        }
+        payload = _fetch_hazard_alerts(events)
+        cache.set(cache_key, payload, timeout=WINTER_ALERTS_CACHE_TTL)
+
+    if not state_abbr:
+        return payload
+    alerts = [alert for alert in payload["alerts"] if state_abbr in alert["states"]]
+    return {
+        **payload,
+        "state_filter": state_abbr,
+        "count": len(alerts),
+        "alerts": alerts,
+        "by_state": {
+            key: value for key, value in payload["by_state"].items()
+            if key == state_abbr
+        },
+    }
+
+
+def _fetch_hazard_alerts(events: set[str]) -> dict[str, Any]:
+    fetched_at = datetime.now(timezone.utc).isoformat()
+    base = {
+        "source": "NOAA National Weather Service (api.weather.gov)",
+        "fetched_at": fetched_at,
+        "state_filter": None,
+    }
+    try:
+        resp = requests.get(
+            NWS_ALERTS_URL,
+            params={"status": "actual", "message_type": "alert"},
+            headers=_nws_headers(),
+            timeout=12,
+        )
+        resp.raise_for_status()
+        features = resp.json().get("features", [])
+    except (requests.RequestException, ValueError):
+        return {
+            **base,
+            "available": False,
+            "count": 0,
+            "alerts": [],
+            "by_state": {},
+            "message": "Live NWS alerts are unavailable. Check weather.gov for official warnings.",
+        }
+
+    alerts = []
+    by_state: dict[str, dict[str, Any]] = {}
+    for feature in features:
+        props = feature.get("properties") or {}
+        event = str(props.get("event") or "")
+        if event not in events:
+            continue
+        states = _alert_states(props)
+        level = "red" if "warning" in event.lower() else "amber"
+        feature_url = feature.get("id") or props.get("@id") or ""
+        if not str(feature_url).startswith(("https://", "http://")):
+            feature_url = "https://alerts.weather.gov/"
+        alerts.append({
+            "event": event,
+            "level": level,
+            "headline": props.get("headline") or event,
+            "area": props.get("areaDesc") or "",
+            "states": states,
+            "severity": props.get("severity") or "",
+            "urgency": props.get("urgency") or "",
+            "effective": props.get("effective") or props.get("onset") or "",
+            "expires": props.get("expires") or props.get("ends") or "",
+            "instruction": (props.get("instruction") or "")[:400],
+            "url": feature_url,
+        })
+        for abbr in states:
+            entry = by_state.setdefault(
+                abbr, {"level": "amber", "count": 0, "events": []}
+            )
+            entry["count"] += 1
+            if event not in entry["events"]:
+                entry["events"].append(event)
+            if level == "red":
+                entry["level"] = "red"
+
+    alerts.sort(key=lambda alert: (alert["level"] != "red", alert["expires"]))
+    return {
+        **base,
+        "available": True,
+        "count": len(alerts),
+        "alerts": alerts,
+        "by_state": by_state,
+        "message": None if alerts else "No matching active NWS alerts.",
     }
 
 
