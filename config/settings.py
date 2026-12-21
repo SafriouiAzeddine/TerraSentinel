@@ -180,20 +180,20 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # Database: SQLite locally, external PostgreSQL when DATABASE_URL is set.
 def _database_settings(database_url: str | None) -> dict:
-    import dj_database_url
-
     if database_url:
+        import dj_database_url
+
         database = dj_database_url.parse(
             database_url,
             conn_max_age=0,
             ssl_require=True,
         )
+        database["DISABLE_SERVER_SIDE_CURSORS"] = True
     else:
         database = {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': BASE_DIR / 'db.sqlite3',
         }
-    database["DISABLE_SERVER_SIDE_CURSORS"] = True
     return {"default": database}
 
 
