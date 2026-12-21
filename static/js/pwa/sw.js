@@ -12,7 +12,7 @@
  *   stale as if they were current; the UI falls back to the saved plan
  *   and says so.
  */
-const CACHE_NAME = 'terrasentinel-v14';
+const CACHE_NAME = 'terrasentinel-v15';
 
 const APP_SHELL = [
   '/',

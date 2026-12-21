@@ -46,11 +46,9 @@ dist/
 # (python manage.py export_data_samples).
 data/
 
-# Local SQLite database and collected static files (regenerated on deploy)
+# Local SQLite database and uploaded media (collected staticfiles/ is committed for Vercel)
 *.sqlite3
 db.sqlite3
-staticfiles/
-!staticfiles/.gitkeep
 media/
 
 # The heatwaves model is 107 MB (over GitHub's 100 MB file limit).

@@ -188,12 +188,12 @@ def _database_settings(database_url: str | None) -> dict:
             conn_max_age=0,
             ssl_require=True,
         )
-        database["DISABLE_SERVER_SIDE_CURSORS"] = True
     else:
         database = {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': BASE_DIR / 'db.sqlite3',
         }
+    database["DISABLE_SERVER_SIDE_CURSORS"] = True
     return {"default": database}
 
 
@@ -235,7 +235,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_ROOT = BASE_DIR / 'media'
