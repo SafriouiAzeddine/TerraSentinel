@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -14,8 +15,22 @@ from rest_framework.decorators import api_view, parser_classes
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
-from apps.community_alerts.models import HazardConfirmation, HazardMedia, HazardReport
+from apps.community_alerts.models import (
+    HazardConfirmation,
+    HazardMedia,
+    HazardReport,
+    ReputationTransaction,
+)
+from apps.community_alerts.reputation import (
+    build_reputation_snapshot,
+    get_leaderboard,
+    get_or_create_profile,
+    record_report_submission,
+    validate_report_reward,
+)
 from apps.community_alerts.serializers import HazardReportSerializer
+
+User = get_user_model()
 from apps.community_alerts.services import (
     MAX_ATTACHMENTS_PER_REPORT,
     check_report_rate_limit,
@@ -195,8 +210,15 @@ def community_reports_collection_view(request):
     for f, mtype in validated_files:
         HazardMedia.objects.create(report=report, file=f, media_type=mtype)
 
+    # Record idempotent pending XP reward (+5 pending XP) on the server
+    reward = record_report_submission(report)
+    reputation = build_reputation_snapshot(request.user, include_pending_level_up=False)
+
     out = HazardReportSerializer(report, context={"request": request})
-    return Response(out.data, status=status.HTTP_201_CREATED)
+    payload = dict(out.data)
+    payload["reward"] = reward
+    payload["reputation"] = reputation
+    return Response(payload, status=status.HTTP_201_CREATED)
 
 
 @api_view(["GET"])
@@ -271,6 +293,11 @@ def _submit_vote(request, report_id: int, confirmation_type: str):
         return Response({"error": "Report not found."}, status=404)
 
     user = request.user
+    if report.user_id and report.user_id == user.pk:
+        return Response(
+            {"error": "You cannot confirm or flag your own hazard report."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
     voter_key = ""
 
     try:
@@ -287,7 +314,17 @@ def _submit_vote(request, report_id: int, confirmation_type: str):
             status=status.HTTP_409_CONFLICT,
         )
 
+    prev_verification = report.verification_status
     report.refresh_status()
+    if (
+        prev_verification != "community_confirmed"
+        and report.verification_status == "community_confirmed"
+    ):
+        validate_report_reward(
+            report,
+            award_evidence_bonus=False,
+            reason=f"Community confirmed {report.get_hazard_type_display()} report #{report.pk}",
+        )
     return Response(HazardReportSerializer(report, context={"request": request}).data)
 
 
@@ -304,3 +341,99 @@ def community_report_resolve_view(request, report_id: int):
 @api_view(["POST"])
 def community_report_flag_view(request, report_id: int):
     return _submit_vote(request, report_id, "not_accurate")
+
+
+@api_view(["GET"])
+def reputation_me_view(request):
+    """GET /api/community-reports/reputation/me/ — authenticated user's reputation snapshot."""
+    if not request.user.is_authenticated:
+        return Response({"error": "Authentication required."}, status=status.HTTP_401_UNAUTHORIZED)
+    data = build_reputation_snapshot(request.user, include_pending_level_up=True)
+    data["username"] = request.user.username
+    return Response(data)
+
+
+@api_view(["PATCH", "POST"])
+def reputation_preferences_view(request):
+    """PATCH/POST /api/community-reports/reputation/me/preferences/ — toggle leaderboard visibility only."""
+    if not request.user.is_authenticated:
+        return Response({"error": "Authentication required."}, status=status.HTTP_401_UNAUTHORIZED)
+    if "show_on_leaderboard" not in request.data:
+        return Response({"error": "Missing 'show_on_leaderboard' boolean."}, status=400)
+    raw = request.data.get("show_on_leaderboard")
+    if isinstance(raw, bool):
+        show = raw
+    elif isinstance(raw, str) and raw.lower() in ("true", "false", "1", "0"):
+        show = raw.lower() in ("true", "1")
+    else:
+        return Response({"error": "'show_on_leaderboard' must be a boolean."}, status=400)
+    profile = get_or_create_profile(request.user)
+    profile.show_on_leaderboard = show
+    profile.save(update_fields=["show_on_leaderboard", "updated_at"])
+    return Response({"show_on_leaderboard": profile.show_on_leaderboard})
+
+
+@api_view(["GET"])
+def reputation_history_view(request):
+    """GET /api/community-reports/reputation/history/ — authenticated user's private XP ledger."""
+    if not request.user.is_authenticated:
+        return Response({"error": "Authentication required."}, status=status.HTTP_401_UNAUTHORIZED)
+    try:
+        page = max(1, int(request.query_params.get("page", 1)))
+    except ValueError:
+        page = 1
+    try:
+        page_size = min(100, max(1, int(request.query_params.get("page_size", 25))))
+    except ValueError:
+        page_size = 25
+
+    qs = ReputationTransaction.objects.filter(user=request.user).order_by("-created_at", "-id")
+    total = qs.count()
+    start = (page - 1) * page_size
+    results = [
+        {
+            "id": tx.id,
+            "transaction_type": tx.transaction_type,
+            "transaction_label": tx.get_transaction_type_display(),
+            "xp_amount": tx.xp_amount,
+            "status": tx.status,
+            "status_label": tx.get_status_display(),
+            "hazard_type": tx.hazard_type,
+            "report_id": tx.report_ref_id,
+            "description": tx.description,
+            "created_at": tx.created_at.isoformat(),
+        }
+        for tx in qs[start: start + page_size]
+    ]
+    return Response({"results": results, "count": total, "page": page, "page_size": page_size})
+
+
+@api_view(["GET"])
+def public_user_reputation_view(request, username: str):
+    """GET /api/community-reports/users/<username>/reputation/ — public profile data (no email)."""
+    target = User.objects.filter(username=username).first()
+    if not target:
+        return Response({"error": "User not found."}, status=404)
+    data = build_reputation_snapshot(target, include_pending_level_up=False)
+    data.pop("show_on_leaderboard", None)
+    data["username"] = target.username
+    data["avatar_initials"] = target.username[:2].upper()
+    data["member_since"] = target.date_joined.date().isoformat()
+    return Response(data)
+
+
+@api_view(["GET"])
+def leaderboard_api_view(request):
+    """GET /api/community-reports/leaderboard/?period=all_time|monthly&page=1"""
+    period = (request.query_params.get("period") or "all_time").strip().lower()
+    if period not in ("all_time", "monthly"):
+        period = "all_time"
+    try:
+        page = max(1, int(request.query_params.get("page", 1)))
+    except ValueError:
+        page = 1
+    try:
+        page_size = min(100, max(1, int(request.query_params.get("page_size", 20))))
+    except ValueError:
+        page_size = 20
+    return Response(get_leaderboard(period=period, page=page, page_size=page_size, current_user=request.user))

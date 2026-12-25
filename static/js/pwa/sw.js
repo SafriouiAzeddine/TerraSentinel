@@ -12,7 +12,7 @@
  *   stale as if they were current; the UI falls back to the saved plan
  *   and says so.
  */
-const CACHE_NAME = 'terrasentinel-v15';
+const CACHE_NAME = 'terrasentinel-v18';
 
 const APP_SHELL = [
   '/',
@@ -90,8 +90,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/', copy));
+          if (response.ok && !response.redirected) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('/', copy));
+          }
           return response;
         })
         .catch(() => caches.match('/').then((cached) => cached || caches.match('/offline/')))

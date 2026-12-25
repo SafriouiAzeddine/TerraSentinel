@@ -7,10 +7,15 @@ from django.conf.urls.static import static
 
 from apps.community_alerts.auth_views import (
     delete_my_report_view,
+    leaderboard_view,
     login_view,
     logout_view,
+    my_profile_view,
     my_reports_view,
+    public_profile_view,
     register_view,
+    reputation_levels_view,
+    toggle_leaderboard_visibility_view,
 )
 from apps.news.views import winter_alerts_view
 
@@ -19,6 +24,11 @@ urlpatterns = [
     path("login/", login_view, name="login"),
     path("register/", register_view, name="register"),
     path("logout/", logout_view, name="logout"),
+    path("profile/", my_profile_view, name="my-profile"),
+    path("profile/leaderboard-visibility/", toggle_leaderboard_visibility_view, name="toggle-leaderboard-visibility"),
+    path("users/<str:username>/", public_profile_view, name="public-profile"),
+    path("leaderboard/", leaderboard_view, name="leaderboard"),
+    path("levels/", reputation_levels_view, name="reputation-levels"),
     path("my-reports/", my_reports_view, name="my-reports"),
     path("my-reports/<int:report_id>/delete/", delete_my_report_view, name="delete-my-report"),
     path("", include("apps.dashboard.urls")),

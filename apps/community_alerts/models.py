@@ -108,6 +108,9 @@ class HazardReport(models.Model):
     # Optional real road segment GeoJSON (never invented; populated only when matched).
     road_geojson = models.JSONField(null=True, blank=True)
 
+    # Set by moderation when attached photo/video evidence is accepted as useful.
+    evidence_accepted = models.BooleanField(default=False)
+
     status = models.CharField(
         max_length=24, choices=STATUS_CHOICES, default="active", db_index=True
     )
@@ -194,26 +197,43 @@ class HazardReport(models.Model):
         return {"score": score, "label": label}
 
     def refresh_status(self) -> None:
-        """Update community status based on votes while never auto-assigning official verification."""
+        """Update community status based on other users' votes (never auto-assigns official verification)."""
         if self.verification_status == "officially_verified" or self.status == "rejected":
             return
 
-        counts = self.confirmation_counts()
-        pos = counts["still_happening"]
-        ended = counts["no_longer_happening"]
-        neg = counts["not_accurate"]
+        from apps.community_alerts.reputation_config import (
+            COMMUNITY_CONFIRM_MIN_VOTES,
+            COMMUNITY_RESOLVE_MIN_VOTES,
+            COMMUNITY_REVIEW_MIN_FLAGS,
+        )
 
-        if neg >= 2 and neg >= pos:
+        # Exclude self-votes from community corroboration counts
+        qs = self.confirmations.all()
+        if self.user_id:
+            qs = qs.exclude(user_id=self.user_id)
+
+        pos = 0
+        ended = 0
+        neg = 0
+        for c in qs:
+            if c.confirmation_type == "still_happening":
+                pos += 1
+            elif c.confirmation_type == "no_longer_happening":
+                ended += 1
+            elif c.confirmation_type == "not_accurate":
+                neg += 1
+
+        if neg >= COMMUNITY_REVIEW_MIN_FLAGS and neg >= pos:
             self.status = "under_review"
             self.verification_status = "under_review"
-        elif ended >= 3 and ended > pos:
+        elif ended >= COMMUNITY_RESOLVE_MIN_VOTES and ended > pos:
             self.status = "resolved"
-        elif pos >= 2 and pos > neg and pos >= ended:
+        elif pos >= COMMUNITY_CONFIRM_MIN_VOTES and pos > neg and pos >= ended:
             self.status = "confirmed"
             self.verification_status = "community_confirmed"
         elif self.is_expired and self.status in ("active", "confirmed"):
             self.status = "expired"
-        elif self.status == "under_review" and pos >= neg + 2:
+        elif self.status == "under_review" and pos >= neg + COMMUNITY_CONFIRM_MIN_VOTES:
             self.status = "confirmed"
             self.verification_status = "community_confirmed"
 
@@ -273,3 +293,143 @@ class HazardConfirmation(models.Model):
 
     def __str__(self) -> str:
         return f"{self.confirmation_type} on report #{self.report_id}"
+
+
+TRANSACTION_TYPE_CHOICES = [
+    ("REPORT_SUBMITTED", "Report Submitted"),
+    ("REPORT_VALIDATED", "Report Validated"),
+    ("EVIDENCE_BONUS", "Evidence Bonus"),
+    ("REPORT_REJECTED", "Report Rejected"),
+    ("XP_REVERSAL", "XP Reversal"),
+    ("ADMIN_ADJUSTMENT", "Admin Adjustment"),
+]
+
+TRANSACTION_STATUS_CHOICES = [
+    ("pending", "Pending"),
+    ("confirmed", "Confirmed"),
+    ("cancelled", "Cancelled"),
+]
+
+
+class ReputationProfile(models.Model):
+    """Per-user community reputation summary derived from the XP ledger."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="reputation_profile",
+    )
+    confirmed_xp = models.IntegerField(default=0, db_index=True)
+    pending_xp = models.IntegerField(default=0)
+    current_level = models.CharField(max_length=24, default="newcomer", db_index=True)
+    last_seen_level = models.CharField(max_length=24, default="newcomer")
+    show_on_leaderboard = models.BooleanField(default=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-confirmed_xp", "user__username"]
+        verbose_name = "Reputation Profile"
+        verbose_name_plural = "Reputation Profiles"
+
+    def __str__(self) -> str:
+        return f"{self.user.username} — {self.current_level} ({self.confirmed_xp} XP)"
+
+
+class ReputationTransaction(models.Model):
+    """Append-only, idempotent XP ledger entry backing all reputation totals."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="reputation_transactions",
+    )
+    hazard_report = models.ForeignKey(
+        HazardReport,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reputation_transactions",
+    )
+    report_ref_id = models.PositiveBigIntegerField(null=True, blank=True, db_index=True)
+    hazard_type = models.CharField(max_length=32, blank=True, default="", db_index=True)
+    transaction_type = models.CharField(
+        max_length=24, choices=TRANSACTION_TYPE_CHOICES, db_index=True
+    )
+    xp_amount = models.IntegerField()
+    status = models.CharField(
+        max_length=16, choices=TRANSACTION_STATUS_CHOICES, default="pending", db_index=True
+    )
+    description = models.CharField(max_length=255, blank=True, default="")
+    idempotency_key = models.CharField(max_length=120, unique=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_reputation_transactions",
+    )
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        indexes = [
+            models.Index(fields=["user", "status", "created_at"]),
+            models.Index(fields=["status", "created_at"]),
+            models.Index(fields=["user", "transaction_type", "status"]),
+        ]
+        verbose_name = "Reputation Transaction"
+        verbose_name_plural = "Reputation Transactions"
+
+    def __str__(self) -> str:
+        return f"{self.user.username} {self.transaction_type} {self.xp_amount:+d} XP ({self.status})"
+
+
+class SpecializedBadge(models.Model):
+    """Configurable hazard-category achievement badge definition."""
+
+    code = models.CharField(max_length=48, unique=True)
+    hazard_type = models.CharField(max_length=32, db_index=True)
+    name = models.CharField(max_length=64)
+    description = models.CharField(max_length=255, blank=True, default="")
+    threshold = models.PositiveIntegerField(default=3)
+    color = models.CharField(max_length=16, default="#174D36")
+    accent = models.CharField(max_length=16, default="#DCFCE7")
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "Specialized Badge"
+        verbose_name_plural = "Specialized Badges"
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.threshold} validated {self.hazard_type})"
+
+
+class UserBadge(models.Model):
+    """Awarded specialized badge record for a user (unique per user & badge)."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="earned_badges",
+    )
+    badge = models.ForeignKey(
+        SpecializedBadge,
+        on_delete=models.CASCADE,
+        related_name="holders",
+    )
+    unlocked_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-unlocked_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "badge"],
+                name="uniq_user_specialized_badge",
+            ),
+        ]
+        verbose_name = "User Badge"
+        verbose_name_plural = "User Badges"
+
+    def __str__(self) -> str:
+        return f"{self.user.username} earned {self.badge.name}"

@@ -34,6 +34,8 @@ window.ClimaGuardCommunityAlerts = (function () {
   let pickerMarker = null;
   let selectedFiles = [];
   let pollTimer = null;
+  let isSubmitting = false;
+  let lastFocusedBeforeSuccess = null;
 
   function esc(val) {
     const d = document.createElement('div');
@@ -85,6 +87,247 @@ window.ClimaGuardCommunityAlerts = (function () {
     }
   }
 
+  function formatStars(stars) {
+    const n = Math.max(0, Math.min(5, Number(stars) || 0));
+    return '★'.repeat(n) + '☆'.repeat(5 - n);
+  }
+
+  function renderSolidStarsSvg(stars, color, size) {
+    const count = Math.max(0, Math.min(5, Number(stars) || 0));
+    const s = size || 16;
+    if (count === 0) {
+      return '<span class="cg-level-no-stars">No stars</span>';
+    }
+    let out = '<span class="cg-stars-row" aria-hidden="true">';
+    for (let i = 0; i < count; i += 1) {
+      out += `<svg viewBox="0 0 20 20" width="${s}" height="${s}"><path d="M10 1.8l2.47 5 5.53.8-4 3.9.94 5.5L10 14.4l-4.94 2.6.94-5.5-4-3.9 5.53-.8L10 1.8z" fill="${esc(color || '#B45309')}"/></svg>`;
+    }
+    out += '</span>';
+    return out;
+  }
+
+  function renderShieldSvg(color, accent, stars, size) {
+    const w = size || 18;
+    const h = Math.round(w * 1.15);
+    const label = `${Number(stars) || 0} stars`;
+    return `<svg viewBox="0 0 40 44" width="${w}" height="${h}" role="img" aria-label="${esc(label)}" style="flex-shrink:0;vertical-align:middle;">
+      <path d="M20 2L4 9v13c0 10.5 6.8 18.8 16 21 9.2-2.2 16-10.5 16-21V9L20 2z" fill="${esc(accent || '#E2E8F0')}" stroke="${esc(color || '#64748B')}" stroke-width="2" stroke-opacity="0.45"/>
+      <path d="M20 12.2l2.35 4.76 5.25.76-3.8 3.7.9 5.23L20 24.18l-4.7 2.47.9-5.23-3.8-3.7 5.25-.76L20 12.2z" fill="${esc(color || '#64748B')}"/>
+    </svg>`;
+  }
+
+  function renderAuthorBadge(badge, username) {
+    const b = badge || {};
+    const name = b.username || username || 'Community Member';
+    const lvlName = b.level_name || 'Newcomer';
+    const stars = Number(b.stars) || 0;
+    const color = b.color || '#64748B';
+    const accent = b.accent || '#E2E8F0';
+    const pill = `<span class="cg-rep-badge-pill cg-rep-badge-sm" style="background:${esc(accent)};color:${esc(color)};border-color:${esc(color)};" title="${esc(lvlName)} — ${stars}/5 stars">${renderShieldSvg(color, accent, stars, 13)}<strong>${esc(lvlName)}</strong><span aria-hidden="true">${formatStars(stars)}</span></span>`;
+    if (b.profile_url) {
+      return `<a href="${esc(b.profile_url)}" class="cg-ca-author-link">${esc(name)}</a> ${pill}`;
+    }
+    return `<strong>${esc(name)}</strong> ${pill}`;
+  }
+
+  function updateNavbarBadge(rep) {
+    const slot = document.getElementById('navbar-rep-badge-slot');
+    if (!slot || !rep || !rep.level) return;
+    const lvl = rep.level;
+    slot.innerHTML = `
+      <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
+        <span class="cg-rep-badge-pill cg-rep-badge-sm" style="background:${esc(lvl.accent)};color:${esc(lvl.color)};border-color:${esc(lvl.color)};" aria-label="${esc(lvl.name)}, ${lvl.stars} of 5 stars">
+          ${renderShieldSvg(lvl.color, lvl.accent, lvl.stars, 13)}
+          <strong>${esc(lvl.name)}</strong>
+          <span aria-hidden="true">${formatStars(lvl.stars)}</span>
+        </span>
+        <span style="font-size:0.72rem;color:var(--cg-text-muted);">${Number(rep.confirmed_xp) || 0} XP</span>
+      </div>
+    `;
+  }
+
+  function showLevelUpToast(levelUp) {
+    if (!levelUp) return;
+    const toast = document.getElementById('cg-levelup-toast');
+    if (!toast) return;
+    toast.style.borderColor = levelUp.color || 'var(--cg-forest)';
+    toast.innerHTML = `
+      <div class="cg-levelup-badge-anim" aria-hidden="true">
+        ${renderShieldSvg(levelUp.color, levelUp.accent, levelUp.stars, 34)}
+      </div>
+      <div style="flex:1;min-width:0;">
+        <strong style="color:var(--cg-forest);font-size:0.9rem;">${esc(levelUp.message)}</strong>
+        <div style="font-size:0.76rem;color:var(--cg-text-muted);">
+          New badge: ${esc(levelUp.new_level)} (${formatStars(levelUp.stars)})
+        </div>
+      </div>
+      <button type="button" class="cg-icon-btn" id="cg-levelup-dismiss" aria-label="Dismiss notification">&times;</button>
+    `;
+    toast.style.display = 'flex';
+    const dismiss = document.getElementById('cg-levelup-dismiss');
+    if (dismiss) dismiss.onclick = () => { toast.style.display = 'none'; };
+    setTimeout(() => { toast.style.display = 'none'; }, 9000);
+  }
+
+  async function refreshMyReputation() {
+    const auth = window.CLIMAGUARD_AUTH || {};
+    if (!auth.isAuthenticated) return;
+    try {
+      const resp = await fetch('/api/community-reports/reputation/me/');
+      if (!resp.ok) return;
+      const data = await resp.json();
+      updateNavbarBadge(data);
+      if (data.level_up) showLevelUpToast(data.level_up);
+    } catch (err) {
+      // Non-fatal offline
+    }
+  }
+
+  function closeSuccessModal() {
+    const m = document.getElementById('rh-success-modal');
+    if (m) m.style.display = 'none';
+    if (lastFocusedBeforeSuccess && typeof lastFocusedBeforeSuccess.focus === 'function') {
+      lastFocusedBeforeSuccess.focus();
+      lastFocusedBeforeSuccess = null;
+    }
+  }
+
+  function trapFocusInSuccessModal(e) {
+    const m = document.getElementById('rh-success-modal');
+    if (!m || m.style.display !== 'flex') return;
+    if (e.key === 'Escape') {
+      closeSuccessModal();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const focusables = Array.from(
+      m.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter((el) => el.offsetParent !== null);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  async function showSubmissionFeedback(data) {
+    const modal = document.getElementById('rh-success-modal');
+    const body = document.getElementById('rh-success-body');
+    if (!modal || !body) return;
+
+    const auth = window.CLIMAGUARD_AUTH || {};
+    let rep = data && data.reputation ? data.reputation : null;
+    if (!rep && auth.isAuthenticated) {
+      try {
+        const r = await fetch('/api/community-reports/reputation/me/', { credentials: 'same-origin' });
+        if (r.ok) rep = await r.json();
+      } catch (err) { /* ignore */ }
+    }
+    rep = rep || {};
+
+    const lvl = rep.level || { name: 'Newcomer', stars: 0, color: '#64748B', accent: '#E2E8F0' };
+    const nextLvl = rep.next_level || null;
+    const prog = rep.progress || { percentage: 0, remaining_xp: 0 };
+    const reward = (data && data.reward) || { pending_xp: 5, confirmed_xp: 0 };
+    const confirmedXp = Number(rep.confirmed_xp) || 0;
+    const pct = Math.max(0, Math.min(100, Number(prog.percentage) || 0));
+    const pctDisplay = Math.round(pct);
+    const stars = Number(lvl.stars) || 0;
+    const starMemberText = stars === 0 ? 'Starter Member' : `${stars}-Star Member`;
+
+    const progressSection = nextLvl
+      ? `
+        <div class="cg-fb-section">
+          <div style="font-weight:700;font-size:0.95rem;color:var(--cg-text);margin-bottom:0.5rem;">
+            Progress to ${esc(nextLvl.name)}
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.84rem;color:var(--cg-text-muted);margin-bottom:0.4rem;">
+            <span>${confirmedXp} / ${Number(nextLvl.required_xp) || 0} XP</span>
+            <span>${pctDisplay}%</span>
+          </div>
+          <div class="cg-rep-progress-track" role="progressbar" aria-valuenow="${pctDisplay}" aria-valuemin="0" aria-valuemax="100">
+            <div class="cg-rep-progress-fill" style="width:${pct}%;background:${esc(lvl.color)};"></div>
+          </div>
+          <div style="font-size:0.8rem;color:var(--cg-text-muted);margin-top:0.5rem;">
+            ${Number(prog.remaining_xp) || 0} XP remaining to reach ${esc(nextLvl.name)}. Pending points are shown separately and will count after validation.
+          </div>
+        </div>
+      `
+      : `
+        <div class="cg-fb-section">
+          <div style="font-weight:700;font-size:0.95rem;color:var(--cg-text);margin-bottom:0.45rem;">Maximum Tier Reached</div>
+          <div class="cg-rep-progress-track" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+            <div class="cg-rep-progress-fill" style="width:100%;background:${esc(lvl.color)};"></div>
+          </div>
+          <div style="font-size:0.8rem;color:var(--cg-text-muted);margin-top:0.5rem;">
+            ${confirmedXp} confirmed XP — Diamond (5-Star Member).
+          </div>
+        </div>
+      `;
+
+    body.innerHTML = `
+      <div class="cg-fb-contrib">
+        <div class="cg-fb-loc-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/>
+            <path d="m9.5 11 1.7 1.7 3.3-3.4"/>
+          </svg>
+        </div>
+        <div>
+          <strong style="font-size:0.94rem;color:var(--cg-text);">Your contribution matters!</strong>
+          <div style="font-size:0.82rem;color:var(--cg-text-muted);">
+            Your ${esc(data && data.hazard_type_label ? data.hazard_type_label.toLowerCase() + ' ' : '')}report has been added to the community map.
+          </div>
+        </div>
+      </div>
+
+      <div class="cg-fb-section cg-fb-xp-row">
+        <div>
+          <div class="cg-fb-xp-num">+${Number(reward.pending_xp) || 0} XP</div>
+          <div style="font-size:0.82rem;color:var(--cg-text-muted);">Pending XP</div>
+        </div>
+        <span class="cg-fb-awaiting-pill">Awaiting validation</span>
+      </div>
+
+      <div class="cg-fb-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.55rem;gap:0.5rem;">
+          <strong style="font-size:0.95rem;color:var(--cg-text);">Your current badge</strong>
+          <div aria-label="${stars} of 5 stars">${renderSolidStarsSvg(stars, lvl.color, 17)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.65rem;">
+          <svg viewBox="0 0 24 28" width="26" height="30" aria-hidden="true" style="flex-shrink:0;">
+            <path d="M12 1.5L2.5 5.5v7.5c0 6.2 4.1 11.1 9.5 13.5 5.4-2.4 9.5-7.3 9.5-13.5V5.5L12 1.5z" fill="${esc(lvl.accent)}" stroke="${esc(lvl.color)}" stroke-width="2"/>
+            <path d="m8.8 13.2 2.2 2.2 4.4-4.6" fill="none" stroke="${esc(lvl.color)}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <div style="font-weight:700;font-size:0.94rem;color:var(--cg-text);">${esc(lvl.name)} Contributor</div>
+            <div style="font-size:0.8rem;color:var(--cg-text-muted);">${esc(starMemberText)}</div>
+          </div>
+        </div>
+      </div>
+
+      ${progressSection}
+
+      <div class="cg-fb-actions">
+        <a href="${esc(auth.profileUrl || '/profile/')}" class="cg-btn cg-btn-primary" style="text-decoration:none;">View My Profile</a>
+        <a href="${esc(auth.myReportsUrl || '/my-reports/')}" class="cg-btn" style="text-decoration:none;">View My Reports</a>
+        <button type="button" class="cg-btn" id="rh-success-continue">Continue Exploring</button>
+      </div>
+    `;
+
+    lastFocusedBeforeSuccess = document.activeElement;
+    modal.style.display = 'flex';
+    const closeBtn = document.getElementById('rh-success-close');
+    if (closeBtn) closeBtn.focus();
+    const cont = document.getElementById('rh-success-continue');
+    if (cont) cont.onclick = closeSuccessModal;
+  }
+
   function buildPopupHtml(r) {
     const color = SEVERITY_COLORS[r.severity] || '#F97316';
     const icon = HAZARD_ICONS[r.hazard_type] || '⚠';
@@ -111,7 +354,9 @@ window.ClimaGuardCommunityAlerts = (function () {
           <span>${esc(formatRelative(r.created_at))}</span>
         </div>
         <div style="font-size:0.78rem;margin:0.25rem 0;"><strong>Location:</strong> ${esc(loc)}</div>
-        <div style="font-size:0.72rem;color:var(--cg-text-muted);margin-bottom:0.2rem;">Reported by <strong>${esc(r.reporter_username || 'Community Member')}</strong></div>
+        <div style="font-size:0.72rem;color:var(--cg-text-muted);margin-bottom:0.2rem;display:flex;align-items:center;flex-wrap:wrap;gap:0.25rem;">
+          Reported by ${renderAuthorBadge(r.reporter_badge, r.reporter_username)}
+        </div>
         ${r.description ? `<div style="font-size:0.78rem;margin:0.25rem 0;">${esc(r.description)}</div>` : ''}
         ${mediaHtml}
         <div class="cg-ca-cred">
@@ -244,6 +489,9 @@ window.ClimaGuardCommunityAlerts = (function () {
               <span>${esc(formatRelative(r.created_at))}</span>
             </div>
             <div style="font-size:0.82rem;color:var(--cg-text-muted);margin-bottom:0.3rem;">📍 ${esc(loc)}</div>
+            <div style="font-size:0.72rem;color:var(--cg-text-muted);margin-bottom:0.35rem;display:flex;align-items:center;flex-wrap:wrap;gap:0.25rem;">
+              ${renderAuthorBadge(r.reporter_badge, r.reporter_username)}
+            </div>
             ${r.description ? `<p style="font-size:0.82rem;margin:0 0 0.45rem;">${esc(r.description)}</p>` : ''}
             <div style="font-size:0.75rem;color:var(--cg-text-muted);margin-bottom:0.55rem;">
               ${c.still_happening} confirm · ${c.no_longer_happening} ended · ${c.not_accurate} flagged · Status: ${esc(r.status_label)}
@@ -461,8 +709,10 @@ window.ClimaGuardCommunityAlerts = (function () {
 
     const form = document.getElementById('rh-form');
     if (form) {
-      form.addEventListener('submit', (e) => {
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (isSubmitting) return;
+
         const fb = document.getElementById('rh-feedback');
         const lat = document.getElementById('rh-lat').value;
         const lon = document.getElementById('rh-lon').value;
@@ -488,49 +738,60 @@ window.ClimaGuardCommunityAlerts = (function () {
         const progWrap = document.getElementById('rh-progress-wrap');
         const progBar = document.getElementById('rh-progress-bar');
         const submitBtn = document.getElementById('rh-submit-btn');
-        progWrap.style.display = 'block';
-        progBar.style.width = '10%';
-        submitBtn.disabled = true;
+        const originalBtnText = submitBtn ? submitBtn.textContent : 'Submit Report';
 
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', '/api/community-reports/');
-        xhr.setRequestHeader('X-CSRFToken', getCookie('csrftoken'));
-        xhr.upload.onprogress = (ev) => {
-          if (ev.lengthComputable) {
-            progBar.style.width = `${Math.round((ev.loaded / ev.total) * 100)}%`;
-          }
-        };
-        xhr.onload = () => {
-          submitBtn.disabled = false;
-          progWrap.style.display = 'none';
+        isSubmitting = true;
+        if (fb) fb.textContent = '';
+        if (progWrap) progWrap.style.display = 'block';
+        if (progBar) progBar.style.width = '35%';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Submitting...';
+        }
+
+        try {
+          const resp = await fetch('/api/community-reports/', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') },
+            body: fd,
+          });
+          if (progBar) progBar.style.width = '100%';
+
           let data = {};
-          try { data = JSON.parse(xhr.responseText || '{}'); } catch (err) { /* ignore */ }
-          if (xhr.status >= 200 && xhr.status < 300) {
-            fb.style.color = '#174D36';
-            fb.textContent = 'Report submitted! It is now visible on the map.';
+          try { data = await resp.json(); } catch (err) { /* ignore */ }
+
+          if (resp.ok) {
             selectedFiles = [];
             renderFilePreviews();
             form.reset();
             refreshMap();
             refreshList();
-            setTimeout(() => {
-              closeModal();
-              if (data.latitude && data.longitude && mainMap) {
-                mainMap.setView([data.latitude, data.longitude], 10);
-              }
-            }, 700);
+            if (data.reputation) updateNavbarBadge(data.reputation);
+            closeModal();
+            await showSubmissionFeedback(data);
+            if (data.latitude && data.longitude && mainMap) {
+              mainMap.setView([data.latitude, data.longitude], 10);
+            }
           } else {
-            fb.style.color = '#B91C1C';
-            fb.textContent = data.error || 'Could not submit report. Please check your inputs.';
+            if (fb) {
+              fb.style.color = '#B91C1C';
+              fb.textContent = data.error || 'Could not submit report. Please check your inputs.';
+            }
           }
-        };
-        xhr.onerror = () => {
-          submitBtn.disabled = false;
-          progWrap.style.display = 'none';
-          fb.style.color = '#B91C1C';
-          fb.textContent = 'Network error. Please try again.';
-        };
-        xhr.send(fd);
+        } catch (err) {
+          if (fb) {
+            fb.style.color = '#B91C1C';
+            fb.textContent = 'Network error. Please try again.';
+          }
+        } finally {
+          isSubmitting = false;
+          if (progWrap) progWrap.style.display = 'none';
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalBtnText;
+          }
+        }
       });
     }
   }
@@ -579,9 +840,19 @@ window.ClimaGuardCommunityAlerts = (function () {
   function init() {
     bindModal();
     bindDashboardFilters();
+    const sModal = document.getElementById('rh-success-modal');
+    const sClose = document.getElementById('rh-success-close');
+    if (sClose) sClose.addEventListener('click', closeSuccessModal);
+    if (sModal) {
+      sModal.addEventListener('click', (e) => {
+        if (e.target === sModal) closeSuccessModal();
+      });
+    }
+    document.addEventListener('keydown', trapFocusInSuccessModal);
     setTimeout(() => {
       refreshMap();
       refreshList();
+      refreshMyReputation();
       startPolling();
     }, 600);
   }

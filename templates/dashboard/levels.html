@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Reputation Levels — TerraSentinel</title>
+  <link rel="icon" href="{% static 'icons/icon-192.png' %}">
+  <link rel="stylesheet" href="{% static 'css/climaguard.css' %}">
+</head>
+<body class="cg-rep-page">
+  <header class="cg-topbar" style="position:sticky;top:0;z-index:100;">
+    <div class="cg-topbar-left">
+      <a href="/" style="font-weight:800;color:var(--cg-forest);text-decoration:none;">&larr; TerraSentinel</a>
+      <span class="cg-topbar-title">Reputation Levels</span>
+    </div>
+    <div class="cg-topbar-controls">
+      <a href="{% url 'leaderboard' %}" class="cg-btn cg-btn-sm" style="text-decoration:none;">Leaderboard</a>
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'my-profile' %}" class="cg-btn cg-btn-sm" style="text-decoration:none;">My Profile</a>
+        <a href="{% url 'my-reports' %}" class="cg-btn cg-btn-sm" style="text-decoration:none;">My Reports</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="cg-btn cg-btn-sm cg-btn-primary" style="text-decoration:none;">Sign In</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="cg-content" style="max-width:780px;margin:0 auto;">
+    <section class="cg-card cg-levels-card" aria-label="Community Reputation Levels">
+      <div class="cg-levels-header">
+        <div>
+          <h1 class="cg-levels-title">TerraSentinel Reputation Levels</h1>
+          <p class="cg-levels-subtitle">Progression based on confirmed XP.</p>
+        </div>
+        {% if user_reputation %}
+          <span class="cg-rep-badge-pill" style="background:{{ user_reputation.level.accent }};color:{{ user_reputation.level.color }};border-color:{{ user_reputation.level.color }};">
+            <strong>Your Level: {{ user_reputation.level.name }}</strong>
+            <span>({{ user_reputation.confirmed_xp }} XP)</span>
+          </span>
+        {% endif %}
+      </div>
+
+      <div class="cg-levels-list" role="list">
+        {% for lvl in levels %}
+        <div class="cg-level-row {% if user_reputation and user_reputation.level.key == lvl.key %}is-current{% endif %}" role="listitem">
+          <div class="cg-level-emblem" aria-hidden="true">
+            <svg viewBox="0 0 40 44" width="38" height="42">
+              <path d="M20 2L4 9v13c0 10.5 6.8 18.8 16 21 9.2-2.2 16-10.5 16-21V9L20 2z" fill="{{ lvl.accent }}" stroke="{{ lvl.color }}" stroke-width="1.5" stroke-opacity="0.35"/>
+              <path d="M20 12.2l2.35 4.76 5.25.76-3.8 3.7.9 5.23L20 24.18l-4.7 2.47.9-5.23-3.8-3.7 5.25-.76L20 12.2z" fill="{{ lvl.color }}"/>
+            </svg>
+          </div>
+
+          <div class="cg-level-info">
+            <div class="cg-level-name-row">
+              <span class="cg-level-name">{{ lvl.name }}</span>
+              {% if user_reputation and user_reputation.level.key == lvl.key %}
+                <span class="cg-level-current-tag">Current</span>
+              {% endif %}
+            </div>
+            <div class="cg-level-meta">
+              {{ lvl.xp_range_label }} · {{ lvl.stars }} star{{ lvl.stars|pluralize }}
+            </div>
+            <div class="cg-level-desc">{{ lvl.description }}</div>
+          </div>
+
+          <div class="cg-level-stars" aria-label="{% if lvl.stars == 0 %}No stars{% else %}{{ lvl.stars }} of 5 stars{% endif %}">
+            {% if lvl.stars == 0 %}
+              <span class="cg-level-no-stars">No stars</span>
+            {% else %}
+              {% for _ in "12345" %}
+                {% if forloop.counter <= lvl.stars %}
+                  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                    <path d="M10 1.8l2.47 5 5.53.8-4 3.9.94 5.5L10 14.4l-4.94 2.6.94-5.5-4-3.9 5.53-.8L10 1.8z" fill="{{ lvl.color }}"/>
+                  </svg>
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+</body>
+</html>

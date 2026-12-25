@@ -5,6 +5,7 @@ from __future__ import annotations
 from rest_framework import serializers
 
 from apps.community_alerts.models import HazardMedia, HazardReport
+from apps.community_alerts.reputation import build_compact_author_badge
 
 
 class HazardMediaSerializer(serializers.ModelSerializer):
@@ -35,6 +36,7 @@ class HazardReportSerializer(serializers.ModelSerializer):
     credibility = serializers.SerializerMethodField()
     source_label = serializers.SerializerMethodField()
     reporter_username = serializers.SerializerMethodField()
+    reporter_badge = serializers.SerializerMethodField()
     is_expired = serializers.BooleanField(read_only=True)
     last_community_update = serializers.SerializerMethodField()
 
@@ -55,12 +57,14 @@ class HazardReportSerializer(serializers.ModelSerializer):
             "state",
             "zip_code",
             "road_geojson",
+            "evidence_accepted",
             "status",
             "status_label",
             "verification_status",
             "verification_label",
             "source_label",
             "reporter_username",
+            "reporter_badge",
             "confirmations",
             "credibility",
             "media",
@@ -71,7 +75,7 @@ class HazardReportSerializer(serializers.ModelSerializer):
             "last_community_update",
         )
         read_only_fields = (
-            "id", "status", "verification_status", "road_geojson",
+            "id", "status", "verification_status", "road_geojson", "evidence_accepted",
             "created_at", "updated_at", "expires_at",
         )
 
@@ -95,6 +99,10 @@ class HazardReportSerializer(serializers.ModelSerializer):
         if obj.user_id and obj.user:
             return obj.user.username
         return "Community Member"
+
+    def get_reporter_badge(self, obj: HazardReport) -> dict:
+        user = obj.user if (obj.user_id and obj.user) else None
+        return build_compact_author_badge(user)
 
     def get_last_community_update(self, obj: HazardReport):
         latest = obj.confirmations.order_by("-created_at").first()

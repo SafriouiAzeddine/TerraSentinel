@@ -5,9 +5,11 @@ from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase
 
 from config.settings import (
+    SECURE_PROXY_SSL_HEADER,
     _database_settings,
     _read_env_file,
     _secret_key,
+    _security_settings,
     _storage_settings,
     _upload_settings,
 )
@@ -128,3 +130,28 @@ class DeploymentSettingsTests(SimpleTestCase):
             _upload_settings({"MAX_IMAGE_MB": "2", "MAX_VIDEO_MB": "10"}),
             (2, 10, True),
         )
+
+    def test_security_settings_disable_https_only_features_when_debug_true(self):
+        settings_map = _security_settings(True, {})
+
+        self.assertFalse(settings_map["SECURE_SSL_REDIRECT"])
+        self.assertEqual(settings_map["SECURE_HSTS_SECONDS"], 0)
+        self.assertFalse(settings_map["SESSION_COOKIE_SECURE"])
+        self.assertFalse(settings_map["CSRF_COOKIE_SECURE"])
+
+    def test_security_settings_default_to_https_hardening_when_debug_false(self):
+        settings_map = _security_settings(False, {})
+
+        self.assertTrue(settings_map["SECURE_SSL_REDIRECT"])
+        self.assertTrue(settings_map["SESSION_COOKIE_SECURE"])
+        self.assertTrue(settings_map["CSRF_COOKIE_SECURE"])
+
+    def test_security_settings_allow_disabling_ssl_redirect_explicitly(self):
+        settings_map = _security_settings(False, {"DJANGO_SECURE_SSL_REDIRECT": "False"})
+
+        self.assertFalse(settings_map["SECURE_SSL_REDIRECT"])
+        self.assertTrue(settings_map["SESSION_COOKIE_SECURE"])
+        self.assertTrue(settings_map["CSRF_COOKIE_SECURE"])
+
+    def test_proxy_ssl_header_is_configured_for_vercel(self):
+        self.assertEqual(SECURE_PROXY_SSL_HEADER, ("HTTP_X_FORWARDED_PROTO", "https"))

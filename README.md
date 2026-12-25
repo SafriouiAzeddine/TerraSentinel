@@ -115,7 +115,17 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/. To use custom settings, copy `.env.example` to `.env`.
+Open http://127.0.0.1:8000/.
+
+### Local environment (`.env`)
+
+`DJANGO_DEBUG` defaults to `False` for production safety, which enables HTTPS redirects and secure-only cookies. For local HTTP development, create a `.env` file in the project root (ignored by Git):
+
+```env
+DJANGO_DEBUG=True
+```
+
+To configure PostgreSQL, Supabase Storage, or custom origins locally, copy `.env.example` to `.env` and fill in your values while keeping `DJANGO_DEBUG=True`. Keep `DJANGO_DEBUG=False` in production (Vercel).
 
 Run the tests (external APIs are mocked):
 

@@ -1,0 +1,172 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Leaderboard — TerraSentinel</title>
+  <link rel="icon" href="{% static 'icons/icon-192.png' %}">
+  <link rel="stylesheet" href="{% static 'css/climaguard.css' %}">
+</head>
+<body class="cg-rep-page">
+  <header class="cg-topbar" style="position:sticky;top:0;z-index:100;">
+    <div class="cg-topbar-left">
+      <a href="/" style="font-weight:800;color:var(--cg-forest);text-decoration:none;">&larr; TerraSentinel</a>
+      <span class="cg-topbar-title">Community Leaderboard</span>
+    </div>
+    <div class="cg-topbar-controls">
+      <a href="{% url 'reputation-levels' %}" class="cg-btn cg-btn-sm" style="text-decoration:none;">Levels</a>
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'my-profile' %}" class="cg-btn cg-btn-sm" style="text-decoration:none;">My Profile</a>
+        <a href="{% url 'my-reports' %}" class="cg-btn cg-btn-sm" style="text-decoration:none;">My Reports</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="cg-btn cg-btn-sm cg-btn-primary" style="text-decoration:none;">Sign In</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="cg-content" style="max-width:960px;margin:0 auto;">
+    <div class="cg-page-header" style="margin-bottom:1rem;">
+      <div>
+        <h1 class="cg-page-title">Community Leaderboard</h1>
+        <p class="cg-page-subtitle">
+          Recognizing the contributors who help monitor environmental hazards.
+          {% if leaderboard.period == "monthly" and leaderboard.month_label %}
+            <strong>{{ leaderboard.month_label }}</strong>
+          {% endif %}
+        </p>
+      </div>
+      <div class="cg-lb-tabs" role="tablist" aria-label="Leaderboard period">
+        <a href="?period=all_time" role="tab" aria-selected="{% if leaderboard.period == 'all_time' %}true{% else %}false{% endif %}" class="cg-btn cg-btn-sm {% if leaderboard.period == 'all_time' %}cg-btn-primary{% endif %}" style="text-decoration:none;">All Time</a>
+        <a href="?period=monthly" role="tab" aria-selected="{% if leaderboard.period == 'monthly' %}true{% else %}false{% endif %}" class="cg-btn cg-btn-sm {% if leaderboard.period == 'monthly' %}cg-btn-primary{% endif %}" style="text-decoration:none;">This Month</a>
+      </div>
+    </div>
+
+    {% if leaderboard.current_user_entry %}
+    <section class="cg-card cg-your-pos-card" aria-label="Your leaderboard position">
+      <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+        <span class="cg-your-pos-rank tabular-nums">#{{ leaderboard.current_user_entry.rank }}</span>
+        <div>
+          <strong style="font-size:0.9rem;color:var(--cg-forest);">Your Position</strong>
+          <div style="font-size:0.78rem;color:var(--cg-text-muted);">
+            {{ leaderboard.current_user_entry.level.name }} · {{ leaderboard.current_user_entry.confirmed_xp }} confirmed XP · {{ leaderboard.current_user_entry.validated_reports }} validated report{{ leaderboard.current_user_entry.validated_reports|pluralize }}
+          </div>
+        </div>
+      </div>
+      <a href="{% url 'my-profile' %}" class="cg-btn cg-btn-sm" style="text-decoration:none;">View Profile</a>
+    </section>
+    {% endif %}
+
+    {% if leaderboard.results %}
+      {% if podium %}
+      <section class="cg-podium-grid" aria-label="Top contributors">
+        {% for entry in podium %}
+        <article class="cg-card cg-podium-card cg-podium-rank-{{ entry.rank }} {% if entry.is_current_user %}is-me{% endif %}">
+          <div class="cg-podium-rank-pill">#{{ entry.rank }}</div>
+          <a href="{{ entry.profile_url }}" class="cg-podium-avatar" aria-label="{{ entry.username }}'s profile">{{ entry.avatar_initials }}</a>
+          <a href="{{ entry.profile_url }}" class="cg-podium-name">{{ entry.username }}</a>
+          <div class="cg-rep-badge-pill cg-rep-badge-sm" style="background:{{ entry.level.accent }};color:{{ entry.level.color }};border-color:{{ entry.level.color }};margin:0.35rem 0;">
+            <strong>{{ entry.level.name }}</strong>
+          </div>
+          <div class="cg-stars-row" aria-label="{{ entry.level.stars }} of 5 stars" style="justify-content:center;margin-bottom:0.45rem;">
+            {% if entry.level.stars == 0 %}
+              <span class="cg-level-no-stars">No stars</span>
+            {% else %}
+              {% for _ in "12345" %}
+                {% if forloop.counter <= entry.level.stars %}
+                  <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M10 1.8l2.47 5 5.53.8-4 3.9.94 5.5L10 14.4l-4.94 2.6.94-5.5-4-3.9 5.53-.8L10 1.8z" fill="{{ entry.level.color }}"/></svg>
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          </div>
+          <div class="cg-podium-xp tabular-nums">{{ entry.confirmed_xp }} XP</div>
+          <div class="cg-podium-reports">{{ entry.validated_reports }} validated report{{ entry.validated_reports|pluralize }}</div>
+        </article>
+        {% endfor %}
+      </section>
+      {% endif %}
+
+      {% if remaining %}
+      <section class="cg-card" aria-label="Contributor rankings">
+        <div class="cg-card-body" style="padding:0.5rem 1rem;">
+          <div style="overflow-x:auto;">
+            <table class="cg-rep-table">
+              <thead>
+                <tr>
+                  <th style="width:60px;">Rank</th>
+                  <th>Contributor</th>
+                  <th>Badge</th>
+                  <th>Stars</th>
+                  <th style="text-align:right;">Validated</th>
+                  <th style="text-align:right;">Confirmed XP</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for entry in remaining %}
+                <tr class="{% if entry.is_current_user %}cg-lb-row-me{% endif %}">
+                  <td class="tabular-nums"><strong>#{{ entry.rank }}</strong></td>
+                  <td>
+                    <a href="{{ entry.profile_url }}" class="cg-lb-user-link">
+                      <span class="cg-avatar" style="width:28px;height:28px;font-size:0.7rem;" aria-hidden="true">{{ entry.avatar_initials }}</span>
+                      <strong>{{ entry.username }}</strong>
+                      {% if entry.is_current_user %}<span class="cg-level-current-tag">You</span>{% endif %}
+                    </a>
+                  </td>
+                  <td>
+                    <span class="cg-rep-badge-pill cg-rep-badge-sm" style="background:{{ entry.level.accent }};color:{{ entry.level.color }};border-color:{{ entry.level.color }};">
+                      <strong>{{ entry.level.name }}</strong>
+                    </span>
+                  </td>
+                  <td>
+                    {% if entry.level.stars == 0 %}
+                      <span class="cg-level-no-stars">No stars</span>
+                    {% else %}
+                      <span class="cg-stars-row" aria-label="{{ entry.level.stars }} of 5 stars">
+                        {% for _ in "12345" %}
+                          {% if forloop.counter <= entry.level.stars %}
+                            <svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true"><path d="M10 1.8l2.47 5 5.53.8-4 3.9.94 5.5L10 14.4l-4.94 2.6.94-5.5-4-3.9 5.53-.8L10 1.8z" fill="{{ entry.level.color }}"/></svg>
+                          {% endif %}
+                        {% endfor %}
+                      </span>
+                    {% endif %}
+                  </td>
+                  <td style="text-align:right;" class="tabular-nums">{{ entry.validated_reports }}</td>
+                  <td style="text-align:right;font-weight:800;color:var(--cg-forest);" class="tabular-nums">{{ entry.confirmed_xp }} XP</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      {% if total_pages > 1 %}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;">
+        {% if has_prev %}
+          <a href="?period={{ leaderboard.period }}&page={{ prev_page }}" class="cg-btn cg-btn-sm" style="text-decoration:none;">&larr; Previous</a>
+        {% else %}
+          <span></span>
+        {% endif %}
+        <span style="font-size:0.8rem;color:var(--cg-text-muted);">Page {{ leaderboard.page }} of {{ total_pages }}</span>
+        {% if has_next %}
+          <a href="?period={{ leaderboard.period }}&page={{ next_page }}" class="cg-btn cg-btn-sm" style="text-decoration:none;">Next &rarr;</a>
+        {% else %}
+          <span></span>
+        {% endif %}
+      </div>
+      {% endif %}
+    {% else %}
+      <section class="cg-card">
+        <div class="cg-card-body cg-empty-state">
+          No confirmed XP recorded for this period yet. Submit and validate hazard reports to appear on the leaderboard.
+        </div>
+      </section>
+    {% endif %}
+
+    <div class="cg-notice" style="margin-top:1rem;font-size:0.78rem;">
+      Rankings use confirmed XP only. Users can opt out anytime in <a href="{% url 'my-profile' %}">My Profile</a>.
+    </div>
+  </main>
+</body>
+</html>

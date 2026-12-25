@@ -287,15 +287,24 @@
             <span>{{ request.user.username }}</span>
           </button>
 
-          <div class="cg-dropdown-menu" id="profile-dropdown" style="width:210px;">
+          <div class="cg-dropdown-menu" id="profile-dropdown" style="width:230px;">
             <div style="font-weight:700;font-size:0.84rem;color:var(--cg-forest);">
               {{ request.user.username }}
             </div>
-            <div style="font-size:0.74rem;color:var(--cg-text-muted);margin-bottom:0.6rem;">
+            <div id="navbar-rep-badge-slot" style="margin:0.35rem 0 0.55rem;font-size:0.74rem;color:var(--cg-text-muted);">
               TerraSentinel Community Member
             </div>
-            <a href="{% url 'my-reports' %}" class="cg-btn cg-btn-primary" style="width:100%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:0.4rem;">
+            <a href="{% url 'my-profile' %}" class="cg-btn cg-btn-primary" style="width:100%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:0.35rem;">
+              My Profile &amp; Badges
+            </a>
+            <a href="{% url 'my-reports' %}" class="cg-btn" style="width:100%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:0.35rem;">
               My Reports
+            </a>
+            <a href="{% url 'leaderboard' %}" class="cg-btn" style="width:100%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:0.35rem;">
+              Leaderboard
+            </a>
+            <a href="{% url 'reputation-levels' %}" class="cg-btn" style="width:100%;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:0.35rem;">
+              Reputation Levels
             </a>
             <form method="post" action="{% url 'logout' %}" style="margin:0;">
               {% csrf_token %}
@@ -1185,11 +1194,31 @@
 
 {% include "dashboard/report_hazard_modal.html" %}
 
+<!-- Immediate Submission Progression Feedback Modal -->
+<div id="rh-success-modal" class="cg-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rh-success-title" style="display:none;z-index:2200;">
+  <div class="cg-modal-dialog cg-fb-dialog">
+    <div class="cg-fb-header">
+      <h2 id="rh-success-title" class="cg-fb-title">Hazard reported successfully!</h2>
+      <div style="display:flex;align-items:center;gap:0.45rem;">
+        <span class="cg-fb-submitted-pill">Submitted</span>
+        <button type="button" id="rh-success-close" class="cg-icon-btn" aria-label="Close confirmation">&times;</button>
+      </div>
+    </div>
+    <div class="cg-modal-body" id="rh-success-body" style="padding:0 1.25rem 1.2rem;"></div>
+  </div>
+</div>
+
+<!-- Level-Up Notification Toast -->
+<div id="cg-levelup-toast" class="cg-levelup-toast" role="status" aria-live="polite" style="display:none;"></div>
+
 <script>
   window.CLIMAGUARD_AUTH = {
     isAuthenticated: {% if request.user.is_authenticated %}true{% else %}false{% endif %},
     username: "{{ request.user.username|default:''|escapejs }}",
     loginUrl: "{% url 'login' %}",
+    profileUrl: "{% url 'my-profile' %}",
+    myReportsUrl: "{% url 'my-reports' %}",
+    leaderboardUrl: "{% url 'leaderboard' %}",
   };
 </script>
 

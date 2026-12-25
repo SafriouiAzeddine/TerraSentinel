@@ -338,9 +338,33 @@ MAP_ZOOM_THRESHOLDS = {
 
 # The app sends no email, so Django's default mailer settings are fine.
 
+def _security_settings(debug: bool, environ: Mapping[str, str]) -> dict:
+    """Return HTTPS and cookie security settings based on DEBUG and env."""
+    if debug:
+        return {
+            "SECURE_SSL_REDIRECT": False,
+            "SECURE_HSTS_SECONDS": 0,
+            "SESSION_COOKIE_SECURE": False,
+            "CSRF_COOKIE_SECURE": False,
+        }
+    raw_redirect = environ.get("DJANGO_SECURE_SSL_REDIRECT")
+    ssl_redirect = (
+        True
+        if raw_redirect is None
+        else raw_redirect.strip().lower() in ("1", "true", "yes", "on")
+    )
+    return {
+        "SECURE_SSL_REDIRECT": ssl_redirect,
+        "SESSION_COOKIE_SECURE": True,
+        "CSRF_COOKIE_SECURE": True,
+    }
+
+
 # Production hardening (active whenever DEBUG is off).
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-if not DEBUG:
-    SECURE_SSL_REDIRECT = _env_bool('DJANGO_SECURE_SSL_REDIRECT', True)
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
+_security = _security_settings(DEBUG, os.environ)
+SECURE_SSL_REDIRECT = _security["SECURE_SSL_REDIRECT"]
+if "SECURE_HSTS_SECONDS" in _security:
+    SECURE_HSTS_SECONDS = _security["SECURE_HSTS_SECONDS"]
+SESSION_COOKIE_SECURE = _security["SESSION_COOKIE_SECURE"]
+CSRF_COOKIE_SECURE = _security["CSRF_COOKIE_SECURE"]
