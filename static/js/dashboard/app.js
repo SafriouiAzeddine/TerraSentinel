@@ -129,6 +129,7 @@
     document.querySelectorAll('#map-category-pills .cg-cat-pill').forEach((btn) => {
       const isActive = btn.dataset.cat === category;
       btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       if (isActive) {
         btn.style.backgroundColor = palette.critical;
         btn.style.borderColor = palette.critical;
@@ -502,6 +503,26 @@
       .join('');
   }
 
+  function selectMapCategory(nextCat) {
+    if (!nextCat) return;
+    const hasOfficial = !window.ClimaGuardCategoryMap || window.ClimaGuardCategoryMap.hasOfficialData(nextCat);
+    window.ClimaGuardState.mapCategory = nextCat;
+    try { localStorage.setItem('cg_map_category', nextCat); } catch (err) { /* ignore */ }
+
+    if (hasOfficial) {
+      const catEl = document.getElementById('filter-category');
+      window.ClimaGuardState.category = nextCat;
+      if (catEl) {
+        catEl.value = nextCat;
+        catEl.dispatchEvent(new Event('change'));
+        return;
+      }
+    }
+    syncCategoryPills(nextCat);
+    window.dispatchEvent(new CustomEvent('climaguard:filtersChanged', {
+      detail: { source: 'mapPill', skipOfficialFetch: !hasOfficial, state: { ...window.ClimaGuardState } },
+    }));
+  }
   function bindNavigationAndChrome() {
     document.querySelectorAll('#sidebar-nav .cg-nav-item, [data-jump-view]').forEach((el) => {
       el.addEventListener('click', () => {
@@ -533,19 +554,7 @@
     // Map category pills sync with Global Filter Bar
     document.querySelectorAll('#map-category-pills .cg-cat-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const nextCat = btn.dataset.cat;
-        if (!nextCat) return;
-        const catEl = document.getElementById('filter-category');
-        if (catEl) catEl.value = nextCat;
-        window.ClimaGuardState.category = nextCat;
-        syncCategoryPills(nextCat);
-        if (catEl) {
-          catEl.dispatchEvent(new Event('change'));
-        } else {
-          window.dispatchEvent(new CustomEvent('climaguard:filtersChanged', {
-            detail: { source: 'mapPill', state: { ...window.ClimaGuardState } },
-          }));
-        }
+        selectMapCategory(btn.dataset.cat);
       });
     });
 
@@ -579,12 +588,21 @@
       profDrop.classList.remove('open');
     });
 
-    // Settings
+    // Settings & persisted map category
     const savedDefault = localStorage.getItem('cg_default_category');
     if (savedDefault) {
       document.getElementById('setting-default-cat').value = savedDefault;
       document.getElementById('filter-category').value = savedDefault;
       window.ClimaGuardState.category = savedDefault;
+      window.ClimaGuardState.mapCategory = savedDefault;
+    }
+    const savedMapCat = localStorage.getItem('cg_map_category');
+    if (savedMapCat) {
+      window.ClimaGuardState.mapCategory = savedMapCat;
+      if (!window.ClimaGuardCategoryMap || window.ClimaGuardCategoryMap.hasOfficialData(savedMapCat)) {
+        document.getElementById('filter-category').value = savedMapCat;
+        window.ClimaGuardState.category = savedMapCat;
+      }
     }
     document.getElementById('btn-save-settings').addEventListener('click', () => {
       const val = document.getElementById('setting-default-cat').value;
@@ -607,7 +625,8 @@
     // even if another widget fails or loads slowly.
     window.addEventListener('climaguard:filtersChanged', async (e) => {
       const st = e.detail.state;
-      syncCategoryPills(st.category);
+      const activeMapCat = st.mapCategory || st.category;
+      syncCategoryPills(activeMapCat);
       if (window.ClimaGuardBoundaryManager) {
         try {
           window.ClimaGuardBoundaryManager.updateBreadcrumb();
@@ -615,6 +634,10 @@
         } catch (err) {
           // Non-fatal if map is still initializing
         }
+      }
+
+      if (e.detail && e.detail.skipOfficialFetch) {
+        return;
       }
 
       await Promise.allSettled([
@@ -652,5 +675,5 @@
     await window.ClimaGuardFilters.init();
   });
 
-  window.ClimaGuardApp = { switchView };
+  window.ClimaGuardApp = { switchView, selectMapCategory };
 })();

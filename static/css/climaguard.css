@@ -423,6 +423,13 @@ html, body {
 }
 
 .cg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+  font-family: inherit;
+  line-height: 1.2;
   height: 38px;
   padding: 0 1rem;
   border-radius: var(--cg-radius-sm);
@@ -2295,10 +2302,73 @@ table.cg-table td {
   margin-bottom: 0.9rem;
 }
 .cg-fb-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+}
+.cg-fb-actions .cg-btn {
+  width: 100%;
+  min-height: 42px;
+  height: 100%;
+  padding: 0.45rem 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+}
+@media (max-width: 520px) {
+  .cg-fb-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cg-cat-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  margin-left: 0.35rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(23, 77, 54, 0.1);
+  color: var(--cg-forest);
+}
+.cg-cat-pill.active .cg-cat-count {
+  background: rgba(255, 255, 255, 0.24);
+  color: inherit;
+}
+
+.cg-map-empty-state {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 850;
   display: flex;
+  align-items: center;
+  gap: 0.65rem;
   flex-wrap: wrap;
-  gap: 0.45rem;
-  justify-content: flex-end;
+  max-width: min(360px, calc(100% - 28px));
+  padding: 0.65rem 0.85rem;
+  background: rgba(255, 253, 247, 0.96);
+  border: 1px solid var(--cg-border-strong);
+  border-radius: var(--cg-radius-sm);
+  box-shadow: var(--cg-shadow-md);
+  font-size: 0.8rem;
+  color: var(--cg-text);
+}
+
+.cg-map-source-note {
+  padding: 0.4rem 1rem;
+  background: #F0FDF4;
+  border-bottom: 1px solid var(--cg-border);
+  font-size: 0.78rem;
+  color: var(--cg-forest);
+  font-weight: 500;
 }
 
 /* Level-up banner & toast */

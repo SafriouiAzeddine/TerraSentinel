@@ -21,6 +21,8 @@ window.ClimaGuardCommunityAlerts = (function () {
     storm: '⛈',
     heavy_rainfall: '🌧',
     heavy_snowfall: '❄',
+    drought: '🏜',
+    heatwave: '🌡',
     other: '⚠',
   };
   const POLL_INTERVAL_MS = 30000;
@@ -28,6 +30,7 @@ window.ClimaGuardCommunityAlerts = (function () {
   let mainMap = null;
   let reportLayerGroup = null;
   let dataSourceMode = 'combined'; // 'official' | 'community' | 'combined'
+  let allActiveReports = [];
   let reportsById = {};
   let markersById = {};
   let pickerMap = null;
@@ -68,23 +71,51 @@ window.ClimaGuardCommunityAlerts = (function () {
     return reportLayerGroup;
   }
 
+  function getActiveMapCategory() {
+    const st = window.ClimaGuardState || {};
+    return st.mapCategory || st.category || 'snowfall';
+  }
+
+  function shouldShowOfficialLayer() {
+    const cat = getActiveMapCategory();
+    const hasOfficial = !window.ClimaGuardCategoryMap || window.ClimaGuardCategoryMap.hasOfficialData(cat);
+    if (!hasOfficial) return false;
+    return dataSourceMode === 'official' || dataSourceMode === 'combined';
+  }
+
+  function updateSourceNote() {
+    const noteEl = document.getElementById('map-source-note');
+    if (!noteEl) return;
+    const cat = getActiveMapCategory();
+    const hasOfficial = !window.ClimaGuardCategoryMap || window.ClimaGuardCategoryMap.hasOfficialData(cat);
+    if (!hasOfficial) {
+      const label = window.ClimaGuardCategoryMap ? window.ClimaGuardCategoryMap.getLabel(cat) : cat;
+      noteEl.textContent = `Showing community reports only — no official climate dataset for ${label}.`;
+      noteEl.style.display = 'block';
+    } else {
+      noteEl.textContent = '';
+      noteEl.style.display = 'none';
+    }
+  }
+
   function applyDataSourceMode(mode) {
     dataSourceMode = mode || 'combined';
+    try { localStorage.setItem('cg_map_source', dataSourceMode); } catch (err) { /* ignore */ }
     document.querySelectorAll('.cg-source-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.sourceMode === dataSourceMode);
+      const active = btn.dataset.sourceMode === dataSourceMode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
 
-    const showOfficial = dataSourceMode === 'official' || dataSourceMode === 'combined';
-    const showCommunity = dataSourceMode === 'community' || dataSourceMode === 'combined';
+    if (!mainMap && window.ClimaGuardBaseMap) {
+      mainMap = window.ClimaGuardBaseMap.getMap();
+    }
 
     if (window.ClimaGuardStateLayer && mainMap) {
-      window.ClimaGuardStateLayer.setVisible(mainMap, showOfficial);
+      window.ClimaGuardStateLayer.setVisible(mainMap, shouldShowOfficialLayer());
     }
-    const group = getCommunityLayerGroup();
-    if (group && mainMap) {
-      if (showCommunity && !mainMap.hasLayer(group)) mainMap.addLayer(group);
-      if (!showCommunity && mainMap.hasLayer(group)) mainMap.removeLayer(group);
-    }
+    updateSourceNote();
+    renderMapMarkers(allActiveReports);
   }
 
   function formatStars(stars) {
@@ -271,19 +302,22 @@ window.ClimaGuardCommunityAlerts = (function () {
       `;
 
     body.innerHTML = `
-      <div class="cg-fb-contrib">
-        <div class="cg-fb-loc-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/>
-            <path d="m9.5 11 1.7 1.7 3.3-3.4"/>
-          </svg>
-        </div>
-        <div>
-          <strong style="font-size:0.94rem;color:var(--cg-text);">Your contribution matters!</strong>
-          <div style="font-size:0.82rem;color:var(--cg-text-muted);">
-            Your ${esc(data && data.hazard_type_label ? data.hazard_type_label.toLowerCase() + ' ' : '')}report has been added to the community map.
+      <div class="cg-fb-contrib" style="justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:0.75rem;min-width:0;">
+          <div class="cg-fb-loc-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/>
+              <path d="m9.5 11 1.7 1.7 3.3-3.4"/>
+            </svg>
+          </div>
+          <div>
+            <strong style="font-size:0.94rem;color:var(--cg-text);">Your contribution matters!</strong>
+            <div style="font-size:0.82rem;color:var(--cg-text-muted);">
+              Your ${esc(data && data.hazard_type_label ? data.hazard_type_label.toLowerCase() + ' ' : '')}report has been added to the community map.
+            </div>
           </div>
         </div>
+        ${(data && data.latitude && data.longitude) ? '<button type="button" class="cg-btn cg-btn-sm" id="rh-success-show-map" style="flex-shrink:0;">Show on map</button>' : ''}
       </div>
 
       <div class="cg-fb-section cg-fb-xp-row">
@@ -326,6 +360,29 @@ window.ClimaGuardCommunityAlerts = (function () {
     if (closeBtn) closeBtn.focus();
     const cont = document.getElementById('rh-success-continue');
     if (cont) cont.onclick = closeSuccessModal;
+    const showMapBtn = document.getElementById('rh-success-show-map');
+    if (showMapBtn && data) {
+      showMapBtn.onclick = () => {
+        closeSuccessModal();
+        if (dataSourceMode === 'official') {
+          applyDataSourceMode('combined');
+        }
+        const targetCat = window.ClimaGuardCategoryMap
+          ? window.ClimaGuardCategoryMap.toMapCategory(data.hazard_type)
+          : 'all';
+        if (window.ClimaGuardApp && typeof window.ClimaGuardApp.selectMapCategory === 'function') {
+          window.ClimaGuardApp.selectMapCategory(targetCat);
+        }
+        if (!mainMap && window.ClimaGuardBaseMap) {
+          mainMap = window.ClimaGuardBaseMap.getMap();
+        }
+        if (mainMap && data.latitude && data.longitude) {
+          mainMap.setView([data.latitude, data.longitude], 11, { animate: true });
+          const m = markersById[data.id];
+          if (m) m.openPopup();
+        }
+      };
+    }
   }
 
   function buildPopupHtml(r) {
@@ -372,14 +429,69 @@ window.ClimaGuardCommunityAlerts = (function () {
     `;
   }
 
+  function updateChipCounts(categoryCounts, reports) {
+    const counts = categoryCounts || {};
+    if (!categoryCounts && Array.isArray(reports)) {
+      counts.all = reports.length;
+      if (window.ClimaGuardCategoryMap) {
+        Object.keys(window.ClimaGuardCategoryMap.CATEGORY_TO_HAZARD_TYPE).forEach((cat) => {
+          if (cat !== 'all') {
+            counts[cat] = reports.filter((r) => window.ClimaGuardCategoryMap.matchesCategory(r.hazard_type, cat)).length;
+          }
+        });
+      }
+    }
+    document.querySelectorAll('[data-cat-count]').forEach((el) => {
+      const cat = el.dataset.catCount;
+      el.textContent = String(counts[cat] ?? 0);
+    });
+  }
+
+  function updateEmptyState(filteredCount) {
+    const wrap = document.getElementById('map-community-empty');
+    const textEl = document.getElementById('map-community-empty-text');
+    if (!wrap || !textEl) return;
+    if (dataSourceMode === 'official' || filteredCount > 0) {
+      wrap.style.display = 'none';
+      return;
+    }
+    const cat = getActiveMapCategory();
+    const label = window.ClimaGuardCategoryMap ? window.ClimaGuardCategoryMap.getLabel(cat) : cat;
+    textEl.textContent = cat === 'all'
+      ? 'No active community hazard reports.'
+      : `No active ${label.toLowerCase()} reports.`;
+    wrap.style.display = 'flex';
+  }
+
   function renderMapMarkers(reports) {
     const group = getCommunityLayerGroup();
     if (!group) return;
     group.clearLayers();
     markersById = {};
+    reportsById = {};
 
     (reports || []).forEach((r) => {
       reportsById[r.id] = r;
+    });
+
+    if (dataSourceMode === 'official') {
+      if (mainMap && mainMap.hasLayer(group)) mainMap.removeLayer(group);
+      updateEmptyState(0);
+      return;
+    }
+
+    if (mainMap && !mainMap.hasLayer(group)) {
+      mainMap.addLayer(group);
+    }
+
+    const activeCat = getActiveMapCategory();
+    const filtered = (reports || []).filter((r) =>
+      !window.ClimaGuardCategoryMap || window.ClimaGuardCategoryMap.matchesCategory(r.hazard_type, activeCat)
+    );
+
+    updateEmptyState(filtered.length);
+
+    filtered.forEach((r) => {
       const color = SEVERITY_COLORS[r.severity] || '#F97316';
       const icon = HAZARD_ICONS[r.hazard_type] || '⚠';
 
@@ -413,8 +525,6 @@ window.ClimaGuardCommunityAlerts = (function () {
       marker.on('popupopen', () => bindPopupVoteButtons(r.id));
       markersById[r.id] = marker;
     });
-
-    applyDataSourceMode(dataSourceMode);
   }
 
   function bindPopupVoteButtons(reportId) {
@@ -528,8 +638,10 @@ window.ClimaGuardCommunityAlerts = (function () {
       const resp = await fetch('/api/community-reports/map/');
       if (!resp.ok) return;
       const data = await resp.json();
+      allActiveReports = data.reports || [];
       updateStats(data.stats);
-      renderMapMarkers(data.reports || []);
+      updateChipCounts(data.category_counts, allActiveReports);
+      renderMapMarkers(allActiveReports);
     } catch (err) {
       // Non-fatal offline
     }
@@ -598,6 +710,18 @@ window.ClimaGuardCommunityAlerts = (function () {
     }
     const modal = document.getElementById('report-hazard-modal');
     if (!modal) return;
+    const activeCat = getActiveMapCategory();
+    const mappedType = window.ClimaGuardCategoryMap ? window.ClimaGuardCategoryMap.toHazardType(activeCat) : null;
+    if (mappedType) {
+      const typeInput = document.getElementById('rh-hazard-type');
+      const targetBtn = document.querySelector(`#rh-type-grid .cg-rh-type-btn[data-type="${mappedType}"]`);
+      if (typeInput && targetBtn) {
+        typeInput.value = mappedType;
+        document.querySelectorAll('#rh-type-grid .cg-rh-type-btn').forEach((b) => {
+          b.classList.toggle('active', b === targetBtn);
+        });
+      }
+    }
     modal.style.display = 'flex';
     document.getElementById('rh-feedback').textContent = '';
     ensurePickerMap();
@@ -765,14 +889,11 @@ window.ClimaGuardCommunityAlerts = (function () {
             selectedFiles = [];
             renderFilePreviews();
             form.reset();
-            refreshMap();
+            await refreshMap();
             refreshList();
             if (data.reputation) updateNavbarBadge(data.reputation);
             closeModal();
             await showSubmissionFeedback(data);
-            if (data.latitude && data.longitude && mainMap) {
-              mainMap.setView([data.latitude, data.longitude], 10);
-            }
           } else {
             if (fb) {
               fb.style.color = '#B91C1C';
@@ -838,8 +959,21 @@ window.ClimaGuardCommunityAlerts = (function () {
   }
 
   function init() {
+    try {
+      const savedSource = localStorage.getItem('cg_map_source');
+      if (savedSource && ['official', 'community', 'combined'].includes(savedSource)) {
+        dataSourceMode = savedSource;
+      }
+    } catch (err) { /* ignore */ }
+
     bindModal();
     bindDashboardFilters();
+    applyDataSourceMode(dataSourceMode);
+
+    window.addEventListener('climaguard:filtersChanged', () => {
+      applyDataSourceMode(dataSourceMode);
+    });
+
     const sModal = document.getElementById('rh-success-modal');
     const sClose = document.getElementById('rh-success-close');
     if (sClose) sClose.addEventListener('click', closeSuccessModal);
@@ -858,5 +992,5 @@ window.ClimaGuardCommunityAlerts = (function () {
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  return { refreshMap, refreshList, openModal, applyDataSourceMode };
+  return { refreshMap, refreshList, openModal, applyDataSourceMode, shouldShowOfficialLayer };
 })();

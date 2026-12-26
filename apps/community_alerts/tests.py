@@ -640,3 +640,76 @@ class ReputationSystemTests(TestCase):
         resp = self.client.get("/profile/")
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "Max level")
+
+
+class MapFilterAndNewHazardTypesTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client = Client()
+        self.user = User.objects.create_user(
+            username="mapper", email="mapper@example.com", password="StrongPassword123!"
+        )
+
+    def test_drought_and_heatwave_creation_and_72h_expiry(self):
+        self.client.force_login(self.user)
+        for htype, lat, lon in [("drought", 33.4484, -112.074), ("heatwave", 36.1699, -115.1398)]:
+            resp = self.client.post(
+                "/api/community-reports/",
+                data={
+                    "hazard_type": htype,
+                    "severity": "high",
+                    "description": f"Test {htype} observation",
+                    "latitude": lat,
+                    "longitude": lon,
+                    "city": "Phoenix",
+                    "state": "Arizona",
+                },
+                content_type="application/json",
+            )
+            self.assertEqual(resp.status_code, 201, resp.content)
+            report = HazardReport.objects.get(pk=resp.json()["id"])
+            delta_hours = (report.expires_at - report.created_at).total_seconds() / 3600
+            self.assertAlmostEqual(delta_hours, 72.0, delta=0.1)
+
+    def test_map_endpoint_category_filtering_and_counts(self):
+        from apps.community_alerts.models import MAP_CATEGORY_TO_HAZARD_TYPE
+
+        samples = [
+            ("heavy_snowfall", 42.88, -78.87),
+            ("storm", 35.46, -97.51),
+            ("flood", 29.76, -95.36),
+            ("heavy_rainfall", 47.60, -122.33),
+            ("drought", 33.44, -112.07),
+            ("heatwave", 36.16, -115.13),
+            ("earthquake", 34.05, -118.24),
+            ("other", 39.73, -104.99),
+        ]
+        for htype, lat, lon in samples:
+            HazardReport.objects.create(
+                user=self.user,
+                hazard_type=htype,
+                severity="moderate",
+                latitude=lat,
+                longitude=lon,
+            )
+
+        all_resp = self.client.get("/api/community-reports/map/")
+        self.assertEqual(all_resp.status_code, 200)
+        all_data = all_resp.json()
+        self.assertEqual(len(all_data["reports"]), len(samples))
+        self.assertEqual(all_data["category_counts"]["all"], len(samples))
+        for cat_slug, htype in MAP_CATEGORY_TO_HAZARD_TYPE.items():
+            if htype is None:
+                continue
+            self.assertEqual(all_data["category_counts"][cat_slug], 1)
+            filtered = self.client.get(f"/api/community-reports/map/?category={cat_slug}")
+            self.assertEqual(filtered.status_code, 200)
+            reports = filtered.json()["reports"]
+            self.assertEqual(len(reports), 1)
+            self.assertEqual(reports[0]["hazard_type"], htype)
+
+    def test_dashboard_renders_new_chips_and_report_types(self):
+        resp = self.client.get("/")
+        self.assertEqual(resp.status_code, 200)
+        for attr in ('data-cat="all"', 'data-cat="earthquake"', 'data-cat="other"', 'data-type="drought"', 'data-type="heatwave"'):
+            self.assertContains(resp, attr)

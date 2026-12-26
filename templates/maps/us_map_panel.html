@@ -2,9 +2,9 @@
   <div class="cg-map-toolbar" style="border-bottom: 1px solid var(--cg-border); background: var(--cg-card-alt);">
     <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center;" role="group" aria-label="Data source filter">
       <span style="font-size: 0.72rem; font-weight: 700; color: var(--cg-text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-right: 0.25rem;">Source:</span>
-      <button type="button" class="cg-mode-btn cg-source-btn" data-source-mode="official">Official Climate Data</button>
-      <button type="button" class="cg-mode-btn cg-source-btn" data-source-mode="community">Community Reports</button>
-      <button type="button" class="cg-mode-btn cg-source-btn active" data-source-mode="combined">Combined View</button>
+      <button type="button" class="cg-mode-btn cg-source-btn" data-source-mode="official" aria-pressed="false">Official Climate Data</button>
+      <button type="button" class="cg-mode-btn cg-source-btn" data-source-mode="community" aria-pressed="false">Community Reports</button>
+      <button type="button" class="cg-mode-btn cg-source-btn active" data-source-mode="combined" aria-pressed="true">Combined View</button>
     </div>
     <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
       <button type="button" class="cg-btn cg-btn-primary cg-btn-sm" data-open-report-modal>+ Report a Hazard</button>
@@ -13,9 +13,12 @@
 
   <div class="cg-map-toolbar">
     <div class="cg-cat-pills" id="map-category-pills" role="group" aria-label="Environmental category layers">
+      <button type="button" class="cg-cat-pill" data-cat="all" aria-pressed="false">All <span class="cg-cat-count" data-cat-count="all">0</span></button>
       {% for slug, cat in categories.items %}
-      <button type="button" class="cg-cat-pill {% if forloop.first %}active{% endif %}" data-cat="{{ slug }}">{{ cat.name }}</button>
+      <button type="button" class="cg-cat-pill {% if forloop.first %}active{% endif %}" data-cat="{{ slug }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ cat.name }} <span class="cg-cat-count" data-cat-count="{{ slug }}">0</span></button>
       {% endfor %}
+      <button type="button" class="cg-cat-pill" data-cat="earthquake" aria-pressed="false">Earthquake <span class="cg-cat-count" data-cat-count="earthquake">0</span></button>
+      <button type="button" class="cg-cat-pill" data-cat="other" aria-pressed="false">Other <span class="cg-cat-count" data-cat-count="other">0</span></button>
     </div>
     <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
       <button type="button" id="btn-map-fit-ak" class="cg-btn" style="height: 30px; padding: 0 0.6rem; font-size: 0.75rem;">Alaska</button>
@@ -23,11 +26,16 @@
       <button type="button" id="btn-map-reset-zoom" class="cg-btn" style="height: 30px; padding: 0 0.7rem; font-size: 0.75rem;">Reset US View</button>
     </div>
   </div>
+  <div id="map-source-note" class="cg-map-source-note" role="status" aria-live="polite" style="display: none;"></div>
 
   <div class="cg-map-wrap">
     <div id="map-tile-error-banner" class="cg-notice" style="display: none; position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 900; margin: 0; max-width: 90%; box-shadow: var(--cg-shadow-md);">
       <span id="map-tile-error-text">Map background tiles could not be loaded. Geographical boundaries remain active.</span>
       <button type="button" id="btn-retry-map-tiles" class="cg-btn" style="height: 28px; padding: 0 0.65rem; margin-left: 0.6rem; font-size: 0.74rem;">Retry Tiles</button>
+    </div>
+    <div id="map-community-empty" class="cg-map-empty-state" role="status" aria-live="polite" style="display: none;">
+      <span id="map-community-empty-text">No active reports for this category.</span>
+      <button type="button" class="cg-btn cg-btn-primary cg-btn-sm" data-open-report-modal>+ Report a Hazard</button>
     </div>
     <div id="us-map"></div>
     <div class="cg-map-legend" aria-label="Risk level legend">

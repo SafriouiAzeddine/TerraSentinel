@@ -7,7 +7,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from rest_framework import status
@@ -16,6 +16,7 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from apps.community_alerts.models import (
+    MAP_CATEGORY_TO_HAZARD_TYPE,
     HazardConfirmation,
     HazardMedia,
     HazardReport,
@@ -48,6 +49,12 @@ COMMUNITY_DISCLAIMER = (
 
 def _apply_filters(qs, params):
     hazard_type = (params.get("hazard_type") or "").strip().lower()
+    if not hazard_type:
+        category = (params.get("category") or "").strip().lower()
+        if category in MAP_CATEGORY_TO_HAZARD_TYPE:
+            mapped = MAP_CATEGORY_TO_HAZARD_TYPE[category]
+            if mapped:
+                hazard_type = mapped
     if hazard_type and hazard_type != "all":
         qs = qs.filter(hazard_type=hazard_type)
 
@@ -224,13 +231,21 @@ def community_reports_collection_view(request):
 @api_view(["GET"])
 def community_reports_map_view(request):
     """GET /api/community-reports/map/ — compact list for live map rendering."""
-    qs = HazardReport.objects.exclude(status="rejected").prefetch_related("media", "confirmations")
+    base_qs = HazardReport.objects.exclude(status="rejected").prefetch_related("media", "confirmations")
     if not request.query_params.get("status"):
-        qs = qs.exclude(status__in=["resolved", "expired"])
-    qs = _apply_filters(qs, request.query_params)[:250]
+        base_qs = base_qs.exclude(status__in=["resolved", "expired"])
+
+    raw_counts = dict(base_qs.values_list("hazard_type").annotate(total=Count("id")))
+    category_counts = {
+        cat: (sum(raw_counts.values()) if htype is None else raw_counts.get(htype, 0))
+        for cat, htype in MAP_CATEGORY_TO_HAZARD_TYPE.items()
+    }
+
+    qs = _apply_filters(base_qs, request.query_params)[:250]
     ser = HazardReportSerializer(qs, many=True, context={"request": request})
     return Response({
         "reports": ser.data,
+        "category_counts": category_counts,
         "stats": _summary_stats(),
         "disclaimer": COMMUNITY_DISCLAIMER,
     })

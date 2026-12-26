@@ -19,6 +19,8 @@ HAZARD_TYPE_CHOICES = [
     ("storm", "Storm"),
     ("heavy_rainfall", "Heavy Rainfall"),
     ("heavy_snowfall", "Heavy Snowfall"),
+    ("drought", "Drought"),
+    ("heatwave", "Heatwave"),
     ("other", "Other Natural Hazard"),
 ]
 
@@ -61,8 +63,27 @@ HAZARD_EXPIRY_HOURS: dict[str, int] = {
     "heavy_rainfall": 12,
     "heavy_snowfall": 24,
     "flood": 48,
+    "drought": 72,
+    "heatwave": 72,
     "earthquake": 72,
     "other": 24,
+}
+
+# Central mapping between map category slugs and community hazard_type values.
+MAP_CATEGORY_TO_HAZARD_TYPE: dict[str, str | None] = {
+    "all": None,
+    "snowfall": "heavy_snowfall",
+    "storms": "storm",
+    "drought": "drought",
+    "floods": "flood",
+    "heatwaves": "heatwave",
+    "precipitation": "heavy_rainfall",
+    "earthquake": "earthquake",
+    "other": "other",
+}
+
+HAZARD_TYPE_TO_MAP_CATEGORY: dict[str, str] = {
+    v: k for k, v in MAP_CATEGORY_TO_HAZARD_TYPE.items() if v is not None
 }
 
 
