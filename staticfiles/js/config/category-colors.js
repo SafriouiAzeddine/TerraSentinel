@@ -39,6 +39,24 @@ window.ClimaGuardColors = (function () {
       high: '#F28C28',
       critical: '#D83A32',
     },
+    all: {
+      low: '#E2E8F0',
+      moderate: '#94A3B8',
+      high: '#475569',
+      critical: '#174D36',
+    },
+    earthquake: {
+      low: '#FDE68A',
+      moderate: '#F59E0B',
+      high: '#B45309',
+      critical: '#7C2D12',
+    },
+    other: {
+      low: '#E2E8F0',
+      moderate: '#94A3B8',
+      high: '#475569',
+      critical: '#334155',
+    },
   };
 
   const DEFAULT_PALETTE = CATEGORY_RISK_COLORS.drought;
@@ -120,5 +138,83 @@ window.ClimaGuardColors = (function () {
     getContrastTextColor,
     hexToRgba,
     renderRiskBadge,
+  };
+})();
+
+/**
+ * Central mapping between map category slugs and community hazard_type values.
+ */
+window.ClimaGuardCategoryMap = (function () {
+  const CATEGORY_TO_HAZARD_TYPE = {
+    all: null,
+    snowfall: 'heavy_snowfall',
+    storms: 'storm',
+    drought: 'drought',
+    floods: 'flood',
+    heatwaves: 'heatwave',
+    precipitation: 'heavy_rainfall',
+    earthquake: 'earthquake',
+    other: 'other',
+  };
+
+  const HAZARD_TYPE_TO_CATEGORY = Object.fromEntries(
+    Object.entries(CATEGORY_TO_HAZARD_TYPE)
+      .filter(([, v]) => v !== null)
+      .map(([k, v]) => [v, k])
+  );
+
+  const CATEGORY_LABELS = {
+    all: 'All',
+    snowfall: 'Heavy Snowfall',
+    storms: 'Storms',
+    drought: 'Drought',
+    floods: 'Floods',
+    heatwaves: 'Heatwaves',
+    precipitation: 'Extreme Precipitation',
+    earthquake: 'Earthquake',
+    other: 'Other',
+  };
+
+  const OFFICIAL_CATEGORIES = new Set([
+    'snowfall',
+    'storms',
+    'drought',
+    'floods',
+    'heatwaves',
+    'precipitation',
+  ]);
+
+  function toHazardType(categorySlug) {
+    return Object.prototype.hasOwnProperty.call(CATEGORY_TO_HAZARD_TYPE, categorySlug)
+      ? CATEGORY_TO_HAZARD_TYPE[categorySlug]
+      : null;
+  }
+
+  function toMapCategory(hazardType) {
+    return HAZARD_TYPE_TO_CATEGORY[hazardType] || 'other';
+  }
+
+  function hasOfficialData(categorySlug) {
+    return OFFICIAL_CATEGORIES.has(categorySlug);
+  }
+
+  function matchesCategory(hazardType, categorySlug) {
+    if (!categorySlug || categorySlug === 'all') return true;
+    return hazardType === toHazardType(categorySlug);
+  }
+
+  function getLabel(categorySlug) {
+    return CATEGORY_LABELS[categorySlug] || categorySlug || 'All';
+  }
+
+  return {
+    CATEGORY_TO_HAZARD_TYPE,
+    HAZARD_TYPE_TO_CATEGORY,
+    OFFICIAL_CATEGORIES,
+    toHazardType,
+    toMapCategory,
+    hasOfficialData,
+    matchesCategory,
+    getLabel,
   };
 })();

@@ -12,32 +12,32 @@
  *   stale as if they were current; the UI falls back to the saved plan
  *   and says so.
  */
-const CACHE_NAME = 'terrasentinel-v19';
+const CACHE_NAME = 'terrasentinel-v20';
 
 const APP_SHELL = [
   '/',
   '/offline/',
   '/manifest.webmanifest',
   '/api/geospatial/states/',
-  '/static/css/climaguard.css',
+  '/static/css/climaguard.css?v=20',
   '/static/icons/icon-192.png',
   '/static/icons/icon-512.png',
-  '/static/js/config/category-colors.js',
-  '/static/js/filters/global-filters.js',
-  '/static/js/maps/base-map.js',
-  '/static/js/maps/state-boundaries.js',
-  '/static/js/maps/county-boundaries.js',
-  '/static/js/maps/city-boundaries.js',
-  '/static/js/maps/boundary-manager.js',
-  '/static/js/maps/map-filters.js',
-  '/static/js/charts/dashboard-charts.js',
-  '/static/js/predictions/seven-day.js',
-  '/static/js/dashboard/app.js',
-  '/static/js/alerts/winter-alerts.js',
+  '/static/js/config/category-colors.js?v=20',
+  '/static/js/filters/global-filters.js?v=20',
+  '/static/js/maps/base-map.js?v=20',
+  '/static/js/maps/state-boundaries.js?v=20',
+  '/static/js/maps/county-boundaries.js?v=20',
+  '/static/js/maps/city-boundaries.js?v=20',
+  '/static/js/maps/boundary-manager.js?v=20',
+  '/static/js/maps/map-filters.js?v=20',
+  '/static/js/charts/dashboard-charts.js?v=20',
+  '/static/js/predictions/seven-day.js?v=20',
+  '/static/js/dashboard/app.js?v=20',
+  '/static/js/alerts/winter-alerts.js?v=20',
   '/static/js/vendor/qrcode.min.js',
-  '/static/js/storm-plan/storm-plan.js',
-  '/static/js/community-alerts/community-alerts.js',
-  '/static/js/pwa/register.js',
+  '/static/js/storm-plan/storm-plan.js?v=20',
+  '/static/js/community-alerts/community-alerts.js?v=20',
+  '/static/js/pwa/register.js?v=20',
 ];
 
 self.addEventListener('install', (event) => {

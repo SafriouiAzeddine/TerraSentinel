@@ -57,7 +57,8 @@ window.ClimaGuardBoundaryManager = (function () {
     if (zoom <= t.state_max) {
       indicator.textContent = `Layer: US States (Zoom ${zoom})`;
       notice.textContent = 'Click any state to zoom in and view county boundaries.';
-      window.ClimaGuardStateLayer.setVisible(map, true);
+      const showOfficial = !window.ClimaGuardCommunityAlerts || window.ClimaGuardCommunityAlerts.shouldShowOfficialLayer();
+      window.ClimaGuardStateLayer.setVisible(map, showOfficial);
       window.ClimaGuardCountyLayer.clear(map);
       window.ClimaGuardCityLayer.clear(map);
     } else if (zoom >= t.county_min && zoom <= t.county_max) {

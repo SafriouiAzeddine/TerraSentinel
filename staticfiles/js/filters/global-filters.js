@@ -3,6 +3,7 @@
  */
 window.ClimaGuardState = {
   category: 'snowfall', // winter-first default (Hackstead Winterfest)
+  mapCategory: 'snowfall', // map chip selection (includes 'all', 'earthquake', 'other')
   year: 'all',
   month: 'all',
   state: 'all',
@@ -97,6 +98,8 @@ window.ClimaGuardFilters = (function () {
 
     catEl.addEventListener('change', async () => {
       window.ClimaGuardState.category = catEl.value;
+      window.ClimaGuardState.mapCategory = catEl.value;
+      try { localStorage.setItem('cg_map_category', catEl.value); } catch (err) { /* ignore */ }
       await loadFilterOptions(catEl.value);
       notifyChange('category');
     });
